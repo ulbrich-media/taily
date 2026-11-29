@@ -2,6 +2,29 @@
 
 All notable changes to Taily are documented here.
 
+# [0.19.0](https://github.com/ulbrich-media/taily/compare/v0.18.1...v0.19.0) (2026-11-29)
+
+
+### Bug Fixes
+
+* **deps:** restore Psalm by bumping psalm/plugin-laravel to 4.24.0 ([#384](https://github.com/ulbrich-media/taily/issues/384)) ([422c27e](https://github.com/ulbrich-media/taily/commit/422c27e5a3ba723a8784e45e709f2c10d2f34d8b)), closes [#377](https://github.com/ulbrich-media/taily/issues/377) [#377](https://github.com/ulbrich-media/taily/issues/377)
+
+
+### Features
+
+* **animal-types:** add animal type detail page shell ([#361](https://github.com/ulbrich-media/taily/issues/361)) ([671561a](https://github.com/ulbrich-media/taily/commit/671561accfca0224c421469298fcf4ae43049ff8)), closes [#331](https://github.com/ulbrich-media/taily/issues/331)
+* **animal-types:** add optional icon independent of export ([#381](https://github.com/ulbrich-media/taily/issues/381)) ([f73278c](https://github.com/ulbrich-media/taily/commit/f73278ce9ee3cf795eef8443c066cacfa7eb4dcf))
+* **animal-types:** move case-file editor under animal type detail page ([#367](https://github.com/ulbrich-media/taily/issues/367)) ([918bfa2](https://github.com/ulbrich-media/taily/commit/918bfa2e2b9bd2f8fbdf57048379e6defe1d2eef))
+* **animal-types:** move contract templates under animal type detail page ([#366](https://github.com/ulbrich-media/taily/issues/366)) ([f1be4ea](https://github.com/ulbrich-media/taily/commit/f1be4ea62dd00dc0b8124450bbfcd43045e832b8))
+* **animal-types:** move medical tests under animal type detail page ([#365](https://github.com/ulbrich-media/taily/issues/365)) ([c3c8a56](https://github.com/ulbrich-media/taily/commit/c3c8a56f6fb5633c2e57f91cff6b32c7263380c1))
+* **animal-types:** move vaccinations under animal type detail page ([#363](https://github.com/ulbrich-media/taily/issues/363)) ([9dca747](https://github.com/ulbrich-media/taily/commit/9dca747b5c49f051c562bf2b96ee57605971e0f2))
+* **animal-types:** rework the animal type detail pages ([#375](https://github.com/ulbrich-media/taily/issues/375)) ([33cf227](https://github.com/ulbrich-media/taily/commit/33cf2278559bfbca0355cf1077398dddb76e7425)), closes [#363](https://github.com/ulbrich-media/taily/issues/363)
+* **case-file-catalogue:** add preview mode to the catalogue editor ([#368](https://github.com/ulbrich-media/taily/issues/368)) ([6ac303e](https://github.com/ulbrich-media/taily/commit/6ac303e131cf82c4402f09169874f8f2974e0de7))
+* **public-api:** add website url callback for animals ([#360](https://github.com/ulbrich-media/taily/issues/360)) ([c2a8fab](https://github.com/ulbrich-media/taily/commit/c2a8fabce679feaef89c7bd38c63ab28ad55b6bf))
+* **rich-text:** add backend rich text module and migrate fields to JSON ([#371](https://github.com/ulbrich-media/taily/issues/371)) ([5b96e2b](https://github.com/ulbrich-media/taily/commit/5b96e2b59479b7edf238f338bc78dd1fde9eee4f))
+* **rich-text:** add rich text editor and viewer to the frontend ([#376](https://github.com/ulbrich-media/taily/issues/376)) ([a1d5853](https://github.com/ulbrich-media/taily/commit/a1d58539e95c0ce98ba9bd61eb1b1867d3487ef6))
+* **rich-text:** rework editor toolbar and link editing ([#382](https://github.com/ulbrich-media/taily/issues/382)) ([a15662f](https://github.com/ulbrich-media/taily/commit/a15662f1f729f2ddbbb065dbe5be1f44036498db))
+
 ## [0.18.1](https://github.com/ulbrich-media/taily/compare/v0.18.0...v0.18.1) (2026-11-26)
 
 
