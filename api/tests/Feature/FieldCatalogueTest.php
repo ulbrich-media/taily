@@ -215,6 +215,17 @@ class FieldCatalogueTest extends TestCase
             ['id' => $about->id, 'field_ids' => [...$aboutIds, $gardenSize->id]],
         ]])->assertUnprocessable();
 
+        // The keys are the order, so they have to be a list: keys 1, 0 would
+        // pass the check in one order and be saved in the other.
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $home->id, 'field_ids' => [$hasGarden->id]],
+            ['id' => $about->id, 'field_ids' => [1 => $gardenSize->id, 0 => $aboutIds[0], ...array_combine(range(2, count($aboutIds)), array_slice($aboutIds, 1))]],
+        ]])->assertUnprocessable()->assertJsonValidationErrors('groups.1.field_ids');
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            1 => ['id' => $about->id, 'field_ids' => [...$aboutIds, $gardenSize->id]],
+            0 => ['id' => $home->id, 'field_ids' => [$hasGarden->id]],
+        ]])->assertUnprocessable()->assertJsonValidationErrors('groups');
+
         // Sections of another animal type don't belong in it.
         $catGroup = FieldGroup::where('animal_type_id', $this->type('Katze')->id)->value('id');
         $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [

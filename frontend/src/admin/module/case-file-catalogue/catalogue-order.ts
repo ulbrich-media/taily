@@ -67,16 +67,27 @@ export function moveField(
 
 /**
  * Fields whose condition depends on a field that is not above them, mapped to
- * the label of that field. The server refuses such an order.
+ * the label of that field. The server refuses such an order. Checked against
+ * the order that is sent, as the server does: archived fields keep their
+ * place and can still be what a condition depends on, but their own
+ * conditions don't count.
  */
-export function conditionViolations(draft: DraftGroup[]): Map<string, string> {
-  const flat = draft.flatMap((group) => group.fields)
+export function conditionViolations(
+  draft: DraftGroup[],
+  catalogue: CatalogueResource
+): Map<string, string> {
+  const byId = new Map(
+    catalogue.groups.flatMap((group) => group.fields).map((f) => [f.id, f])
+  )
+  const flat = toOrderRequest(draft, catalogue)
+    .flatMap((group) => group.field_ids)
+    .flatMap((id) => byId.get(id) ?? [])
   const indexOfKey = new Map(flat.map((field, index) => [field.key, index]))
   const violations = new Map<string, string>()
 
   flat.forEach((field, index) => {
     const key = field.condition?.field
-    if (!key) return
+    if (!key || field.archived_at) return
     const controllerIndex = indexOfKey.get(key)
     if (controllerIndex === undefined || controllerIndex >= index) {
       violations.set(field.id, flat[controllerIndex ?? -1]?.label ?? key)

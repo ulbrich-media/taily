@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -34,6 +34,7 @@ function RouteComponent() {
   const { data: catalogue } = useSuspenseQuery(getCatalogueQuery(animalTypeId))
   const group = catalogue.groups.find((g) => g.id === groupId)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const deleteButton = useRef<HTMLButtonElement>(null)
   const backToEditor = () => navigate({ params: { animalTypeId } })
   // Unsaved edits of a deleted section are moot, so no prompt to keep them.
   const afterDelete = () =>
@@ -52,6 +53,7 @@ function RouteComponent() {
           <Button
             size="sm"
             variant="destructive_outline"
+            ref={deleteButton}
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 />
@@ -64,6 +66,7 @@ function RouteComponent() {
           animalTypeId={animalTypeId}
           group={group}
           onClose={() => setDeleteOpen(false)}
+          returnFocusRef={deleteButton}
           onDeleted={afterDelete}
         />
       )}

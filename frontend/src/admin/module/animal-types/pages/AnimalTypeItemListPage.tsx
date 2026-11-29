@@ -49,7 +49,6 @@ export function AnimalTypeItemListPage<T extends AnimalTypeItem>({
   return (
     <ListPage
       title={title}
-      description=""
       headerVariant="intro"
       toolbar={
         <ListFiltersToolbar

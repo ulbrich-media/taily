@@ -5,9 +5,12 @@ import { Button } from '@/shadcn/components/ui/button'
 export function BackButton({
   onClick,
   label,
+  disabled,
 }: {
   onClick: () => void
   label: string
+  /** While saving: leaving then would navigate a second time once it's done. */
+  disabled?: boolean
 }) {
   return (
     <Button
@@ -15,6 +18,7 @@ export function BackButton({
       variant="outline"
       size="icon-sm"
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       title={label}
     >

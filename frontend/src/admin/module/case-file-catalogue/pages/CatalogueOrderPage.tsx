@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import {
   closestCenter,
@@ -87,8 +87,14 @@ export function CatalogueOrderPage({
   const groups = useWatch({ control: form.control, name: 'groups' })
   const setGroups = (next: DraftGroup[]) =>
     form.setValue('groups', next, { shouldDirty: true })
+  // The draft before a drag: a field moves into another group while it is
+  // dragged over it, so a cancelled drag has to undo that.
+  const beforeDrag = useRef<DraftGroup[]>(groups)
 
-  const violations = useMemo(() => conditionViolations(groups), [groups])
+  const violations = useMemo(
+    () => conditionViolations(groups, catalogue),
+    [groups, catalogue]
+  )
 
   const mutation = useCatalogueMutation(
     animalTypeId,
@@ -170,7 +176,7 @@ export function CatalogueOrderPage({
   }
 
   const onSubmit = form.handleSubmit(async ({ groups: draft }) => {
-    if (conditionViolations(draft).size > 0) {
+    if (conditionViolations(draft, catalogue).size > 0) {
       toast.error(
         'Einige Felder stehen über dem Feld, von dem ihre Bedingung abhängt.'
       )
@@ -190,7 +196,11 @@ export function CatalogueOrderPage({
         variant="section"
         title={
           <>
-            <BackButton onClick={onDone} label="Zurück zu den Angaben" />
+            <BackButton
+              onClick={onDone}
+              label="Zurück zu den Angaben"
+              disabled={mutation.isPending}
+            />
             Reihenfolge ändern
           </>
         }
@@ -216,8 +226,10 @@ export function CatalogueOrderPage({
           <DndContext
             sensors={sensors}
             collisionDetection={collisionDetection}
+            onDragStart={() => (beforeDrag.current = groups)}
             onDragOver={onDragOver}
             onDragEnd={onDragEnd}
+            onDragCancel={() => setGroups(beforeDrag.current)}
           >
             <SortableContext
               items={groups.map((group) => GROUP + group.id)}

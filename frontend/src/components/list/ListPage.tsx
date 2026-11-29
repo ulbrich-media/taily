@@ -22,7 +22,7 @@ import { cn } from '@/shadcn/lib/utils'
 
 interface ListPageProps<T> {
   title: string
-  description: string
+  description?: string
   breadcrumb?: ReactNode
   /** 'section' for lists inside a page that has its own title. */
   headerVariant?: 'page' | 'section' | 'intro'

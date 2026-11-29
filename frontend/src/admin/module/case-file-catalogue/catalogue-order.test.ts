@@ -94,21 +94,56 @@ describe('moveField', () => {
 
 describe('conditionViolations', () => {
   it('is empty while every condition follows its field', () => {
-    expect(conditionViolations(toDraft(catalogue)).size).toBe(0)
+    expect(conditionViolations(toDraft(catalogue), catalogue).size).toBe(0)
   })
 
   it('names the field a condition depends on when it stands below', () => {
     const draft = moveField(toDraft(catalogue), 'garden_size', 'about', 0)
 
-    expect(conditionViolations(draft)).toEqual(
+    expect(conditionViolations(draft, catalogue)).toEqual(
       new Map([['garden_size', 'HAS_GARDEN']])
     )
+  })
+
+  it('checks against archived fields too, as they keep their place', () => {
+    // The controller is archived and stays at the end of the first group.
+    const archived = {
+      ...catalogue,
+      groups: [
+        {
+          ...catalogue.groups[0],
+          fields: [name, { ...hasGarden, archived_at: '2026-01-01' }],
+        },
+        { ...catalogue.groups[1], fields: [gardenSize] },
+      ],
+    } as CatalogueResource
+    expect(conditionViolations(toDraft(archived), archived).size).toBe(0)
+
+    // Moved above it, the dependent field breaks the condition.
+    const above = moveField(toDraft(archived), 'garden_size', 'about', 0)
+    expect(conditionViolations(above, archived)).toEqual(
+      new Map([['garden_size', 'HAS_GARDEN']])
+    )
+  })
+
+  it('ignores the conditions of archived fields', () => {
+    const archived = {
+      ...catalogue,
+      groups: [
+        {
+          ...catalogue.groups[0],
+          fields: [{ ...gardenSize, archived_at: '2026-01-01' }],
+        },
+        { ...catalogue.groups[1], fields: [hasGarden] },
+      ],
+    } as CatalogueResource
+    expect(conditionViolations(toDraft(archived), archived).size).toBe(0)
   })
 
   it('counts across groups, not only within one', () => {
     // The controller in the first group, the conditional field in the second.
     const draft = moveField(toDraft(catalogue), 'has_garden', 'about')
-    expect(conditionViolations(draft).size).toBe(0)
+    expect(conditionViolations(draft, catalogue).size).toBe(0)
   })
 })
 

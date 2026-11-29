@@ -8,6 +8,8 @@ import type {
 } from '@/api/types/animal-types'
 import { Card, CardContent } from '@/shadcn/components/ui/card'
 import { Badge } from '@/shadcn/components/ui/badge'
+import { InfoRow } from '@/shadcn/components/common/info-row'
+import { formatApiDate } from '@/lib/dates.utils'
 import { TIERVERMITTLUNG_SPECIES_LABELS } from '@/admin/module/animal-types/tiervermittlung-species'
 import { listVaccinationsPageQuery } from '@/admin/module/vaccinations/api/queries'
 import { listMedicalTestsPageQuery } from '@/admin/module/medical-tests/api/queries'
@@ -90,7 +92,7 @@ export function AnimalTypeSidebar({
           </div>
 
           <div className="space-y-4">
-            <SidebarItem label="Tiervermittlung.de">
+            <InfoRow label="Tiervermittlung.de">
               {animalType.tiervermittlung_species ? (
                 TIERVERMITTLUNG_SPECIES_LABELS[
                   animalType.tiervermittlung_species
@@ -98,15 +100,15 @@ export function AnimalTypeSidebar({
               ) : (
                 <Badge variant="outline">Nicht exportiert</Badge>
               )}
-            </SidebarItem>
+            </InfoRow>
 
-            <SidebarItem label="Tiere">
+            <InfoRow label="Tiere">
               <AnimalCounts
                 notAdopted={notAdoptedAnimals.data?.meta.total}
                 total={allAnimals.data?.meta.total}
                 renderLink={renderAnimalsLink}
               />
-            </SidebarItem>
+            </InfoRow>
 
             <div className="pt-4 border-t">
               <span className="text-xs text-muted-foreground uppercase tracking-wide block mb-2">
@@ -130,34 +132,17 @@ export function AnimalTypeSidebar({
             </div>
 
             <div className="pt-4 border-t space-y-4">
-              <SidebarItem label="Angelegt">
-                {new Date(animalType.created_at).toLocaleDateString('de-DE')}
-              </SidebarItem>
-              <SidebarItem label="Zuletzt geändert">
-                {new Date(animalType.updated_at).toLocaleDateString('de-DE')}
-              </SidebarItem>
+              <InfoRow label="Angelegt">
+                {formatApiDate(animalType.created_at)}
+              </InfoRow>
+              <InfoRow label="Zuletzt geändert">
+                {formatApiDate(animalType.updated_at)}
+              </InfoRow>
             </div>
           </div>
         </CardContent>
       </Card>
     </aside>
-  )
-}
-
-function SidebarItem({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <div>
-      <span className="text-xs text-muted-foreground uppercase tracking-wide">
-        {label}
-      </span>
-      <div className="text-sm font-medium mt-1">{children}</div>
-    </div>
   )
 }
 

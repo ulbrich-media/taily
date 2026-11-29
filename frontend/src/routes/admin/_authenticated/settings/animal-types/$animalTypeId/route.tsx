@@ -111,10 +111,7 @@ function RouteComponent() {
         <AnimalTypeSidebar
           animalType={animalType}
           renderAnimalsLink={(children) => (
-            <AnimalsRoute.Link
-              search={{ animal_type_id: animalTypeId }}
-              className="hover:underline"
-            >
+            <AnimalsRoute.Link search={{ animal_type_id: animalTypeId }}>
               {children}
             </AnimalsRoute.Link>
           )}

@@ -91,7 +91,11 @@ export function ContractTemplateFormPage({
         variant="section"
         title={
           <>
-            <BackButton onClick={onDone} label="Zurück zu den Vorlagen" />
+            <BackButton
+              onClick={onDone}
+              label="Zurück zu den Vorlagen"
+              disabled={mutation.isPending}
+            />
             {!template ? (
               'Neue Vertragsvorlage'
             ) : readOnly ? (

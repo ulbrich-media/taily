@@ -1,3 +1,5 @@
+import type { RefObject } from 'react'
+import { returnFocusTo } from '@/lib/return-focus'
 import { Mark } from '@/components/typo/mark'
 import { Trash2Icon } from 'lucide-react'
 import type { CatalogueGroup } from '@/api/types/case-file-catalogue'
@@ -19,6 +21,8 @@ interface FieldGroupDeleteDialogProps {
   animalTypeId: string
   group: CatalogueGroup
   onClose: () => void
+  /** The button that opened the dialog, to get the focus back after it. */
+  returnFocusRef?: RefObject<HTMLElement | null>
   /** Called instead of onClose once the group is deleted; defaults to onClose. */
   onDeleted?: () => void
 }
@@ -29,6 +33,7 @@ export function FieldGroupDeleteDialog({
   group,
   onClose,
   onDeleted = onClose,
+  returnFocusRef,
 }: FieldGroupDeleteDialogProps) {
   const mutation = useCatalogueMutation(
     animalTypeId,
@@ -39,7 +44,7 @@ export function FieldGroupDeleteDialog({
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={returnFocusTo(returnFocusRef)}>
         <AlertDialogHeader>
           <AlertDialogMedia className="text-destructive">
             <Trash2Icon />

@@ -1,3 +1,5 @@
+import type { RefObject } from 'react'
+import { returnFocusTo } from '@/lib/return-focus'
 import { Archive, ArchiveRestore } from 'lucide-react'
 import type { ContractTemplateResource } from '@/api/types/contract-templates'
 import {
@@ -21,6 +23,8 @@ import { useContractTemplateMutation } from '../useContractTemplateMutation'
 interface ContractTemplateArchiveDialogProps {
   template: ContractTemplateResource
   onClose: () => void
+  /** The button that opened the dialog, to get the focus back after it. */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -30,6 +34,7 @@ interface ContractTemplateArchiveDialogProps {
 export function ContractTemplateArchiveDialog({
   template,
   onClose,
+  returnFocusRef,
 }: ContractTemplateArchiveDialogProps) {
   const archived = !!template.archived_at
   const mutation = useContractTemplateMutation(
@@ -42,7 +47,7 @@ export function ContractTemplateArchiveDialog({
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={returnFocusTo(returnFocusRef)}>
         <AlertDialogHeader>
           <AlertDialogMedia>
             {archived ? <ArchiveRestore /> : <Archive />}

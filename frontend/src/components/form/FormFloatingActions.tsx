@@ -46,12 +46,15 @@ export function FormFloatingActions({
           className="shadow-md"
           onClick={() => form.reset()}
           disabled={isPending}
+          title="Zurücksetzen"
         >
           <Undo2 />
-          Zurücksetzen
+          {/* Icon only on small screens, so the row fits. */}
+          <span className="max-sm:sr-only">Zurücksetzen</span>
         </Button>
       </div>
-      <div className="flex items-center gap-2 pointer-events-auto">
+      {/* Wraps when the buttons don't fit, keeping save in view. */}
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 pointer-events-auto">
         {onCancel && (
           <Button
             type="button"

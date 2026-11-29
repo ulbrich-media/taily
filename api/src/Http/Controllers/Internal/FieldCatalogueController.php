@@ -53,9 +53,10 @@ class FieldCatalogueController extends Controller
     public function reorderCatalogue(Request $request, AnimalType $animalType): JsonResponse
     {
         $validated = $request->validate([
-            'groups' => ['required', 'array'],
+            // list: the keys are the order, so they must run 0, 1, 2, …
+            'groups' => ['required', 'array', 'list'],
             'groups.*.id' => ['required', 'uuid'],
-            'groups.*.field_ids' => ['present', 'array'],
+            'groups.*.field_ids' => ['present', 'array', 'list'],
             'groups.*.field_ids.*' => ['uuid'],
         ]);
         $this->catalogue->reorderCatalogue($animalType, $validated['groups']);

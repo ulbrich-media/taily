@@ -170,7 +170,11 @@ export function FieldDefinitionPage({
         variant="section"
         title={
           <>
-            <BackButton onClick={onDone} label="Zurück zu den Angaben" />
+            <BackButton
+              onClick={onDone}
+              label="Zurück zu den Angaben"
+              disabled={mutation.isPending}
+            />
             {field ? (
               <span>
                 <Mark>{field.label}</Mark> bearbeiten

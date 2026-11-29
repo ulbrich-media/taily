@@ -65,7 +65,11 @@ export function FieldGroupPage({
         actions={headerActions}
         title={
           <>
-            <BackButton onClick={onDone} label="Zurück zu den Angaben" />
+            <BackButton
+              onClick={onDone}
+              label="Zurück zu den Angaben"
+              disabled={mutation.isPending}
+            />
             {group ? (
               <span>
                 <Mark>{group.title}</Mark> bearbeiten

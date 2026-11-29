@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { Archive, ArchiveRestore } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -37,6 +37,7 @@ function RouteComponent() {
   )
   const { data: options } = useSuspenseQuery(getContractFieldOptionsQuery())
   const [archiveOpen, setArchiveOpen] = useState(false)
+  const archiveButton = useRef<HTMLButtonElement>(null)
 
   return (
     <>
@@ -46,6 +47,7 @@ function RouteComponent() {
             <Button
               size="sm"
               variant="outline"
+              ref={archiveButton}
               onClick={() => setArchiveOpen(true)}
             >
               {template.archived_at ? <ArchiveRestore /> : <Archive />}
@@ -64,6 +66,7 @@ function RouteComponent() {
         <ContractTemplateArchiveDialog
           template={template}
           onClose={() => setArchiveOpen(false)}
+          returnFocusRef={archiveButton}
         />
       )}
     </>

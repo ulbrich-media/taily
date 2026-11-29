@@ -96,10 +96,7 @@ function RouteComponent() {
         createAction={createAction}
         renderRowActions={renderRowActions}
         renderAnimalsLink={(animalType, children) => (
-          <AnimalsRoute.Link
-            search={{ animal_type_id: animalType.id }}
-            className="hover:underline"
-          >
+          <AnimalsRoute.Link search={{ animal_type_id: animalType.id }}>
             {children}
           </AnimalsRoute.Link>
         )}
