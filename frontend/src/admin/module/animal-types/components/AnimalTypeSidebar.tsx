@@ -13,7 +13,10 @@ import { listMedicalTestsPageQuery } from '@/admin/module/medical-tests/api/quer
 import { listContractTemplatesQuery } from '@/admin/module/contract-templates/api/queries'
 import { getCatalogueQuery } from '@/admin/module/case-file-catalogue/api/queries'
 import { listAnimalsPageQuery } from '@/admin/module/animals/api/queries'
-import { toAnimalTypeItemListParams } from '@/admin/module/animal-types/animal-type-item-list.search'
+import {
+  animalTypeItemListSearchDefaults,
+  toAnimalTypeItemListParams,
+} from '@/admin/module/animal-types/animal-type-item-list.search'
 import {
   animalListSearchDefaults,
   toAnimalListParams,
@@ -48,12 +51,11 @@ export function AnimalTypeSidebar({
     ? SPECIES_ICONS[animalType.tiervermittlung_species]
     : PawPrint
 
-  const itemParams = toAnimalTypeItemListParams({
-    page: 1,
-    sort: '',
-    search: '',
-    animal_type_id: id,
-  })
+  // The tabs' first page, so the counts share their cache.
+  const itemParams = toAnimalTypeItemListParams(
+    animalTypeItemListSearchDefaults,
+    id
+  )
   const vaccinations = useQuery(listVaccinationsPageQuery(itemParams))
   const medicalTests = useQuery(listMedicalTestsPageQuery(itemParams))
   const contracts = useQuery(listContractTemplatesQuery(id))

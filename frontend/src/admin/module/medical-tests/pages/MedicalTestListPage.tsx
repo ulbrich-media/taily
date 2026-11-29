@@ -13,7 +13,6 @@ interface MedicalTestListPageProps {
   onSearchChange: (patch: Partial<AnimalTypeItemListSearch>) => void
   createAction?: ReactNode
   renderRowActions?: (medicalTest: MedicalTestResource) => ReactNode
-  breadcrumb?: ReactNode
 }
 
 export function MedicalTestListPage({
@@ -23,7 +22,6 @@ export function MedicalTestListPage({
   return (
     <AnimalTypeItemListPage
       title="Tests"
-      description="Verwalte die verfügbaren medizinischen Tests der Tiere"
       viewKey="medical-tests"
       itemLabel="Tests"
       icon={FlaskConical}

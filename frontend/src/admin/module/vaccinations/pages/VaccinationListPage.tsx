@@ -13,7 +13,6 @@ interface VaccinationListPageProps {
   onSearchChange: (patch: Partial<AnimalTypeItemListSearch>) => void
   createAction?: ReactNode
   renderRowActions?: (vaccination: VaccinationResource) => ReactNode
-  breadcrumb?: ReactNode
 }
 
 export function VaccinationListPage({
@@ -23,7 +22,6 @@ export function VaccinationListPage({
   return (
     <AnimalTypeItemListPage
       title="Impfungen"
-      description="Verwalte die verfügbaren Impfungen der Tiere"
       viewKey="vaccinations"
       itemLabel="Impfungen"
       icon={Syringe}
