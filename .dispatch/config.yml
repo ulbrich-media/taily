@@ -51,7 +51,7 @@ ci:
 limits:
   implementer: { costBudget: 6.00, maxTurns: 500, timeoutMin: 90 }
   clarifier: { costBudget: 0.50, maxTurns: 50, timeoutMin: 20 }
-  reviewer: { costBudget: 0.30, maxTurns: 100, timeoutMin: 20 }
+  reviewer: { costBudget: 1.00, maxTurns: 100, timeoutMin: 20 }
   fixer: { costBudget: 3.00, maxTurns: 250, timeoutMin: 45 }
   taskCostBudget: 20.00
   pushPartial: false
