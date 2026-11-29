@@ -1,0 +1,2 @@
+import{Bs as e,Fo as t,Rs as n}from"./index-JtwBRA-P.js";var r=e(n(),1);function i(){let e=(0,r.useContext)(t);if(e===void 0)throw Error(`useAuth must be used within an AuthProvider`);return e}export{i as t};
+//# sourceMappingURL=auth.hook-CejWN3xj.js.map

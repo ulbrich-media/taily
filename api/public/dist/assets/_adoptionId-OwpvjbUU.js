@@ -1,0 +1,2 @@
+import{Bs as e,Rs as t,fs as n,hn as r}from"./index-JtwBRA-P.js";var i=n(),a=e(t());function o(){let e=(0,i.c)(3),t=r.useNavigate(),n,o;return e[0]===t?(n=e[1],o=e[2]):(n=()=>{t({replace:!0})},o=[t],e[0]=t,e[1]=n,e[2]=o),(0,a.useEffect)(n,o),null}export{o as component};
+//# sourceMappingURL=_adoptionId-OwpvjbUU.js.map

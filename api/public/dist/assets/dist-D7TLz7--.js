@@ -1,0 +1,2 @@
+import{t as e}from"./dist-CtAt_NhZ.js";import{Bs as t,Rs as n}from"./index-JtwBRA-P.js";var r=t(n(),1),i=Object.defineProperty,a=(e,t)=>i(e,`name`,{value:t,configurable:!0}),o=r.useInsertionEffect;function s(t){let n=r.useRef(t);return typeof o==`function`?o(()=>{n.current=t}):e(()=>{n.current=t}),r.useMemo(()=>((...e)=>n.current?.(...e)),[])}a(s,`useCallbackRef`);export{s as t};
+//# sourceMappingURL=dist-D7TLz7--.js.map

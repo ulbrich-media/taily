@@ -1,0 +1,2 @@
+var e={dog:`Hund`,cat:`Katze`,rabbit:`Hase`,bird:`Vogel`,turtle:`Schildkröte`,rat:`Ratte`,fish:`Fisch`,snail:`Schnecke`,paw:`Pfote`},t=`none`,n=[t,...Object.keys(e)],r=[{value:t,label:`Kein Icon`},...Object.entries(e).map(([e,t])=>({value:e,label:t}))];function i(e){return e??`none`}function a(e){return e===`none`?null:e}export{i,r as n,a as r,n as t};
+//# sourceMappingURL=animal-type-icon-options-BdCL3mRf.js.map
