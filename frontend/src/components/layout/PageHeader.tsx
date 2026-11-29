@@ -9,6 +9,9 @@ interface PageHeaderProps {
   actions?: ReactNode // one or two buttons to do something
   links?: ReactNode // a navigation element with a list of links
   breadcrumb?: ReactNode // the breadcrumb component shown above the headline
+  // 'section' renders a smaller h2 for content inside a page that has its own h1
+  // 'intro' renders only description and actions, for tabs whose title is already the active tab
+  variant?: 'page' | 'section' | 'intro'
 }
 
 export function PageHeader({
@@ -17,15 +20,39 @@ export function PageHeader({
   links,
   actions,
   breadcrumb,
+  variant = 'page',
 }: PageHeaderProps) {
+  if (variant === 'intro') {
+    if (!description && !actions) return null
+    return (
+      <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between">
+        {description && (
+          <p className="text-muted-foreground max-w-prose">{description}</p>
+        )}
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2 self-end md:self-center md:shrink-0 md:ml-auto">
+            {actions}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const Heading = variant === 'section' ? 'h2' : 'h1'
   return (
     <div className="flex flex-col gap-2">
       {breadcrumb && <div className="mb-2">{breadcrumb}</div>}
       <div className="flex flex-col gap-4 md:flex-row justify-between">
         <div>
-          <h1 className="text-4xl font-heading text-foreground flex items-center gap-2">
+          <Heading
+            className={
+              variant === 'section'
+                ? 'text-2xl font-heading text-foreground flex items-center gap-2'
+                : 'text-4xl font-heading text-foreground flex items-center gap-2'
+            }
+          >
             {title}
-          </h1>
+          </Heading>
           {description && (
             <p className="text-muted-foreground mt-2">{description}</p>
           )}

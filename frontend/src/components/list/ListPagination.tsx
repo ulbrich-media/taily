@@ -28,13 +28,7 @@ export function ListPagination({
 
   return (
     <div className="flex flex-col items-center gap-3 md:flex-row md:justify-between">
-      {total > 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {from}–{to} von {total} {itemLabel}
-        </p>
-      ) : (
-        <span />
-      )}
+      <ListSummary from={from} to={to} total={total} itemLabel={itemLabel} />
       {last_page > 1 && (
         <Pagination className="mx-0 w-auto">
           <PaginationContent>
@@ -68,6 +62,38 @@ export function ListPagination({
           </PaginationContent>
         </Pagination>
       )}
+    </div>
+  )
+}
+
+interface ListSummaryProps {
+  from: number
+  to: number
+  total: number
+  itemLabel: string
+}
+
+/** "1–25 von 80 Vermittlungen"; nothing for an empty list. */
+function ListSummary({ from, to, total, itemLabel }: ListSummaryProps) {
+  if (total === 0) return <span />
+  return (
+    <p className="text-sm text-muted-foreground">
+      {from}–{to} von {total} {itemLabel}
+    </p>
+  )
+}
+
+/** The summary line of the paginated lists, for a list shown in full. */
+export function ListCount({
+  total,
+  itemLabel,
+}: {
+  total: number
+  itemLabel: string
+}) {
+  return (
+    <div className="flex justify-center md:justify-start">
+      <ListSummary from={1} to={total} total={total} itemLabel={itemLabel} />
     </div>
   )
 }

@@ -14,6 +14,7 @@ use Taily\Models\FieldGroup;
 use Taily\Models\Person;
 use Taily\Models\User;
 use Taily\Support\CaseFile\CaseFileService;
+use Taily\Support\RichText\RichText;
 use Taily\Tests\TestCase;
 
 class ContractTemplateTest extends TestCase
@@ -74,6 +75,22 @@ class ContractTemplateTest extends TestCase
         $this->as($user)->postJson('/internal/contract-templates', $this->payload())->assertForbidden();
         $this->as($user)->putJson("/internal/contract-templates/{$id}", $this->payload())->assertForbidden();
         $this->as($user)->postJson("/internal/contract-templates/{$id}/archive")->assertForbidden();
+    }
+
+    public function test_the_list_can_be_filtered_by_animal_type(): void
+    {
+        $this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->assertCreated();
+        $this->as($this->admin)->postJson('/internal/contract-templates', $this->payload([
+            'name' => 'Schutzvertrag Katze',
+            'animal_type_id' => $this->cats->id,
+            'adopter_fields' => [],
+        ]))->assertCreated();
+
+        $this->as($this->admin)->getJson('/internal/contract-templates')->assertOk()->assertJsonCount(2);
+        $this->as($this->admin)->getJson("/internal/contract-templates?animal_type_id={$this->cats->id}")
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.name', 'Schutzvertrag Katze');
     }
 
     public function test_a_template_only_prints_known_fields(): void
@@ -216,7 +233,7 @@ class ContractTemplateTest extends TestCase
         return $overrides + [
             'name' => 'Schutzvertrag Hund',
             'title' => 'Schutzvertrag',
-            'body' => "## Bedingungen\n\nDas Tier wird artgerecht gehalten.",
+            'body' => RichText::doc(RichText::heading('Bedingungen'), RichText::paragraph('Das Tier wird artgerecht gehalten.')),
             'animal_type_id' => $this->dogs->id,
             'animal_fields' => [['key' => 'animal.breed', 'required' => true]],
             'mediator_fields' => [['key' => 'mediator.email', 'required' => false]],

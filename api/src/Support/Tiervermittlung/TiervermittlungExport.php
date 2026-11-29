@@ -68,10 +68,9 @@ class TiervermittlungExport
      */
     public static function configurationProblems(): array
     {
-        $config = config('taily.tiervermittlung');
         $problems = [];
 
-        if (($config['api_key'] ?? '') === '') {
+        if (blank(config('taily.tiervermittlung.api_key'))) {
             $problems[] = 'Es ist kein API-Schlüssel hinterlegt (TAILY_TIERVERMITTLUNG_API_KEY).';
         }
 

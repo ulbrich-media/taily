@@ -15,6 +15,7 @@ import {
 import { Button } from '@/shadcn/components/ui/button.tsx'
 import { Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import { Mark } from '@/components/typo/mark'
 
 interface MedicalTestDeletePageProps {
   medicalTest: MedicalTestResource
@@ -46,14 +47,12 @@ export function MedicalTestDeletePage({
           <AlertDialogMedia className="text-destructive-text">
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Test löschen</AlertDialogTitle>
+          <AlertDialogTitle>
+            <Mark>{medicalTest.title}</Mark> löschen
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Möchtest du den Test{' '}
-            <span className="font-bold">{medicalTest.title}</span> für{' '}
-            <span className="font-bold">{medicalTest.animal_type.title}</span>{' '}
-            wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht
-            werden. Alle Testergebnisse der Tiere für diesen Test werden
-            ebenfalls gelöscht.
+            Dieser Vorgang kann nicht rückgängig gemacht werden. Alle
+            Testergebnisse der Tiere für diesen Test werden ebenfalls gelöscht.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

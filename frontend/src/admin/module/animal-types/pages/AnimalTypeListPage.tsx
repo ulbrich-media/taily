@@ -18,6 +18,10 @@ interface AnimalTypeListPageProps {
   onSearchChange: (patch: Partial<PlainListSearch>) => void
   createAction?: ReactNode
   renderRowActions?: (animalType: AnimalTypeResource) => ReactNode
+  renderAnimalsLink: (
+    animalType: AnimalTypeResource,
+    children: ReactNode
+  ) => ReactNode
   breadcrumb?: ReactNode
 }
 
@@ -28,6 +32,7 @@ export function AnimalTypeListPage({
   onSearchChange,
   createAction,
   renderRowActions,
+  renderAnimalsLink,
   breadcrumb,
 }: AnimalTypeListPageProps) {
   return (
@@ -62,12 +67,14 @@ export function AnimalTypeListPage({
         <AnimalTypeList
           animalTypes={items}
           renderRowActions={renderRowActions}
+          renderAnimalsLink={renderAnimalsLink}
         />
       )}
       renderCards={(items, className) => (
         <AnimalTypeCardGrid
           animalTypes={items}
           renderRowActions={renderRowActions}
+          renderAnimalsLink={renderAnimalsLink}
           className={className}
         />
       )}

@@ -1,5 +1,6 @@
 // Mirrors: api/src/Http/Controllers/Internal/FieldCatalogueController.php (present())
 
+import type { RichTextResponse } from '@/lib/richText'
 import type {
   AdoptionStep,
   CaseFileCondition,
@@ -27,7 +28,7 @@ export interface CatalogueField {
 export interface CatalogueGroup {
   id: string
   title: string
-  intro: string
+  intro: RichTextResponse
   fields: CatalogueField[]
 }
 

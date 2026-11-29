@@ -1,23 +1,16 @@
 import type { ComponentType, ReactNode } from 'react'
-import type { AnimalTypeResource } from '@/api/types/animal-types'
 import type { PaginatedResponse } from '@/api/types/pagination'
 import { ListPage } from '@/components/list/ListPage'
 import { ListFiltersToolbar } from '@/components/list/ListFiltersToolbar'
-import { defineFilter } from '@/components/list/toolbar-filters'
 import {
   AnimalTypeItemCardGrid,
   AnimalTypeItemList,
   type AnimalTypeItem,
 } from '@/admin/module/animal-types/components/AnimalTypeItemList'
-import {
-  hasActiveAnimalTypeItemFilters,
-  resetSearchPatch,
-  type AnimalTypeItemListSearch,
-} from '@/admin/module/animal-types/animal-type-item-list.search'
+import type { AnimalTypeItemListSearch } from '@/admin/module/animal-types/animal-type-item-list.search'
 
 interface AnimalTypeItemListPageProps<T extends AnimalTypeItem> {
   title: string
-  description: string
   /** Key the table/cards choice is remembered under. */
   viewKey: string
   /** Plural noun for the pagination, e.g. "Impfungen". */
@@ -27,19 +20,20 @@ interface AnimalTypeItemListPageProps<T extends AnimalTypeItem> {
   emptyDescription: string
   items: PaginatedResponse<T>
   search: AnimalTypeItemListSearch
-  animalTypes: AnimalTypeResource[]
   /** True while the previous result is shown and the next one is loading. */
   isUpdating?: boolean
   onSearchChange: (patch: Partial<AnimalTypeItemListSearch>) => void
   createAction?: ReactNode
   renderRowActions?: (item: T) => ReactNode
-  breadcrumb?: ReactNode
 }
 
-/** The vaccination and medical test lists: one merged list with the animal type as column and filter. */
+/**
+ * The vaccination and medical test list of one animal type, as a tab of the
+ * animal type page: the tab is the title, so there is no header of its own,
+ * and nothing to filter.
+ */
 export function AnimalTypeItemListPage<T extends AnimalTypeItem>({
   title,
-  description,
   viewKey,
   itemLabel,
   icon,
@@ -47,42 +41,21 @@ export function AnimalTypeItemListPage<T extends AnimalTypeItem>({
   emptyDescription,
   items,
   search,
-  animalTypes,
   isUpdating = false,
   onSearchChange,
   createAction,
   renderRowActions,
-  breadcrumb,
 }: AnimalTypeItemListPageProps<T>) {
-  const filters = [
-    defineFilter({
-      type: 'single',
-      key: 'animal_type_id',
-      label: 'Tierart',
-      allLabel: 'Alle Tierarten',
-      options: animalTypes.map((type) => ({
-        value: type.id,
-        label: type.title,
-      })),
-      value: search.animal_type_id,
-      onChange: (animal_type_id) => onSearchChange({ animal_type_id }),
-    }),
-  ]
-
   return (
     <ListPage
       title={title}
-      description={description}
-      breadcrumb={breadcrumb}
-      createAction={createAction}
+      headerVariant="intro"
       toolbar={
         <ListFiltersToolbar
           search={search}
           onChange={onSearchChange}
-          resetPatch={resetSearchPatch}
-          canReset={hasActiveAnimalTypeItemFilters(search)}
-          filters={filters}
           label={`${itemLabel} filtern`}
+          actions={createAction}
         />
       }
       list={items}
@@ -93,10 +66,11 @@ export function AnimalTypeItemListPage<T extends AnimalTypeItem>({
       empty={{
         icon,
         title: emptyTitle,
-        descriptionFiltered: 'Mit den gewählten Filtern gibt es keine Treffer.',
+        // Never shown: there are no filters.
+        descriptionFiltered: emptyDescription,
         descriptionEmpty: emptyDescription,
-        filtered: hasActiveAnimalTypeItemFilters(search),
-        onReset: () => onSearchChange(resetSearchPatch),
+        filtered: false,
+        onReset: () => {},
       }}
       renderTable={(rows) => (
         <AnimalTypeItemList items={rows} renderRowActions={renderRowActions} />

@@ -16,6 +16,8 @@ import {
 import { FormSection } from '@/components/form/FormSection'
 import { FormGrid } from '@/components/form/FormGrid'
 import { FormFieldWrapper } from '@/components/form/FormFieldWrapper'
+import { FormCard, type FormCardHeading } from '@/components/form/FormCard'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput.tsx'
 import { UnitInput } from '@/components/field/UnitInput.tsx'
@@ -63,24 +65,22 @@ const animalFormBasicSchema = z.object({
 export type AnimalFormBasicData = z.infer<typeof animalFormBasicSchema>
 
 interface AnimalFormBasicProps {
+  heading: FormCardHeading
   animalTypes: AnimalTypeResource[]
   defaultValues?: Partial<AnimalDetailResource>
   onSubmit: (data: AnimalFormBasicData) => Promise<void>
   onCancel?: () => void
   isSubmitting?: boolean
-  submitLabel?: string
-  showSecondaryButton?: boolean
   onSecondarySubmit?: () => void
-  secondaryButtonLabel?: string
 }
 
 export function AnimalFormBasic({
+  heading,
   animalTypes = [],
   defaultValues,
   onSubmit,
   onCancel,
   isSubmitting = false,
-  showSecondaryButton = false,
   onSecondarySubmit,
 }: AnimalFormBasicProps) {
   const isEditMode = !!defaultValues?.animal_type
@@ -130,224 +130,220 @@ export function AnimalFormBasic({
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit(handleFormSubmit)}
-        className="space-y-6"
+        className="flex flex-col gap-6"
       >
         <FormBlocker />
 
-        <FieldGroup>
-          <FormSection
-            title="Allgemeine Angaben"
-            description="Die wichtigsten Informationen."
-          >
-            <FormGrid>
-              <SelectInput
-                name="animal_type_id"
-                control={form.control}
-                disabled={isEditMode}
-                label="Tierart"
-                required
-                options={animalTypes.map((type) => ({
-                  value: type.id,
-                  label: type.title,
-                }))}
-                placeholder="Tierart auswählen"
-              />
-
-              <TextInput
-                name="animal_number"
-                control={form.control}
-                label="Tiernummer"
-                description={
-                  isEditMode
-                    ? 'Die Tiernummer kann nachträglich nicht geändert werden.'
-                    : 'Leer lassen für automatische Vergabe'
-                }
-                disabled={isEditMode}
-              />
-
-              <TextInput
-                name="name"
-                control={form.control}
-                label="Name"
-                required
-              />
-
-              <TextInput
-                name="old_name"
-                control={form.control}
-                label="Alter Name"
-                info="Unter diesem Namen war das Tier früher bekannt."
-              />
-
-              <FormFieldWrapper
-                name="gender"
-                control={form.control}
-                label="Geschlecht"
-                required
-                render={({ field }) => (
-                  <RadioGroup
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    name={field.name}
-                    onBlur={field.onBlur}
-                  >
-                    <Field orientation="horizontal">
-                      <RadioGroupItem value="male" id="gender-male" />
-                      <FieldLabel htmlFor="gender-male">Männlich</FieldLabel>
-                    </Field>
-                    <Field orientation="horizontal">
-                      <RadioGroupItem value="female" id="gender-female" />
-                      <FieldLabel htmlFor="gender-female">Weiblich</FieldLabel>
-                    </Field>
-                  </RadioGroup>
-                )}
-              />
-
-              <DateInput
-                name="date_of_birth"
-                control={form.control}
-                label="Geburtsdatum"
-              />
-
-              <TextInput name="breed" control={form.control} label="Rasse" />
-
-              <TextInput name="color" control={form.control} label="Farbe" />
-
-              <UnitInput
-                name="weight_grams"
-                control={form.control}
-                label="Gewicht"
-                unit="g"
-              />
-
-              <UnitInput
-                name="size_cm"
-                control={form.control}
-                label="Größe"
-                unit="cm"
-              />
-            </FormGrid>
-          </FormSection>
-
-          <FieldSeparator />
-
-          <FormSection title="Herkunft">
-            <FormGrid>
-              <TextInput
-                name="origin_country"
-                control={form.control}
-                label="Herkunftsland"
-              />
-
-              <TextInput
-                name="current_location"
-                control={form.control}
-                label="Aufenthaltsort (veraltet)"
-                info="Veraltet: bitte PLZ und Ort verwenden."
-              />
-
-              <TextInput
-                name="current_postal_code"
-                control={form.control}
-                label="PLZ"
-                info="Postleitzahl des Ortes, an dem das Tier lebt (z. B. Pflegestelle). Für Tiere in Deutschland Pflicht für den Export zu Tiervermittlung.de."
-              />
-
-              <TextInput
-                name="current_city"
-                control={form.control}
-                label="Ort"
-                info="Ort, an dem das Tier lebt (z. B. Pflegestelle). Für Tiere in Deutschland Pflicht für den Export zu Tiervermittlung.de."
-              />
-
-              <SelectInput
-                name="current_country"
-                control={form.control}
-                label="Aufenthaltsland"
-                info="Land, in dem das Tier gerade lebt. Wird für den Export zu Tiervermittlung.de benötigt."
-                options={COUNTRY_OPTIONS}
-                additionalAction={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label="Aufenthaltsland entfernen"
-                    disabled={!currentCountry}
-                    onClick={() =>
-                      form.setValue('current_country', '', {
-                        shouldDirty: true,
-                      })
-                    }
-                  >
-                    <X />
-                  </Button>
-                }
-              />
-
-              <DateInput
-                name="intake_date"
-                control={form.control}
-                label="Aufnahmedatum"
-              />
-            </FormGrid>
-          </FormSection>
-
-          <FieldSeparator />
-
-          <FormSection title="Beschreibungen">
-            <FormGrid columns={1}>
-              <Textarea
-                name="character_description"
-                control={form.control}
-                label="Identifizierende Merkmale"
-                description="Tasso Pflichtfeld"
-                info="Charaktereigenschaften und besondere Merkmale, die bei der Identifizierung des Tieres helfen können. "
-              />
-
-              <Textarea
-                name="contract_notes"
-                control={form.control}
-                label="Vertragsrelevante Informationen"
-              />
-
-              <Textarea
-                name="internal_notes"
-                control={form.control}
-                label="Interne Notizen"
-                info="Diese Notizen sind nur zur internen Verwendung und werden nie nach außen gegeben."
-              />
-            </FormGrid>
-          </FormSection>
-        </FieldGroup>
-
-        <div className="flex justify-end gap-3">
-          {onCancel && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              disabled={isSubmitting}
+        <FormCard heading={heading}>
+          <FieldGroup>
+            <FormSection
+              title="Allgemeine Angaben"
+              description="Die wichtigsten Informationen."
             >
-              Abbrechen
-            </Button>
-          )}
-          {showSecondaryButton && onSecondarySubmit && (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                form.handleSubmit(handleFormSubmit)()
-                onSecondarySubmit()
-              }}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Speichert...' : 'Speichern und Neu'}
-            </Button>
-          )}
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Speichert...' : 'Speichern'}
-          </Button>
-        </div>
+              <FormGrid>
+                <SelectInput
+                  name="animal_type_id"
+                  control={form.control}
+                  disabled={isEditMode}
+                  label="Tierart"
+                  required
+                  options={animalTypes.map((type) => ({
+                    value: type.id,
+                    label: type.title,
+                  }))}
+                  placeholder="Tierart auswählen"
+                />
+
+                <TextInput
+                  name="animal_number"
+                  control={form.control}
+                  label="Tiernummer"
+                  description={
+                    isEditMode
+                      ? 'Die Tiernummer kann nachträglich nicht geändert werden.'
+                      : 'Leer lassen für automatische Vergabe'
+                  }
+                  disabled={isEditMode}
+                />
+
+                <TextInput
+                  name="name"
+                  control={form.control}
+                  label="Name"
+                  required
+                />
+
+                <TextInput
+                  name="old_name"
+                  control={form.control}
+                  label="Alter Name"
+                  info="Unter diesem Namen war das Tier früher bekannt."
+                />
+
+                <FormFieldWrapper
+                  name="gender"
+                  control={form.control}
+                  label="Geschlecht"
+                  required
+                  render={({ field }) => (
+                    <RadioGroup
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                    >
+                      <Field orientation="horizontal">
+                        <RadioGroupItem value="male" id="gender-male" />
+                        <FieldLabel htmlFor="gender-male">Männlich</FieldLabel>
+                      </Field>
+                      <Field orientation="horizontal">
+                        <RadioGroupItem value="female" id="gender-female" />
+                        <FieldLabel htmlFor="gender-female">
+                          Weiblich
+                        </FieldLabel>
+                      </Field>
+                    </RadioGroup>
+                  )}
+                />
+
+                <DateInput
+                  name="date_of_birth"
+                  control={form.control}
+                  label="Geburtsdatum"
+                />
+
+                <TextInput name="breed" control={form.control} label="Rasse" />
+
+                <TextInput name="color" control={form.control} label="Farbe" />
+
+                <UnitInput
+                  name="weight_grams"
+                  control={form.control}
+                  label="Gewicht"
+                  unit="g"
+                />
+
+                <UnitInput
+                  name="size_cm"
+                  control={form.control}
+                  label="Größe"
+                  unit="cm"
+                />
+              </FormGrid>
+            </FormSection>
+
+            <FieldSeparator />
+
+            <FormSection title="Herkunft">
+              <FormGrid>
+                <TextInput
+                  name="origin_country"
+                  control={form.control}
+                  label="Herkunftsland"
+                />
+
+                <TextInput
+                  name="current_location"
+                  control={form.control}
+                  label="Aufenthaltsort (veraltet)"
+                  info="Veraltet: bitte PLZ und Ort verwenden."
+                />
+
+                <TextInput
+                  name="current_postal_code"
+                  control={form.control}
+                  label="PLZ"
+                  info="Postleitzahl des Ortes, an dem das Tier lebt (z. B. Pflegestelle). Für Tiere in Deutschland Pflicht für den Export zu Tiervermittlung.de."
+                />
+
+                <TextInput
+                  name="current_city"
+                  control={form.control}
+                  label="Ort"
+                  info="Ort, an dem das Tier lebt (z. B. Pflegestelle). Für Tiere in Deutschland Pflicht für den Export zu Tiervermittlung.de."
+                />
+
+                <SelectInput
+                  name="current_country"
+                  control={form.control}
+                  label="Aufenthaltsland"
+                  info="Land, in dem das Tier gerade lebt. Wird für den Export zu Tiervermittlung.de benötigt."
+                  options={COUNTRY_OPTIONS}
+                  additionalAction={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Aufenthaltsland entfernen"
+                      disabled={!currentCountry}
+                      onClick={() =>
+                        form.setValue('current_country', '', {
+                          shouldDirty: true,
+                        })
+                      }
+                    >
+                      <X />
+                    </Button>
+                  }
+                />
+
+                <DateInput
+                  name="intake_date"
+                  control={form.control}
+                  label="Aufnahmedatum"
+                />
+              </FormGrid>
+            </FormSection>
+
+            <FieldSeparator />
+
+            <FormSection title="Beschreibungen">
+              <FormGrid columns={1}>
+                <Textarea
+                  name="character_description"
+                  control={form.control}
+                  label="Identifizierende Merkmale"
+                  description="Tasso Pflichtfeld"
+                  info="Charaktereigenschaften und besondere Merkmale, die bei der Identifizierung des Tieres helfen können. "
+                />
+
+                <Textarea
+                  name="contract_notes"
+                  control={form.control}
+                  label="Vertragsrelevante Informationen"
+                />
+
+                <Textarea
+                  name="internal_notes"
+                  control={form.control}
+                  label="Interne Notizen"
+                  info="Diese Notizen sind nur zur internen Verwendung und werden nie nach außen gegeben."
+                />
+              </FormGrid>
+            </FormSection>
+          </FieldGroup>
+        </FormCard>
+
+        <FormFloatingActions
+          onCancel={onCancel}
+          isPending={isSubmitting}
+          extraActions={
+            onSecondarySubmit && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="shadow-md"
+                onClick={() => {
+                  form.handleSubmit(handleFormSubmit)()
+                  onSecondarySubmit()
+                }}
+                disabled={isSubmitting}
+              >
+                Speichern und Neu
+              </Button>
+            )
+          }
+        />
       </form>
     </FormProvider>
   )

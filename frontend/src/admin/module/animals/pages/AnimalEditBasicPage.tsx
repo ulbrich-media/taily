@@ -5,12 +5,6 @@ import {
   AnimalFormBasic,
   type AnimalFormBasicData,
 } from '@/admin/module/animals/components/AnimalFormBasic.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 import type { AnimalTypeResource } from '@/api/types/animal-types'
 import type { AnimalDetailResource } from '@/api/types/animals'
@@ -42,24 +36,18 @@ export function AnimalEditBasicPage({
   })
 
   return (
-    <Card>
-      <CardHeader className="sr-only">
-        <CardTitle>Basis & Beschreibung</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <AnimalFormBasic
-          animalTypes={animalTypes}
-          defaultValues={animal}
-          onSubmit={async (data) => {
-            await updateMutation.mutateAsync({
-              ...data,
-              date_of_birth: toApiDate(data.date_of_birth),
-              intake_date: toApiDate(data.intake_date),
-            })
-          }}
-          isSubmitting={updateMutation.isPending}
-        />
-      </CardContent>
-    </Card>
+    <AnimalFormBasic
+      heading={{ title: 'Basis & Beschreibung', titleHidden: true }}
+      animalTypes={animalTypes}
+      defaultValues={animal}
+      onSubmit={async (data) => {
+        await updateMutation.mutateAsync({
+          ...data,
+          date_of_birth: toApiDate(data.date_of_birth),
+          intake_date: toApiDate(data.intake_date),
+        })
+      }}
+      isSubmitting={updateMutation.isPending}
+    />
   )
 }

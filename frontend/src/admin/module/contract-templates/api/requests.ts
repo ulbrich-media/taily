@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/api'
+import type { RichTextValue } from '@/lib/richText'
 import type {
   ContractFieldOptions,
   ContractTemplateField,
@@ -8,7 +9,7 @@ import type {
 export interface ContractTemplateRequest {
   name: string
   title: string
-  body: string
+  body: RichTextValue
   animal_type_id: string
   animal_fields: ContractTemplateField[]
   mediator_fields: ContractTemplateField[]
@@ -25,8 +26,12 @@ const json = (method: string, body?: unknown): RequestInit => ({
   body: body === undefined ? undefined : JSON.stringify(body),
 })
 
-export const getContractTemplates = () =>
-  apiRequest<ContractTemplateResource[]>('contract-templates')
+export const getContractTemplates = (animalTypeId?: string) =>
+  apiRequest<ContractTemplateResource[]>(
+    animalTypeId
+      ? `contract-templates?animal_type_id=${encodeURIComponent(animalTypeId)}`
+      : 'contract-templates'
+  )
 
 export const getContractTemplate = (id: string) =>
   apiRequest<ContractTemplateResource>(`contract-templates/${id}`)

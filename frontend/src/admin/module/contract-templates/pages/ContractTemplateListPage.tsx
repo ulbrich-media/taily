@@ -1,20 +1,23 @@
-import { useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight, FileSignature } from 'lucide-react'
-import {
-  CONTRACT_SECTIONS,
-  type ContractTemplateResource,
-} from '@/api/types/contract-templates'
-import { PageHeader } from '@/components/layout/PageHeader'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card'
+import type { ReactNode } from 'react'
+import { FileSignature } from 'lucide-react'
+import type { ContractTemplateResource } from '@/api/types/contract-templates'
+import { TableCard } from '@/components/card/TableCard'
+import { ListToolbar } from '@/components/list/ListToolbar'
+import { ListCount } from '@/components/list/ListPagination'
+import { ListViewToggle } from '@/components/list/ListViewToggle'
+import { ListCard, ListCardGrid } from '@/components/list/ListCardGrid'
+import { useListView } from '@/components/list/list-view'
+import { listViewVisibility } from '@/components/list/list-search'
+import { InfoRow } from '@/shadcn/components/common/info-row'
 import { Badge } from '@/shadcn/components/ui/badge'
-import { Button } from '@/shadcn/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/shadcn/components/ui/table'
 import {
   Empty,
   EmptyDescription,
@@ -22,17 +25,16 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/shadcn/components/ui/empty'
-import { SECTION_LABELS, fieldSummary } from '../contract-templates.utils'
+import { TemplateFieldsSummary } from '../components/TemplateFieldsSummary'
 
 interface ContractTemplateListPageProps {
   templates: ContractTemplateResource[]
   createAction: ReactNode
   renderActions: (template: ContractTemplateResource) => ReactNode
-  breadcrumb?: ReactNode
 }
 
 /**
- * The contract templates of the installation. Archived templates are no
+ * The contract templates of one animal type. Archived templates are no
  * longer offered and require nothing, but stay for the contracts made with
  * them.
  */
@@ -40,22 +42,24 @@ export function ContractTemplateListPage({
   templates,
   createAction,
   renderActions,
-  breadcrumb,
 }: ContractTemplateListPageProps) {
-  const [showArchived, setShowArchived] = useState(false)
-  const active = templates.filter((template) => !template.archived_at)
-  const archived = templates.filter((template) => template.archived_at)
+  const listView = useListView('contract-templates')
+  const visibility = listViewVisibility(listView.view)
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        breadcrumb={breadcrumb}
-        title="Verträge"
-        description="Vorlagen für den Schutzvertrag. Die Vermittlung wählt beim Erzeugen eine der Vorlagen, die für die Tierart gelten."
-        actions={createAction}
+    <div className="space-y-4">
+      <ListToolbar
+        label="Vertragsvorlagen"
+        filters={[]}
+        trailing={
+          <>
+            <ListViewToggle value={listView.view} onChange={listView.setView} />
+            {createAction}
+          </>
+        }
       />
 
-      {active.length === 0 && (
+      {templates.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -67,72 +71,77 @@ export function ContractTemplateListPage({
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
+      ) : (
+        <>
+          <TableCard className={visibility.table}>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Titel</TableHead>
+                  <TableHead>Felder</TableHead>
+                  <TableHead className="th-contain"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {templates.map((template) => (
+                  <TableRow key={template.id}>
+                    <TableCell className="font-medium">
+                      {template.name}
+                    </TableCell>
+                    <TableCell>
+                      <TemplateStatus template={template} />
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {template.title}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      <TemplateFieldsSummary template={template} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {renderActions(template)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableCard>
+
+          <div className={visibility.cards}>
+            <ListCardGrid items={templates} getKey={(template) => template.id}>
+              {(template) => (
+                <ListCard
+                  header={<p className="font-medium">{template.name}</p>}
+                  footer={renderActions(template)}
+                >
+                  <InfoRow label="Status">
+                    <TemplateStatus template={template} />
+                  </InfoRow>
+                  <InfoRow label="Titel">{template.title}</InfoRow>
+                  <InfoRow label="Felder">
+                    <TemplateFieldsSummary template={template} />
+                  </InfoRow>
+                </ListCard>
+              )}
+            </ListCardGrid>
+          </div>
+        </>
       )}
 
-      {active.map((template) => (
-        <TemplateCard
-          key={template.id}
-          template={template}
-          actions={renderActions(template)}
-        />
-      ))}
-
-      {archived.length > 0 && (
-        <div className="space-y-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowArchived((show) => !show)}
-          >
-            {showArchived ? <ChevronDown /> : <ChevronRight />}
-            {archived.length} archiviert
-          </Button>
-          {showArchived &&
-            archived.map((template) => (
-              <TemplateCard
-                key={template.id}
-                template={template}
-                actions={renderActions(template)}
-              />
-            ))}
-        </div>
-      )}
+      {/* Not paginated, but the same summary line as the other lists. */}
+      <ListCount total={templates.length} itemLabel="Vorlagen" />
     </div>
   )
 }
 
-function TemplateCard({
-  template,
-  actions,
-}: {
-  template: ContractTemplateResource
-  actions: ReactNode
-}) {
-  return (
-    <Card className={template.archived_at ? 'opacity-70' : undefined}>
-      <CardHeader>
-        <CardTitle>{template.name}</CardTitle>
-        <CardDescription>Titel: {template.title}</CardDescription>
-        <CardAction className="flex flex-wrap justify-end gap-1">
-          {actions}
-        </CardAction>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex flex-wrap gap-1.5">
-          {template.archived_at && <Badge variant="outline">Archiviert</Badge>}
-          <Badge variant="secondary">{template.animal_type.title}</Badge>
-        </div>
-        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
-          {CONTRACT_SECTIONS.map((section) => (
-            <div key={section}>
-              <dt className="text-muted-foreground">
-                {SECTION_LABELS[section]}
-              </dt>
-              <dd>{fieldSummary(template[`${section}_fields`])}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
+/** Active templates are offered for new contracts; archived ones only stay for the record. */
+function TemplateStatus({ template }: { template: ContractTemplateResource }) {
+  return template.archived_at ? (
+    <Badge variant="outline" className="text-muted-foreground">
+      Archiviert
+    </Badge>
+  ) : (
+    <Badge>Aktiv</Badge>
   )
 }

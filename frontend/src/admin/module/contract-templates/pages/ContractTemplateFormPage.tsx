@@ -1,11 +1,14 @@
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
+import { BackButton } from '@/components/layout/BackButton'
 import type { ReactNode } from 'react'
-import { FormProvider, useForm, useWatch, type Path } from 'react-hook-form'
+import { FormProvider, useForm, type Path } from 'react-hook-form'
 import {
   CONTRACT_SECTIONS,
   type ContractFieldOptions,
   type ContractTemplateResource,
 } from '@/api/types/contract-templates'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Mark } from '@/components/typo/mark'
 import {
   Card,
   CardContent,
@@ -13,12 +16,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
-import { Button } from '@/shadcn/components/ui/button'
 import { FieldGroup } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput'
-import { Textarea } from '@/components/field/Textarea'
-import { SelectInput } from '@/components/field/SelectInput'
+import { RichTextEditor } from '@/components/field/RichTextEditor'
+import { richTextFeatures } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
 import { createContractTemplate, updateContractTemplate } from '../api/requests'
 import {
@@ -34,12 +36,14 @@ import { useContractTemplateMutation } from '../useContractTemplateMutation'
 interface ContractTemplateFormPageProps {
   // Absent when creating a new template.
   template?: ContractTemplateResource
-  animalTypes: { id: string; title: string }[]
+  // The animal type the template belongs to; it comes from the URL.
+  animalTypeId: string
   options: ContractFieldOptions
   onDone: () => void
-  breadcrumb?: ReactNode
   // Users who aren't admins see the template, but can't change it.
   readOnly?: boolean
+  /** Buttons in the header, e.g. archive. */
+  headerActions?: ReactNode
 }
 
 /**
@@ -49,18 +53,14 @@ interface ContractTemplateFormPageProps {
  */
 export function ContractTemplateFormPage({
   template,
-  animalTypes,
+  animalTypeId,
   options,
   onDone,
-  breadcrumb,
   readOnly = false,
+  headerActions,
 }: ContractTemplateFormPageProps) {
   const form = useForm<ContractTemplateFormData>({
-    defaultValues: toFormData(template),
-  })
-  const animalTypeId = useWatch({
-    control: form.control,
-    name: 'animal_type_id',
+    defaultValues: toFormData(animalTypeId, template),
   })
 
   const mutation = useContractTemplateMutation(
@@ -89,14 +89,27 @@ export function ContractTemplateFormPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={breadcrumb}
+        variant="section"
         title={
-          !template
-            ? 'Neue Vertragsvorlage'
-            : readOnly
-              ? `„${template.name}“`
-              : `„${template.name}“ bearbeiten`
+          <>
+            <BackButton
+              onClick={onDone}
+              label="Zurück zu den Vorlagen"
+              disabled={mutation.isPending}
+            />
+            {!template ? (
+              'Neue Vertragsvorlage'
+            ) : readOnly ? (
+              // The name alone is the title; Mark only sets it apart from text around it.
+              template.name
+            ) : (
+              <span>
+                <Mark>{template.name}</Mark> bearbeiten
+              </span>
+            )}
+          </>
         }
+        actions={headerActions}
         description="Pflichtfelder fehlen auf der Checkliste jeder Vermittlung dieser Tierart, bis sie ausgefüllt sind – vorher kann der Vertrag nicht erzeugt werden."
       />
 
@@ -112,7 +125,8 @@ export function ContractTemplateFormPage({
               onError(error)
             }
           })}
-          className="space-y-6"
+          // flex gap, not space-y: the fieldset is display:contents and drops margins
+          className="flex flex-col gap-6"
         >
           <FormBlocker />
 
@@ -137,17 +151,6 @@ export function ContractTemplateFormPage({
                     description="Steht oben auf dem Vertrag."
                     required
                   />
-                  <SelectInput
-                    name="animal_type_id"
-                    control={form.control}
-                    label="Tierart"
-                    description="Die Vorlage steht nur für Vermittlungen dieser Tierart zur Auswahl."
-                    options={animalTypes.map((type) => ({
-                      value: type.id,
-                      label: type.title,
-                    }))}
-                    required
-                  />
                 </FieldGroup>
               </CardContent>
             </Card>
@@ -161,17 +164,12 @@ export function ContractTemplateFormPage({
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {section === 'adopter' && animalTypeId === '' ? (
-                    <p className="text-sm text-muted-foreground">
-                      Wähle zuerst die Tierart, für die die Vorlage gilt.
-                    </p>
-                  ) : (
-                    <SectionFieldsEditor
-                      section={section}
-                      available={available[section]}
-                      options={options}
-                    />
-                  )}
+                  <SectionFieldsEditor
+                    section={section}
+                    available={available[section]}
+                    options={options}
+                    readOnly={readOnly}
+                  />
                 </CardContent>
               </Card>
             ))}
@@ -179,45 +177,25 @@ export function ContractTemplateFormPage({
             <Card>
               <CardHeader>
                 <CardTitle>Vertragstext</CardTitle>
-                <CardDescription>
-                  Steht unter den Angaben. Eine Leerzeile beginnt einen neuen
-                  Absatz, „## “ am Zeilenanfang eine Überschrift, **fett** und
-                  *kursiv* sind möglich. Platzhalter gibt es nicht – alle Daten
-                  stehen in den Abschnitten oben.
-                </CardDescription>
               </CardHeader>
               <CardContent>
-                <Textarea
+                <RichTextEditor
                   name="body"
                   control={form.control}
                   label="Text"
-                  rows={16}
+                  features={richTextFeatures.contractBody}
                 />
               </CardContent>
             </Card>
           </fieldset>
 
-          <div className="flex justify-end gap-2">
-            {readOnly ? (
-              <Button type="button" variant="outline" onClick={onDone}>
-                Zurück
-              </Button>
-            ) : (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onDone}
-                  disabled={mutation.isPending}
-                >
-                  Abbrechen
-                </Button>
-                <Button type="submit" disabled={mutation.isPending}>
-                  {mutation.isPending ? 'Speichern...' : 'Speichern'}
-                </Button>
-              </>
-            )}
-          </div>
+          {/* Read-only has nothing to save; the back button in the header leads out. */}
+          {!readOnly && (
+            <FormFloatingActions
+              onCancel={onDone}
+              isPending={mutation.isPending}
+            />
+          )}
         </form>
       </FormProvider>
     </div>

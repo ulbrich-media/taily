@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
+use Taily\Enums\AnimalTypeIcon;
 use Taily\Enums\TiervermittlungSpecies;
 use Taily\Http\Controllers\Controller;
 use Taily\Http\Requests\CatalogIndexRequest;
@@ -24,7 +25,8 @@ class AnimalTypeController extends Controller
 
     /**
      * Display a page of animal types, ordered by title (see
-     * CatalogIndexRequest). `per_page=0` only counts. Without any list
+     * CatalogIndexRequest), with the counts the list shows for each
+     * (see AnimalType::scopeWithListCounts). `per_page=0` only counts. Without any list
      * parameter all animal types are returned, which the pickers in other
      * forms still rely on.
      */
@@ -45,6 +47,7 @@ class AnimalTypeController extends Controller
 
         return AnimalTypeResource::collection(
             AnimalType::query()
+                ->withListCounts()
                 ->orderBy('title')
                 ->orderBy('id')
                 ->paginate($request->perPage())
@@ -59,6 +62,7 @@ class AnimalTypeController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255|unique:animal_types,title',
             'tiervermittlung_species' => ['nullable', Rule::enum(TiervermittlungSpecies::class)],
+            'icon' => ['nullable', Rule::enum(AnimalTypeIcon::class)],
         ]);
 
         $animalType = AnimalType::create($validated);
@@ -89,6 +93,7 @@ class AnimalTypeController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255|unique:animal_types,title,'.$animalType->id,
             'tiervermittlung_species' => ['nullable', Rule::enum(TiervermittlungSpecies::class)],
+            'icon' => ['nullable', Rule::enum(AnimalTypeIcon::class)],
         ]);
 
         $animalType->update($validated);

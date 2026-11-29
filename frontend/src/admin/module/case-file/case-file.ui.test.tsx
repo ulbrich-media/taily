@@ -58,7 +58,7 @@ function field(overrides: Partial<CaseFileField>): CaseFileField {
 const homeGroup: CaseFileGroup = {
   id: 'home',
   title: 'Wohnsituation',
-  intro: '',
+  intro: null,
   fields: [
     field({
       key: 'living_space_sqm',
@@ -207,7 +207,7 @@ describe('CaseFileView and CaseFileSummaryCard', () => {
       {
         id: 'contract',
         title: 'Für den Vertrag',
-        intro: '',
+        intro: null,
         fields: [
           field({
             key: 'id_card_number',

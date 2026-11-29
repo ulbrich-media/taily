@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/api'
+import type { RichTextValue } from '@/lib/richText'
 import type { CatalogueResource } from '@/api/types/case-file-catalogue'
 import type {
   AdoptionStep,
@@ -14,7 +15,7 @@ export interface CatalogueResponse {
 
 export interface FieldGroupRequest {
   title: string
-  intro: string
+  intro: RichTextValue
 }
 
 export interface FieldDefinitionRequest {
@@ -56,12 +57,6 @@ export const updateFieldGroup = (groupId: string, data: FieldGroupRequest) =>
 export const deleteFieldGroup = (groupId: string) =>
   apiRequest<CatalogueResponse>(`field-groups/${groupId}`, json('DELETE'))
 
-export const reorderFieldGroups = (animalTypeId: string, ids: string[]) =>
-  apiRequest<CatalogueResponse>(
-    `animal-types/${animalTypeId}/field-groups/order`,
-    json('PUT', { ids })
-  )
-
 export const createFieldDefinition = (
   groupId: string,
   data: FieldDefinitionRequest
@@ -80,12 +75,6 @@ export const updateFieldDefinition = (
     json('PUT', data)
   )
 
-export const reorderFieldDefinitions = (groupId: string, ids: string[]) =>
-  apiRequest<CatalogueResponse>(
-    `field-groups/${groupId}/fields/order`,
-    json('PUT', { ids })
-  )
-
 export const archiveFieldDefinition = (fieldId: string) =>
   apiRequest<CatalogueResponse>(
     `field-definitions/${fieldId}/archive`,
@@ -102,4 +91,14 @@ export const copyCatalogue = (animalTypeId: string, fromAnimalTypeId: string) =>
   apiRequest<CatalogueResponse>(
     `animal-types/${animalTypeId}/catalogue/copy`,
     json('POST', { from_animal_type_id: fromAnimalTypeId })
+  )
+
+/** The order of the whole catalogue: every group with every one of its fields, archived ones included. */
+export const reorderCatalogue = (
+  animalTypeId: string,
+  groups: { id: string; field_ids: string[] }[]
+) =>
+  apiRequest<CatalogueResponse>(
+    `animal-types/${animalTypeId}/catalogue/order`,
+    json('PUT', { groups })
   )

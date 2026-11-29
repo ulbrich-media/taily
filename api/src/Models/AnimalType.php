@@ -2,11 +2,13 @@
 
 namespace Taily\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Taily\Enums\AnimalTypeIcon;
 use Taily\Enums\TiervermittlungSpecies;
 
 class AnimalType extends Model
@@ -21,13 +23,27 @@ class AnimalType extends Model
     protected $fillable = [
         'title',
         'tiervermittlung_species',
+        'icon',
     ];
 
     protected function casts(): array
     {
         return [
             'tiervermittlung_species' => TiervermittlungSpecies::class,
+            'icon' => AnimalTypeIcon::class,
         ];
+    }
+
+    /**
+     * What the animal type list shows per type: its animals, all and those
+     * not yet adopted.
+     */
+    public function scopeWithListCounts(Builder $query): void
+    {
+        $query->withCount([
+            'animals',
+            'animals as not_adopted_animals_count' => fn (Builder $animals) => $animals->whereListStatus(['open', 'in_progress']),
+        ]);
     }
 
     public function fieldGroups(): HasMany

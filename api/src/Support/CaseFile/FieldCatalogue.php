@@ -14,6 +14,8 @@ use Taily\Models\AnimalType;
 use Taily\Models\ContractTemplate;
 use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
+use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextRule;
 
 /**
  * Configures an animal type's Case File catalogue: its groups and fields
@@ -110,19 +112,64 @@ class FieldCatalogue
     }
 
     /**
-     * @param  list<string>  $ids  every group of the animal type, in the new order
+     * Sets the order of the whole catalogue at once: the groups and, per
+     * group, its fields. Fields may change their group this way. Every group
+     * and every field of the animal type must be given exactly once, archived
+     * fields included, and a conditional field must stay below the field its
+     * condition depends on.
+     *
+     * @param  list<array{id: string, field_ids: list<string>}>  $groups
      */
-    public function reorderGroups(AnimalType $animalType, array $ids): void
+    public function reorderCatalogue(AnimalType $animalType, array $groups): void
     {
-        $this->reorder(FieldGroup::where('animal_type_id', $animalType->id)->pluck('id')->all(), $ids, FieldGroup::class);
-    }
+        $groupIds = array_column($groups, 'id');
+        $fieldIds = array_merge(...array_map(fn (array $group) => $group['field_ids'], $groups));
 
-    /**
-     * @param  list<string>  $ids  every field of the group, in the new order
-     */
-    public function reorderFields(FieldGroup $group, array $ids): void
-    {
-        $this->reorder(FieldDefinition::where('field_group_id', $group->id)->pluck('id')->all(), $ids, FieldDefinition::class);
+        $currentGroups = FieldGroup::where('animal_type_id', $animalType->id)->pluck('id')->all();
+        $fields = FieldDefinition::where('animal_type_id', $animalType->id)->get()->keyBy('id');
+
+        $sorted = fn (array $ids) => collect($ids)->sort()->values()->all();
+        if ($sorted($groupIds) !== $sorted($currentGroups) || $sorted($fieldIds) !== $sorted($fields->keys()->all())) {
+            throw ValidationException::withMessages([
+                'groups' => ['Die Reihenfolge muss genau die vorhandenen Abschnitte und Felder enthalten.'],
+            ]);
+        }
+
+        // Position of every field in the new order, by key.
+        $positionOfKey = [];
+        foreach ($fieldIds as $index => $id) {
+            $positionOfKey[$fields[$id]->key] = $index;
+        }
+
+        $violations = [];
+        foreach ($fieldIds as $index => $id) {
+            $field = $fields[$id];
+            $controllerKey = $field->condition['field'] ?? null;
+            if ($field->archived_at !== null || $controllerKey === null) {
+                continue;
+            }
+            if (($positionOfKey[$controllerKey] ?? PHP_INT_MAX) >= $index) {
+                $violations[] = $field->label;
+            }
+        }
+
+        if ($violations !== []) {
+            throw ValidationException::withMessages([
+                'groups' => ['Diese Felder müssen unter dem Feld stehen, von dem ihre Bedingung abhängt: '.implode(', ', $violations).'.'],
+            ]);
+        }
+
+        DB::transaction(function () use ($groups) {
+            foreach ($groups as $groupPosition => $group) {
+                FieldGroup::whereKey($group['id'])->update(['position' => $groupPosition]);
+                foreach ($group['field_ids'] as $fieldPosition => $fieldId) {
+                    FieldDefinition::whereKey($fieldId)->update([
+                        'field_group_id' => $group['id'],
+                        'position' => $fieldPosition,
+                    ]);
+                }
+            }
+        });
     }
 
     public function createField(FieldGroup $group, array $input): FieldDefinition
@@ -232,13 +279,15 @@ class FieldCatalogue
     }
 
     /**
-     * @return array{title: string, intro: string}
+     * The intro is a rich text document; the group's cast sanitizes it when stored.
+     *
+     * @return array{title: string, intro: mixed}
      */
     private function validateGroup(array $input): array
     {
         $data = Validator::make($input, [
             'title' => ['required', 'string', 'max:255'],
-            'intro' => ['nullable', 'string', 'max:2000'],
+            'intro' => ['nullable', new RichTextRule(RichTextField::AdoptionFieldGroupIntro, 2000)],
         ], [], ['title' => 'Titel', 'intro' => 'Einleitung'])->validate();
 
         return ['title' => $data['title'], 'intro' => $data['intro'] ?? ''];
@@ -450,29 +499,5 @@ class FieldCatalogue
             ], fn ($value) => $value !== null) ?: null,
             default => null,
         };
-    }
-
-    /**
-     * @param  list<string>  $current
-     * @param  list<string>  $ids
-     * @param  class-string<FieldGroup|FieldDefinition>  $model
-     */
-    private function reorder(array $current, array $ids, string $model): void
-    {
-        sort($current);
-        $given = $ids;
-        sort($given);
-
-        if ($current !== $given) {
-            throw ValidationException::withMessages([
-                'ids' => ['Die Reihenfolge muss genau die vorhandenen Einträge enthalten.'],
-            ]);
-        }
-
-        DB::transaction(function () use ($ids, $model) {
-            foreach ($ids as $position => $id) {
-                $model::whereKey($id)->update(['position' => $position]);
-            }
-        });
     }
 }

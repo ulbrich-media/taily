@@ -5,6 +5,8 @@ namespace Taily\Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Taily\Enums\UserRole;
+use Taily\Models\Adoption;
+use Taily\Models\Animal;
 use Taily\Models\AnimalType;
 use Taily\Models\FormTemplate;
 use Taily\Models\MedicalTest;
@@ -240,6 +242,28 @@ class SettingsListIndexTest extends TestCase
         $this->fetch('animal-types?search=a')->assertUnprocessable();
         $this->fetch('form-templates?filter[x]=1')->assertUnprocessable();
         $this->fetch('animal-types?per_page=0')->assertJsonPath('meta.total', 2);
+    }
+
+    public function test_the_animal_type_list_counts_the_animals(): void
+    {
+        $dogs = AnimalType::create(['title' => 'Hund']);
+        Animal::create(['animal_type_id' => $dogs->id, 'name' => 'Bello', 'gender' => 'male']);
+        $adopted = Animal::create(['animal_type_id' => $dogs->id, 'name' => 'Rex', 'gender' => 'male']);
+        $anna = Person::create(['first_name' => 'Anna', 'last_name' => 'Adopter', 'email' => 'anna@example.com']);
+        Adoption::create([
+            'animal_id' => $adopted->id,
+            ...Adoption::applicantDataFrom($anna),
+            'applicant_person_id' => $anna->id,
+            'status' => 'done',
+        ]);
+
+        $this->fetch('animal-types?per_page=10')->assertOk()->assertJsonPath('data.0.counts', [
+            'animals' => 2,
+            'not_adopted_animals' => 1,
+        ]);
+
+        // The pickers' plain list doesn't need them.
+        $this->fetch('animal-types')->assertJsonMissingPath('data.0.counts');
     }
 
     public function test_animal_types_without_list_parameters_keep_the_full_list(): void

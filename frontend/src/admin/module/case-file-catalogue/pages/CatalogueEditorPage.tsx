@@ -1,43 +1,42 @@
 import { useState, type ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react'
-import { toast } from 'sonner'
+import { ChevronDown, ChevronRight, MoreVertical } from 'lucide-react'
 import type {
   CatalogueField,
   CatalogueGroup,
   CatalogueResource,
 } from '@/api/types/case-file-catalogue'
-import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
+import { RichTextView } from '@/components/field/RichTextView'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Button } from '@/shadcn/components/ui/button'
-import { catalogueQueryKeys } from '../api/queries'
+import { Switch } from '@/shadcn/components/ui/switch'
+import { Field, FieldLabel } from '@/shadcn/components/ui/field'
+import { PageHeader } from '@/components/layout/PageHeader'
 import {
-  reorderFieldDefinitions,
-  reorderFieldGroups,
-  type CatalogueResponse,
-} from '../api/requests'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/shadcn/components/ui/dropdown-menu'
+import { CataloguePreview } from './CataloguePreview'
 import {
   FIELD_TYPE_LABELS,
   conditionSummary,
-  moved,
   stepSummary,
 } from '../catalogue.utils'
 
 interface CatalogueEditorPageProps {
   catalogue: CatalogueResource
-  breadcrumb?: ReactNode
-  // Links to the same editor for the other animal types.
-  animalTypeLinks: ReactNode
   addGroupAction: ReactNode
-  copyAction: ReactNode
+  /** Rarely used actions (sorting, copying) as DropdownMenuItems. */
+  menuActions: ReactNode
+  previewMode: boolean
+  onPreviewModeChange: (preview: boolean) => void
   renderGroupActions: (group: CatalogueGroup) => ReactNode
   renderAddFieldAction: (group: CatalogueGroup) => ReactNode
   renderFieldActions: (field: CatalogueField) => ReactNode
@@ -49,94 +48,79 @@ interface CatalogueEditorPageProps {
  */
 export function CatalogueEditorPage({
   catalogue,
-  breadcrumb,
-  animalTypeLinks,
   addGroupAction,
-  copyAction,
+  menuActions,
+  previewMode,
+  onPreviewModeChange,
   renderGroupActions,
   renderAddFieldAction,
   renderFieldActions,
 }: CatalogueEditorPageProps) {
-  const queryClient = useQueryClient()
-  const animalTypeId = catalogue.animal_type.id
-
-  const onReordered = (response: CatalogueResponse) =>
-    queryClient.setQueryData(
-      catalogueQueryKeys.detail(animalTypeId),
-      response.data
-    )
-
-  const reorderGroups = useMutation({
-    mutationFn: (ids: string[]) => reorderFieldGroups(animalTypeId, ids),
-    onSuccess: onReordered,
-    onError: (error) => toast.error(error.message),
-  })
-
-  const reorderFields = useMutation({
-    mutationFn: ({ groupId, ids }: { groupId: string; ids: string[] }) =>
-      reorderFieldDefinitions(groupId, ids),
-    onSuccess: onReordered,
-    onError: (error) => toast.error(error.message),
-  })
-
-  const groupIds = catalogue.groups.map((group) => group.id)
-  const busy = reorderGroups.isPending || reorderFields.isPending
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        breadcrumb={breadcrumb}
-        title={`Angaben für ${catalogue.animal_type.title}`}
-        description="Was eine Vermittlung dieser Tierart erfragt, in welcher Reihenfolge und ab welchem Schritt es gebraucht wird."
-        links={animalTypeLinks}
+        variant="intro"
+        title="Angaben"
+        actions={
+          <>
+            <Field orientation="horizontal" className="w-auto mr-2">
+              <Switch
+                id="catalogue-preview-mode"
+                checked={previewMode}
+                onCheckedChange={onPreviewModeChange}
+              />
+              <FieldLabel htmlFor="catalogue-preview-mode">Vorschau</FieldLabel>
+            </Field>
+            {/* Stay usable in preview: they lead to pages that drop the preview param. */}
+            {menuActions && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    aria-label="Weitere Aktionen"
+                    title="Weitere Aktionen"
+                  >
+                    <MoreVertical />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {menuActions}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            {addGroupAction}
+          </>
+        }
       />
 
-      <div className="flex flex-wrap justify-end gap-2">
-        {copyAction}
-        {addGroupAction}
-      </div>
+      {previewMode && <CataloguePreview groups={catalogue.groups} />}
 
-      {catalogue.groups.map((group, index) => (
-        <Card key={group.id}>
-          <CardHeader>
-            <CardTitle>{group.title}</CardTitle>
-            {group.intro && <CardDescription>{group.intro}</CardDescription>}
-            <CardAction className="flex flex-wrap justify-end gap-1">
-              <OrderButtons
-                label={`Abschnitt ${group.title}`}
-                isFirst={index === 0}
-                isLast={index === catalogue.groups.length - 1}
-                disabled={busy}
-                onMove={(offset) =>
-                  reorderGroups.mutate(moved(groupIds, group.id, offset))
-                }
+      {!previewMode &&
+        catalogue.groups.map((group) => (
+          <Card key={group.id}>
+            <CardHeader>
+              <CardTitle>{group.title}</CardTitle>
+              <RichTextView
+                value={group.intro}
+                className="col-start-1 text-sm text-muted-foreground"
               />
-              {renderGroupActions(group)}
-            </CardAction>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <FieldList
-              group={group}
-              groups={catalogue.groups}
-              disabled={busy}
-              renderFieldActions={renderFieldActions}
-              onMove={(field, offset) =>
-                reorderFields.mutate({
-                  groupId: group.id,
-                  ids: moved(
-                    group.fields.map((f) => f.id),
-                    field.id,
-                    offset
-                  ),
-                })
-              }
-            />
-            <div className="flex justify-end">
-              {renderAddFieldAction(group)}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+              <CardAction className="flex flex-wrap justify-end gap-1">
+                {renderGroupActions(group)}
+              </CardAction>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <FieldList
+                group={group}
+                groups={catalogue.groups}
+                renderFieldActions={renderFieldActions}
+              />
+              <div className="flex justify-end">
+                {renderAddFieldAction(group)}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
     </div>
   )
 }
@@ -144,15 +128,11 @@ export function CatalogueEditorPage({
 function FieldList({
   group,
   groups,
-  disabled,
   renderFieldActions,
-  onMove,
 }: {
   group: CatalogueGroup
   groups: CatalogueGroup[]
-  disabled: boolean
   renderFieldActions: (field: CatalogueField) => ReactNode
-  onMove: (field: CatalogueField, offset: -1 | 1) => void
 }) {
   const [showArchived, setShowArchived] = useState(false)
   const active = group.fields.filter((field) => !field.archived_at)
@@ -170,9 +150,6 @@ function FieldList({
     <div className="space-y-2">
       <ul className="divide-y rounded-md border">
         {active.map((field) => {
-          // Order buttons move within the full list, archived fields included,
-          // so positions stay consistent with what the server stores.
-          const index = group.fields.indexOf(field)
           return (
             <li
               key={field.id}
@@ -180,13 +157,6 @@ function FieldList({
             >
               <FieldSummary field={field} groups={groups} />
               <div className="flex shrink-0 items-center gap-1 self-end sm:self-center">
-                <OrderButtons
-                  label={field.label}
-                  isFirst={index === 0}
-                  isLast={index === group.fields.length - 1}
-                  disabled={disabled}
-                  onMove={(offset) => onMove(field, offset)}
-                />
                 {renderFieldActions(field)}
               </div>
             </li>
@@ -270,42 +240,5 @@ function FieldSummary({
         {condition && ` · ${condition}`}
       </p>
     </div>
-  )
-}
-
-function OrderButtons({
-  label,
-  isFirst,
-  isLast,
-  disabled,
-  onMove,
-}: {
-  label: string
-  isFirst: boolean
-  isLast: boolean
-  disabled: boolean
-  onMove: (offset: -1 | 1) => void
-}) {
-  return (
-    <>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        disabled={disabled || isFirst}
-        onClick={() => onMove(-1)}
-        aria-label={`${label} nach oben`}
-      >
-        <ArrowUp />
-      </Button>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        disabled={disabled || isLast}
-        onClick={() => onMove(1)}
-        aria-label={`${label} nach unten`}
-      >
-        <ArrowDown />
-      </Button>
-    </>
   )
 }

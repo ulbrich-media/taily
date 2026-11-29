@@ -7,7 +7,6 @@ import {
   conditionCandidates,
   conditionSummary,
   keyFromLabel,
-  moved,
   NO_CONDITION,
   OPTIONAL,
   stepSummary,
@@ -39,7 +38,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'about',
     title: 'Über dich',
-    intro: '',
+    intro: null,
     fields: [
       field({ key: 'first_name' }),
       field({ key: 'is_tenant', type: 'boolean', label: 'Miete' }),
@@ -48,7 +47,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'home',
     title: 'Wohnsituation',
-    intro: '',
+    intro: null,
     fields: [
       field({
         key: 'housing',
@@ -69,7 +68,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'later',
     title: 'Ankunft',
-    intro: '',
+    intro: null,
     fields: [field({ key: 'harness', type: 'boolean' })],
   },
 ]
@@ -112,13 +111,6 @@ describe('summaries', () => {
         groups
       )
     ).toBe('Nur wenn „Garten“ = Ja')
-  })
-})
-
-describe('moved', () => {
-  it('swaps with the neighbour and stops at the ends', () => {
-    expect(moved(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c'])
-    expect(moved(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c'])
   })
 })
 

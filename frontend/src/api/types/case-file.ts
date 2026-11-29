@@ -1,6 +1,8 @@
 // Mirrors: api/src/Support/CaseFile/CaseFileService.php (present())
 //          api/src/Support/CaseFile/Checklist.php (toArray())
 
+import type { RichTextResponse } from '@/lib/richText'
+
 export type AdoptionStep =
   'application' | 'pre_inspection' | 'contract' | 'transport' | 'handover'
 
@@ -11,6 +13,11 @@ export const ADOPTION_STEPS: AdoptionStep[] = [
   'transport',
   'handover',
 ]
+
+/** Whether `target` lies at or before `step` in the adoption flow. */
+export function stepReached(step: AdoptionStep, target: AdoptionStep): boolean {
+  return ADOPTION_STEPS.indexOf(target) <= ADOPTION_STEPS.indexOf(step)
+}
 
 export const ADOPTION_STEP_LABELS: Record<AdoptionStep, string> = {
   application: 'Bewerbung',
@@ -95,7 +102,7 @@ export interface CaseFileField {
 export interface CaseFileGroup {
   id: string
   title: string
-  intro: string
+  intro: RichTextResponse
   fields: CaseFileField[]
 }
 

@@ -2,6 +2,7 @@
 //          api/app/Http/Resources/AnimalListResource.php
 //          api/app/Http/Resources/AnimalDetailResource.php
 
+import type { RichTextResponse } from '@/lib/richText'
 import type { AnimalTypeResource } from './animal-types'
 import type { PersonBaseResource } from './people'
 import type { AnimalVaccinationResource } from './vaccinations'
@@ -63,10 +64,12 @@ export interface AnimalBaseResource {
   do_publish: boolean
   is_reserved: boolean
   publish_title: string | null
-  publish_description: string | null
+  publish_description: RichTextResponse
   compatibilities: string[]
   personality_traits: string[]
   application_url: string | null
+  // Reported back by the public website; read-only in the admin.
+  website_url: string | null
   is_deceased: boolean
   date_of_death: string | null
   // Metadata

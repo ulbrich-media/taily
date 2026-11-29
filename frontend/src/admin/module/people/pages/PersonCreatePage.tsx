@@ -5,13 +5,6 @@ import {
   PersonFormBasic,
   type PersonFormBasicData,
 } from '@/admin/module/people/components/PersonFormBasic.tsx'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 import { UserPlus } from 'lucide-react'
 import { useFormSaveAndResetHook } from '@/lib/form.hook.tsx'
@@ -70,25 +63,18 @@ export function PersonCreatePage({
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Basis & Kontakt</CardTitle>
-          <CardDescription>
-            Grundlegende Informationen zur neuen Person. Weitere Details können
-            nach dem Erstellen ergänzt werden.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PersonFormBasic
-            key={saveAndReset.formKey}
-            onSubmit={handleSubmit}
-            onCancel={onCancel}
-            isSubmitting={createMutation.isPending}
-            showSecondaryButton={true}
-            onSecondarySubmit={handleSecondarySubmit}
-          />
-        </CardContent>
-      </Card>
+      <PersonFormBasic
+        heading={{
+          title: 'Basis & Kontakt',
+          description:
+            'Grundlegende Informationen zur neuen Person. Weitere Details können nach dem Erstellen ergänzt werden.',
+        }}
+        key={saveAndReset.formKey}
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+        isSubmitting={createMutation.isPending}
+        onSecondarySubmit={handleSecondarySubmit}
+      />
     </div>
   )
 }

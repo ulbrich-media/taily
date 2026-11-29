@@ -30,10 +30,15 @@ globalThis.ResizeObserver ??= class {
 Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.scrollIntoView ??= () => {}
 
-const animalTypes = [
-  { id: 'dog', title: 'Hund' },
-  { id: 'cat', title: 'Katze' },
-]
+// dnd-kit sorts by the rows' positions, which jsdom doesn't lay out: stack
+// list items 40px apart.
+Element.prototype.getBoundingClientRect = function (this: Element) {
+  const index =
+    this.tagName === 'LI' && this.parentElement
+      ? [...this.parentElement.children].indexOf(this)
+      : 0
+  return DOMRect.fromRect({ x: 0, y: index * 40, width: 400, height: 40 })
+}
 
 const options: ContractFieldOptions = {
   animal: [
@@ -73,7 +78,10 @@ const template: ContractTemplateResource = {
   id: 'tpl',
   name: 'Schutzvertrag Hund',
   title: 'Schutzvertrag',
-  body: 'Text',
+  body: {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Text' }] }],
+  },
   animal_type: { id: 'dog', title: 'Hund' },
   animal_fields: [
     { key: 'animal.breed', required: true },
@@ -111,19 +119,15 @@ describe('ContractTemplateFormPage', () => {
 
     renderPage(
       <ContractTemplateFormPage
-        animalTypes={animalTypes}
+        animalTypeId="dog"
         options={options}
         onDone={onDone}
       />
     )
 
     await user.type(screen.getByLabelText(/^Name/), 'Schutzvertrag Hund')
-    // The adopter section needs an animal type first.
-    expect(
-      within(section('Adoptant:in')).getByText(/Wähle zuerst die Tierart/)
-    ).toBeInTheDocument()
-    await user.click(screen.getByRole('combobox', { name: /Tierart/ }))
-    await user.click(screen.getByRole('option', { name: 'Hund' }))
+    // The animal type comes from the URL, so the form has no select for it.
+    expect(screen.queryByRole('combobox', { name: /Tierart/ })).toBeNull()
 
     await user.click(
       within(section('Adoptant:in')).getByRole('combobox', {
@@ -160,7 +164,7 @@ describe('ContractTemplateFormPage', () => {
     renderPage(
       <ContractTemplateFormPage
         template={template}
-        animalTypes={animalTypes}
+        animalTypeId="dog"
         options={options}
         onDone={vi.fn()}
       />
@@ -175,11 +179,13 @@ describe('ContractTemplateFormPage', () => {
     expect(within(fixed).getByText('Wenn vorhanden')).toBeInTheDocument()
     expect(within(fixed).queryByRole('button')).toBeNull()
 
-    await user.click(
-      within(animal).getByRole('button', {
-        name: 'Tasso-ID des Tieres nach oben',
-      })
-    )
+    // Drag with the keyboard: pick up, move up one row, drop.
+    within(animal)
+      .getByRole('button', { name: 'Tasso-ID des Tieres verschieben' })
+      .focus()
+    await user.keyboard(' ')
+    await user.keyboard('{ArrowUp}')
+    await user.keyboard(' ')
     await user.click(within(animal).getAllByRole('switch')[1])
     await user.click(
       within(section('Adoptant:in')).getByRole('button', {
@@ -204,7 +210,7 @@ describe('ContractTemplateFormPage', () => {
     renderPage(
       <ContractTemplateFormPage
         template={template}
-        animalTypes={animalTypes}
+        animalTypeId="dog"
         options={options}
         onDone={vi.fn()}
         readOnly
@@ -212,16 +218,24 @@ describe('ContractTemplateFormPage', () => {
     )
 
     expect(screen.getByLabelText(/^Name/)).toBeDisabled()
+    // Only the required switch stays, as it tells how a field is printed.
+    const animal = section('Tier')
     expect(
-      within(section('Tier')).getByRole('button', {
-        name: 'Tasso-ID des Tieres nach oben',
-      })
-    ).toBeDisabled()
+      within(animal).queryByRole('button', { name: /verschieben|entfernen/ })
+    ).toBeNull()
+    expect(
+      within(animal).queryByRole('combobox', { name: /hinzufügen/ })
+    ).toBeNull()
+    expect(within(animal).getAllByRole('switch')[0]).toHaveAttribute(
+      'data-disabled'
+    )
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Zurück' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Zurück zu den Vorlagen' })
+    ).toBeEnabled()
   })
 
-  it('flags an adopter field the new animal type lacks and shows the server error', async () => {
+  it('flags an adopter field the animal type lacks and shows the server error', async () => {
     const user = userEvent.setup()
     updateMock.mockRejectedValue(
       new ApiValidationError('invalid', {
@@ -234,16 +248,13 @@ describe('ContractTemplateFormPage', () => {
     renderPage(
       <ContractTemplateFormPage
         template={template}
-        animalTypes={animalTypes}
+        animalTypeId="cat"
         options={options}
         onDone={vi.fn()}
       />
     )
 
     const adopter = section('Adoptant:in')
-    expect(within(adopter).queryByText('Nicht verfügbar')).toBeNull()
-    await user.click(screen.getByRole('combobox', { name: /Tierart/ }))
-    await user.click(screen.getByRole('option', { name: 'Katze' }))
     expect(within(adopter).getByText('Nicht verfügbar')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Speichern' }))

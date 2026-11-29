@@ -6,12 +6,6 @@ import {
   OrganizationFormBasic,
   type OrganizationFormBasicData,
 } from '@/admin/module/organizations/components/OrganizationFormBasic'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card'
 import { toast } from 'sonner'
 
 interface OrganizationEditBasicPageProps {
@@ -43,17 +37,11 @@ export function OrganizationEditBasicPage({
   }
 
   return (
-    <Card>
-      <CardHeader className="sr-only">
-        <CardTitle>Basis & Kontakt</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <OrganizationFormBasic
-          defaultValues={organization}
-          onSubmit={handleSubmit}
-          isSubmitting={updateMutation.isPending}
-        />
-      </CardContent>
-    </Card>
+    <OrganizationFormBasic
+      heading={{ title: 'Basis & Kontakt', titleHidden: true }}
+      defaultValues={organization}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    />
   )
 }

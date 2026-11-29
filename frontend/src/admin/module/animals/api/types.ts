@@ -1,3 +1,5 @@
+import type { RichTextValue } from '@/lib/richText'
+
 // ---------------------------------------------------------------------------
 // Request / input types (sent to the API — not resource shapes)
 // ---------------------------------------------------------------------------
@@ -62,7 +64,7 @@ export interface UpdateAnimalRequest extends CreateAnimalRequest {
   do_publish: boolean
   is_reserved: boolean
   publish_title?: string | null
-  publish_description?: string | null
+  publish_description?: RichTextValue | null
   compatibilities?: string[]
   personality_traits?: string[]
   application_url?: string | null

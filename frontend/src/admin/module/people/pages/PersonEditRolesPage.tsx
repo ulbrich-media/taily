@@ -7,12 +7,6 @@ import {
   PersonFormRoles,
   type PersonFormRolesData,
 } from '@/admin/module/people/components/PersonFormRoles.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 
 interface PersonEditRolesPageProps {
@@ -45,18 +39,12 @@ export function PersonEditRolesPage({
   }
 
   return (
-    <Card>
-      <CardHeader className="sr-only">
-        <CardTitle>Rollen</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <PersonFormRoles
-          defaultValues={person}
-          animalTypes={animalTypes}
-          onSubmit={handleSubmit}
-          isSubmitting={updateMutation.isPending}
-        />
-      </CardContent>
-    </Card>
+    <PersonFormRoles
+      heading={{ title: 'Rollen', titleHidden: true }}
+      defaultValues={person}
+      animalTypes={animalTypes}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    />
   )
 }
