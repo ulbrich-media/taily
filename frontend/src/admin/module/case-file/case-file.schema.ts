@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { FieldValues, Resolver } from 'react-hook-form'
+import type { Resolver } from 'react-hook-form'
 import type { CaseFileField } from '@/api/types/case-file'
 import {
   fieldApplies,
@@ -149,10 +149,8 @@ export function caseFileResolver<F extends SchemaField>(
       fieldsByKey,
       isRequired
     )
-    return zodResolver(schema as never)(
-      data as FieldValues,
-      context,
-      options as never
-    ) as ReturnType<Resolver<{ values: CaseFileValues }>>
+    return zodResolver(schema)(data, context, options as never) as ReturnType<
+      Resolver<{ values: CaseFileValues }>
+    >
   }
 }
