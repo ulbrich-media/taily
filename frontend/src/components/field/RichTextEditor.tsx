@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { FieldPath, FieldValues } from 'react-hook-form'
 import {
   EditorContent,
@@ -9,18 +9,40 @@ import {
 import StarterKit from '@tiptap/starter-kit'
 import {
   Bold,
-  Heading2,
-  Heading3,
+  ChevronDown,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
+  Redo2,
+  Undo2,
 } from 'lucide-react'
 import {
   FormFieldWrapper,
   type FormFieldWrapperProps,
 } from '@/components/form/FormFieldWrapper.tsx'
-import { Toggle } from '@/shadcn/components/ui/toggle.tsx'
+import { Button } from '@/shadcn/components/ui/button.tsx'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shadcn/components/ui/dialog.tsx'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shadcn/components/ui/dropdown-menu.tsx'
+import { Input } from '@/shadcn/components/ui/input.tsx'
+import { Label } from '@/shadcn/components/ui/label.tsx'
+import { Separator } from '@/shadcn/components/ui/separator.tsx'
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '@/shadcn/components/ui/toggle-group.tsx'
 import { cn } from '@/shadcn/lib/utils.ts'
 import {
   RICH_TEXT_HEADING_LEVELS,
@@ -89,31 +111,113 @@ function toFormValue(editor: Editor): RichTextValue {
     : (editor.getJSON() as RichTextDoc)
 }
 
-function ToolbarButton({
-  label,
-  pressed,
-  disabled,
-  onPressedChange,
-  children,
+function ToolbarDivider() {
+  return <Separator orientation="vertical" className="mx-1 h-6 self-center" />
+}
+
+function LinkDialog({
+  open,
+  initialHref,
+  onOpenChange,
+  onSubmit,
+  onRemove,
 }: {
-  label: string
-  pressed: boolean
-  disabled?: boolean
-  onPressedChange: () => void
-  children: React.ReactNode
+  open: boolean
+  initialHref: string
+  onOpenChange: (open: boolean) => void
+  onSubmit: (href: string) => void
+  onRemove: () => void
 }) {
   return (
-    <Toggle
-      type="button"
-      size="sm"
-      aria-label={label}
-      title={label}
-      pressed={pressed}
-      disabled={disabled}
-      onPressedChange={onPressedChange}
-    >
-      {children}
-    </Toggle>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <LinkForm
+          initialHref={initialHref}
+          onCancel={() => onOpenChange(false)}
+          onSubmit={onSubmit}
+          onRemove={onRemove}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// Mounted anew each time the dialog opens, so its state starts fresh.
+function LinkForm({
+  initialHref,
+  onCancel,
+  onSubmit,
+  onRemove,
+}: {
+  initialHref: string
+  onCancel: () => void
+  onSubmit: (href: string) => void
+  onRemove: () => void
+}) {
+  const [value, setValue] = useState(initialHref)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    // The dialog is portaled, but React still bubbles events to the outer form.
+    event.stopPropagation()
+    const href = safeHref(value)
+    if (!href) {
+      setError('Bitte eine gültige Adresse (https://… oder mailto:…) eingeben.')
+      return
+    }
+    onSubmit(href)
+  }
+
+  return (
+    <>
+      <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
+        <DialogHeader>
+          <DialogTitle>Link</DialogTitle>
+          <DialogDescription>
+            Adresse des Links (https://… oder mailto:…)
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Label htmlFor="rich-text-link-href">Adresse</Label>
+          <Input
+            id="rich-text-link-href"
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            placeholder="https://"
+            value={value}
+            aria-invalid={error !== null}
+            aria-describedby={error ? 'rich-text-link-error' : undefined}
+            onChange={(e) => {
+              setValue(e.target.value)
+              setError(null)
+            }}
+          />
+          {error && (
+            <p id="rich-text-link-error" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+        <DialogFooter>
+          {initialHref && (
+            <Button
+              type="button"
+              variant="outline"
+              className="sm:mr-auto"
+              onClick={onRemove}
+            >
+              Link entfernen
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Abbrechen
+          </Button>
+          <Button type="submit">Übernehmen</Button>
+        </DialogFooter>
+      </form>
+    </>
   )
 }
 
@@ -124,6 +228,7 @@ function Toolbar({
   editor: Editor
   features: readonly RichTextFeature[]
 }) {
+  const [linkOpen, setLinkOpen] = useState(false)
   const active = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -134,98 +239,223 @@ function Toolbar({
       bulletList: e.isActive('bulletList'),
       orderedList: e.isActive('orderedList'),
       link: e.isActive('link'),
+      linkHref: (e.getAttributes('link').href as string | undefined) ?? '',
+      canUndo: e.can().undo(),
+      canRedo: e.can().redo(),
     }),
   })
   const has = (feature: RichTextFeature) => features.includes(feature)
 
-  const toggleLink = () => {
-    if (editor.isActive('link')) {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run()
-      return
-    }
-    const input = window.prompt('Adresse des Links (https://… oder mailto:…)')
-    const href = input === null ? null : safeHref(input)
-    if (href) {
-      editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
-    }
+  const textStyles = [has('bold'), has('italic')].some(Boolean)
+
+  const marks = [active.bold && 'bold', active.italic && 'italic'].filter(
+    (m): m is string => typeof m === 'string'
+  )
+  const list = active.bulletList
+    ? 'bulletList'
+    : active.orderedList
+      ? 'orderedList'
+      : ''
+  const blockLabel = active.h2
+    ? 'Überschrift 2'
+    : active.h3
+      ? 'Überschrift 3'
+      : 'Absatz'
+
+  const sections: React.ReactNode[] = []
+
+  sections.push(
+    <div key="history" className="flex items-center gap-0.5">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Rückgängig"
+        title="Rückgängig"
+        disabled={!active.canUndo}
+        onClick={() => editor.chain().focus().undo().run()}
+      >
+        <Undo2 />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Wiederholen"
+        title="Wiederholen"
+        disabled={!active.canRedo}
+        onClick={() => editor.chain().focus().redo().run()}
+      >
+        <Redo2 />
+      </Button>
+    </div>
+  )
+
+  if (has('heading')) {
+    sections.push(
+      <DropdownMenu key="block">
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label="Absatzformat"
+            title="Absatzformat"
+            className="w-36 justify-between"
+          >
+            {blockLabel}
+            <ChevronDown />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem
+            onSelect={() => editor.chain().focus().setParagraph().run()}
+          >
+            Absatz
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() =>
+              editor.chain().focus().setHeading({ level: 2 }).run()
+            }
+          >
+            Überschrift 2
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() =>
+              editor.chain().focus().setHeading({ level: 3 }).run()
+            }
+          >
+            Überschrift 3
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+  }
+
+  if (textStyles) {
+    sections.push(
+      <ToggleGroup
+        key="marks"
+        type="multiple"
+        role="group"
+        size="sm"
+        value={marks}
+        aria-label="Textstil"
+      >
+        {has('bold') && (
+          <ToggleGroupItem
+            value="bold"
+            aria-label="Fett"
+            title="Fett"
+            onClick={() => editor.chain().focus().toggleBold().run()}
+          >
+            <Bold />
+          </ToggleGroupItem>
+        )}
+        {has('italic') && (
+          <ToggleGroupItem
+            value="italic"
+            aria-label="Kursiv"
+            title="Kursiv"
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+          >
+            <Italic />
+          </ToggleGroupItem>
+        )}
+      </ToggleGroup>
+    )
+  }
+
+  if (has('list')) {
+    sections.push(
+      <ToggleGroup
+        key="lists"
+        type="multiple"
+        role="group"
+        size="sm"
+        value={list ? [list] : []}
+        aria-label="Listen"
+      >
+        <ToggleGroupItem
+          value="bulletList"
+          aria-label="Aufzählung"
+          title="Aufzählung"
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+        >
+          <List />
+        </ToggleGroupItem>
+        <ToggleGroupItem
+          value="orderedList"
+          aria-label="Nummerierte Liste"
+          title="Nummerierte Liste"
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+        >
+          <ListOrdered />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    )
+  }
+
+  if (has('link')) {
+    sections.push(
+      <ToggleGroup
+        key="link"
+        type="multiple"
+        role="group"
+        size="sm"
+        value={active.link ? ['link'] : []}
+        aria-label="Link"
+      >
+        <ToggleGroupItem
+          value="link"
+          aria-label="Link"
+          title="Link"
+          onClick={() => setLinkOpen(true)}
+        >
+          <LinkIcon />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    )
+  }
+
+  const closeLinkDialog = () => {
+    setLinkOpen(false)
+    editor.commands.focus()
   }
 
   return (
     <div
       role="toolbar"
       aria-label="Textformatierung"
-      className="flex flex-wrap gap-1 border-b border-border p-1"
+      className="flex flex-wrap items-center gap-1 border-b border-border p-1"
     >
-      {has('bold') && (
-        <ToolbarButton
-          label="Fett"
-          pressed={active.bold}
-          onPressedChange={() => editor.chain().focus().toggleBold().run()}
-        >
-          <Bold />
-        </ToolbarButton>
-      )}
-      {has('italic') && (
-        <ToolbarButton
-          label="Kursiv"
-          pressed={active.italic}
-          onPressedChange={() => editor.chain().focus().toggleItalic().run()}
-        >
-          <Italic />
-        </ToolbarButton>
-      )}
-      {has('heading') && (
-        <>
-          <ToolbarButton
-            label="Überschrift 2"
-            pressed={active.h2}
-            onPressedChange={() =>
-              editor.chain().focus().toggleHeading({ level: 2 }).run()
-            }
-          >
-            <Heading2 />
-          </ToolbarButton>
-          <ToolbarButton
-            label="Überschrift 3"
-            pressed={active.h3}
-            onPressedChange={() =>
-              editor.chain().focus().toggleHeading({ level: 3 }).run()
-            }
-          >
-            <Heading3 />
-          </ToolbarButton>
-        </>
-      )}
-      {has('list') && (
-        <>
-          <ToolbarButton
-            label="Aufzählung"
-            pressed={active.bulletList}
-            onPressedChange={() =>
-              editor.chain().focus().toggleBulletList().run()
-            }
-          >
-            <List />
-          </ToolbarButton>
-          <ToolbarButton
-            label="Nummerierte Liste"
-            pressed={active.orderedList}
-            onPressedChange={() =>
-              editor.chain().focus().toggleOrderedList().run()
-            }
-          >
-            <ListOrdered />
-          </ToolbarButton>
-        </>
-      )}
+      {sections.map((section, index) => (
+        <div key={index} className="flex items-center gap-1">
+          {index > 0 && <ToolbarDivider />}
+          {section}
+        </div>
+      ))}
       {has('link') && (
-        <ToolbarButton
-          label="Link"
-          pressed={active.link}
-          onPressedChange={toggleLink}
-        >
-          <LinkIcon />
-        </ToolbarButton>
+        <LinkDialog
+          open={linkOpen}
+          initialHref={active.linkHref}
+          onOpenChange={(open) =>
+            open ? setLinkOpen(true) : closeLinkDialog()
+          }
+          onSubmit={(href) => {
+            editor
+              .chain()
+              .focus()
+              .extendMarkRange('link')
+              .setLink({ href })
+              .run()
+            setLinkOpen(false)
+          }}
+          onRemove={() => {
+            editor.chain().focus().extendMarkRange('link').unsetLink().run()
+            setLinkOpen(false)
+          }}
+        />
       )}
     </div>
   )
@@ -262,7 +492,7 @@ function EditorBody({
         'aria-multiline': 'true',
         'aria-invalid': String(invalid),
         class: cn(
-          'px-3 py-2 text-base outline-none md:text-sm [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline',
+          'px-3 py-2 text-base outline-none md:text-sm [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
           minHeightClass
         ),
       },

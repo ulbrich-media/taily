@@ -80,10 +80,10 @@ describe('RichTextEditor', () => {
     expect(screen.getByRole('button', { name: 'Fett' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Kursiv' })).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Überschrift 2' })
+      screen.getByRole('button', { name: 'Absatzformat' })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Überschrift 3' })
+      screen.getByRole('button', { name: 'Rückgängig' })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Aufzählung' })
@@ -97,7 +97,7 @@ describe('RichTextEditor', () => {
     render(<Harness features={richTextFeatures.groupIntro} />)
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Überschrift 2' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
   })
 
   it('renders the initial document', async () => {
