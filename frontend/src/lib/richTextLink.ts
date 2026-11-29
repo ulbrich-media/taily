@@ -14,7 +14,7 @@ export interface LinkAddress {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i
 // "beispiel.de:8443/pfad" reads like a scheme, but is a host with a port.
-const HOST_PORT_PATTERN = /^[\w-]+(\.[\w-]+)+:\d+(\/|$)/
+const HOST_PORT_PATTERN = /^[\w-]+(\.[\w-]+)+:\d+([/?#]|$)/
 const PHONE_PATTERN = /^\+?[\d\s()/-]+$/
 
 function buildWebHref(input: string): string | null {

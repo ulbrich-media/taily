@@ -21,6 +21,15 @@ describe('buildLinkHref', () => {
     expect(buildLinkHref('web', 'beispiel.de:8443/pfad')).toBe(
       'https://beispiel.de:8443/pfad'
     )
+    expect(buildLinkHref('web', 'beispiel.de:8443')).toBe(
+      'https://beispiel.de:8443'
+    )
+    expect(buildLinkHref('web', 'beispiel.de:8443?x=1')).toBe(
+      'https://beispiel.de:8443?x=1'
+    )
+    expect(buildLinkHref('web', 'beispiel.de:8443#abschnitt')).toBe(
+      'https://beispiel.de:8443#abschnitt'
+    )
   })
 
   it('keeps a web address with http(s)', () => {
