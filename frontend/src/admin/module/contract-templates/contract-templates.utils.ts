@@ -5,6 +5,7 @@ import type {
   ContractTemplateField,
   ContractTemplateResource,
 } from '@/api/types/contract-templates'
+import { toRichTextValue } from '@/lib/richText'
 import type { ContractTemplateRequest } from './api/requests'
 
 export type ContractTemplateFormData = ContractTemplateRequest
@@ -17,7 +18,7 @@ export function toFormData(
   return {
     name: template?.name ?? '',
     title: template?.title ?? 'Schutzvertrag',
-    body: template?.body ?? '',
+    body: toRichTextValue(template?.body),
     animal_type_id: animalTypeId,
     animal_fields: template?.animal_fields ?? [],
     mediator_fields: template?.mediator_fields ?? [],

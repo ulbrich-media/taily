@@ -19,7 +19,8 @@ import {
 import { FieldGroup } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput'
-import { Textarea } from '@/components/field/Textarea'
+import { RichTextEditor } from '@/components/field/RichTextEditor'
+import { richTextFeatures } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
 import { createContractTemplate, updateContractTemplate } from '../api/requests'
 import {
@@ -176,19 +177,13 @@ export function ContractTemplateFormPage({
             <Card>
               <CardHeader>
                 <CardTitle>Vertragstext</CardTitle>
-                <CardDescription>
-                  Steht unter den Angaben. Eine Leerzeile beginnt einen neuen
-                  Absatz, „## “ am Zeilenanfang eine Überschrift, **fett** und
-                  *kursiv* sind möglich. Platzhalter gibt es nicht – alle Daten
-                  stehen in den Abschnitten oben.
-                </CardDescription>
               </CardHeader>
               <CardContent>
-                <Textarea
+                <RichTextEditor
                   name="body"
                   control={form.control}
                   label="Text"
-                  rows={16}
+                  features={richTextFeatures.contractBody}
                 />
               </CardContent>
             </Card>

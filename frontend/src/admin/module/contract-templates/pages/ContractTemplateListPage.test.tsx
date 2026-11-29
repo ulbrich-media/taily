@@ -10,7 +10,7 @@ function template(
     id: 'tpl',
     name: 'Schutzvertrag Hund',
     title: 'Schutzvertrag',
-    body: '',
+    body: null,
     animal_type: { id: 'dog', title: 'Hund' },
     animal_fields: [{ key: 'animal.breed', required: true }],
     mediator_fields: [],

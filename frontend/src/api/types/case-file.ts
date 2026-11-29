@@ -1,6 +1,8 @@
 // Mirrors: api/src/Support/CaseFile/CaseFileService.php (present())
 //          api/src/Support/CaseFile/Checklist.php (toArray())
 
+import type { RichTextResponse } from '@/lib/richText'
+
 export type AdoptionStep =
   'application' | 'pre_inspection' | 'contract' | 'transport' | 'handover'
 
@@ -100,7 +102,7 @@ export interface CaseFileField {
 export interface CaseFileGroup {
   id: string
   title: string
-  intro: string
+  intro: RichTextResponse
   fields: CaseFileField[]
 }
 

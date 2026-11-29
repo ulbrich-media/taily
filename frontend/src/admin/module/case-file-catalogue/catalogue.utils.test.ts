@@ -38,7 +38,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'about',
     title: 'Über dich',
-    intro: '',
+    intro: null,
     fields: [
       field({ key: 'first_name' }),
       field({ key: 'is_tenant', type: 'boolean', label: 'Miete' }),
@@ -47,7 +47,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'home',
     title: 'Wohnsituation',
-    intro: '',
+    intro: null,
     fields: [
       field({
         key: 'housing',
@@ -68,7 +68,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'later',
     title: 'Ankunft',
-    intro: '',
+    intro: null,
     fields: [field({ key: 'harness', type: 'boolean' })],
   },
 ]

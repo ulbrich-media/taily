@@ -1,6 +1,8 @@
 // Mirrors: api/src/Http/Controllers/Internal/ContractTemplateController.php (present())
 // and ContractTemplateService::fieldOptions().
 
+import type { RichTextResponse } from '@/lib/richText'
+
 export const CONTRACT_SECTIONS = ['animal', 'mediator', 'adopter'] as const
 export type ContractSection = (typeof CONTRACT_SECTIONS)[number]
 
@@ -14,7 +16,7 @@ export interface ContractTemplateResource {
   id: string
   name: string
   title: string
-  body: string
+  body: RichTextResponse
   animal_type: { id: string; title: string }
   animal_fields: ContractTemplateField[]
   mediator_fields: ContractTemplateField[]

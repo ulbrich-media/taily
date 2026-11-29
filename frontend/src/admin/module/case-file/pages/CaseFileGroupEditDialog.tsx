@@ -21,6 +21,8 @@ import {
 import { Button } from '@/shadcn/components/ui/button'
 import { FieldGroup } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
+import { RichTextView } from '@/components/field/RichTextView'
+import { isRichTextEmpty } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
 import { adoptionQueryKeys } from '@/admin/module/adoptions/api/queries'
 import { caseFileQueryKeys } from '../api/queries'
@@ -125,9 +127,14 @@ export function CaseFileGroupEditDialog({
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{group.title}</DialogTitle>
-          <DialogDescription>
-            {group.intro ||
-              'Angaben ergänzen oder korrigieren, z. B. nach einem Telefonat oder der Vorkontrolle.'}
+          <DialogDescription asChild>
+            <div>
+              {isRichTextEmpty(group.intro) ? (
+                'Angaben ergänzen oder korrigieren, z. B. nach einem Telefonat oder der Vorkontrolle.'
+              ) : (
+                <RichTextView value={group.intro} />
+              )}
+            </div>
           </DialogDescription>
         </DialogHeader>
         <FormProvider {...form}>

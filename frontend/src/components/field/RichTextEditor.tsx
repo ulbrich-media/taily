@@ -1,0 +1,170 @@
+import { useEffect, useMemo } from 'react'
+import type { FieldPath, FieldValues } from 'react-hook-form'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import {
+  FormFieldWrapper,
+  type FormFieldWrapperProps,
+} from '@/components/form/FormFieldWrapper.tsx'
+import { cn } from '@/shadcn/lib/utils.ts'
+import {
+  RICH_TEXT_HEADING_LEVELS,
+  isRichTextDoc,
+  isRichTextEmpty,
+  safeHref,
+  type RichTextDoc,
+  type RichTextFeature,
+  type RichTextValue,
+} from '@/lib/richText.ts'
+import { RichTextToolbar } from './RichTextToolbar.tsx'
+
+export interface RichTextEditorProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+> extends Omit<
+  FormFieldWrapperProps<TFieldValues, TName, TTransformedValues>,
+  'render'
+> {
+  features: readonly RichTextFeature[]
+}
+
+function buildExtensions(features: readonly RichTextFeature[]) {
+  const has = (feature: RichTextFeature) => features.includes(feature)
+
+  return [
+    StarterKit.configure({
+      bold: has('bold') ? {} : false,
+      italic: has('italic') ? {} : false,
+      heading: has('heading')
+        ? { levels: [...RICH_TEXT_HEADING_LEVELS] }
+        : false,
+      bulletList: has('list') ? {} : false,
+      orderedList: has('list') ? {} : false,
+      listItem: has('list') ? {} : false,
+      listKeymap: has('list') ? {} : false,
+      link: has('link')
+        ? {
+            openOnClick: false,
+            autolink: false,
+            defaultProtocol: 'https',
+            protocols: ['http', 'https', 'mailto', 'tel'],
+            isAllowedUri: (url: string) => safeHref(url) !== null,
+          }
+        : false,
+      blockquote: false,
+      code: false,
+      codeBlock: false,
+      horizontalRule: false,
+      strike: false,
+      underline: false,
+    }),
+  ]
+}
+
+function toContent(value: unknown): RichTextDoc | '' {
+  return isRichTextDoc(value) ? value : ''
+}
+
+/** The form value for the editor's current content. */
+function toFormValue(editor: Editor): RichTextValue {
+  return editor.isEmpty || isRichTextEmpty(editor.getJSON() as RichTextDoc)
+    ? ''
+    : (editor.getJSON() as RichTextDoc)
+}
+
+interface EditorBodyProps {
+  id: string
+  value: unknown
+  features: readonly RichTextFeature[]
+  invalid: boolean
+  onChange: (value: RichTextValue) => void
+  onBlur: () => void
+}
+
+function EditorBody({
+  id,
+  value,
+  features,
+  invalid,
+  onChange,
+  onBlur,
+}: EditorBodyProps) {
+  const extensions = useMemo(() => buildExtensions(features), [features])
+
+  const editor = useEditor({
+    extensions,
+    content: toContent(value),
+    editorProps: {
+      attributes: {
+        id,
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-invalid': String(invalid),
+        class: cn(
+          'min-h-80 px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
+        ),
+      },
+    },
+    onUpdate: ({ editor: e }) => onChange(toFormValue(e)),
+    onBlur,
+  })
+
+  // Follow outside changes, such as a form reset.
+  useEffect(() => {
+    if (!editor) {
+      return
+    }
+    const current = toFormValue(editor)
+    const next = toContent(value)
+    if (JSON.stringify(current) !== JSON.stringify(next)) {
+      editor.commands.setContent(next, { emitUpdate: false })
+    }
+  }, [editor, value])
+
+  if (!editor) {
+    return null
+  }
+
+  return (
+    <div
+      className={cn(
+        'w-full rounded-md border border-border bg-input dark:bg-input/30 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+        invalid && 'border-destructive'
+      )}
+    >
+      <RichTextToolbar editor={editor} features={features} />
+      <EditorContent editor={editor} />
+    </div>
+  )
+}
+
+/**
+ * A rich text field. The form value is the Tiptap JSON document, or '' when
+ * the editor is empty. `features` limits both the toolbar and what can be
+ * typed; it must match the feature set the API allows for the field.
+ */
+export function RichTextEditor<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>({
+  features,
+  ...props
+}: RichTextEditorProps<TFieldValues, TName, TTransformedValues>) {
+  return (
+    <FormFieldWrapper
+      {...props}
+      render={({ field, fieldState }) => (
+        <EditorBody
+          id={field.name}
+          value={field.value}
+          features={features}
+          invalid={fieldState.invalid}
+          onChange={field.onChange}
+          onBlur={field.onBlur}
+        />
+      )}
+    />
+  )
+}

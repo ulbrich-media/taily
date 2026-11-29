@@ -12,10 +12,10 @@ import { Button } from '@/shadcn/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
+import { RichTextView } from '@/components/field/RichTextView'
 import { Field, FieldGroup, FieldLabel } from '@/shadcn/components/ui/field'
 import {
   Select,
@@ -169,9 +169,10 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
             <Card key={group.id}>
               <CardHeader>
                 <CardTitle>{group.title}</CardTitle>
-                {group.intro && (
-                  <CardDescription>{group.intro}</CardDescription>
-                )}
+                <RichTextView
+                  value={group.intro}
+                  className="col-start-1 text-sm text-muted-foreground"
+                />
               </CardHeader>
               <CardContent>
                 <FieldGroup>

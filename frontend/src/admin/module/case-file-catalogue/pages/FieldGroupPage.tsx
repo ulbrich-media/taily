@@ -17,14 +17,16 @@ import { FieldGroup } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { TextInput } from '@/components/field/TextInput'
-import { Textarea } from '@/components/field/Textarea'
+import { RichTextEditor } from '@/components/field/RichTextEditor'
 import { zFieldString } from '@/components/field/TextInput.utils'
+import { richTextFeatures, toRichTextValue, zRichText } from '@/lib/richText'
 import { createFieldGroup, updateFieldGroup } from '../api/requests'
 import { useCatalogueMutation } from '../useCatalogueMutation'
 
 const schema = z.object({
   title: zFieldString({ required: true }),
-  intro: zFieldString({ maxLength: 2000 }),
+  // The 2000 character limit applies to the plain text and is checked by the API.
+  intro: zRichText(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -46,7 +48,10 @@ export function FieldGroupPage({
 }: FieldGroupPageProps) {
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { title: group?.title ?? '', intro: group?.intro ?? '' },
+    defaultValues: {
+      title: group?.title ?? '',
+      intro: toRichTextValue(group?.intro),
+    },
   })
 
   const mutation = useCatalogueMutation(
@@ -112,12 +117,12 @@ export function FieldGroupPage({
                   label="Titel"
                   required
                 />
-                <Textarea
+                <RichTextEditor
                   name="intro"
                   control={form.control}
                   label="Einleitung"
                   description="Optional. Wird über den Feldern des Abschnitts angezeigt."
-                  rows={10}
+                  features={richTextFeatures.groupIntro}
                 />
               </FieldGroup>
             </CardContent>

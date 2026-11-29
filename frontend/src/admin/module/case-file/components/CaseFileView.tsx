@@ -8,10 +8,10 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
+import { RichTextView } from '@/components/field/RichTextView'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Switch } from '@/shadcn/components/ui/switch'
 import { Label } from '@/shadcn/components/ui/label'
@@ -110,9 +110,11 @@ export function CaseFileView({
                 <CardTitle>
                   <h2>{group.title}</h2>
                 </CardTitle>
-                {group.intro && (
-                  <CardDescription>{group.intro}</CardDescription>
-                )}
+                <RichTextView
+                  value={group.intro}
+                  className="col-start-1 text-sm text-muted-foreground"
+                />
+
                 <CardAction>{renderEditGroupAction(group)}</CardAction>
               </CardHeader>
               <CardContent>
