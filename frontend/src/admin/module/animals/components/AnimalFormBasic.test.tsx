@@ -24,6 +24,7 @@ const dogs = {
   id: 'type-1',
   title: 'Hund',
   tiervermittlung_species: 'dog',
+  icon: 'dog',
   created_at: '',
   updated_at: '',
 } satisfies AnimalTypeResource

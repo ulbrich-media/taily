@@ -19,10 +19,17 @@ import {
   TIERVERMITTLUNG_SPECIES_OPTIONS,
   toSpeciesFormValue,
 } from '@/admin/module/animal-types/tiervermittlung-species'
+import {
+  ANIMAL_TYPE_ICON_FORM_VALUES,
+  ANIMAL_TYPE_ICON_OPTIONS,
+  fromIconFormValue,
+  toIconFormValue,
+} from '@/admin/module/animal-types/animal-type-icon-options'
 
 const updateAnimalTypeSchema = z.object({
   title: zFieldString({ required: true }),
   tiervermittlung_species: z.enum(TIERVERMITTLUNG_SPECIES_FORM_VALUES),
+  icon: z.enum(ANIMAL_TYPE_ICON_FORM_VALUES),
 })
 
 type UpdateAnimalTypeFormData = z.infer<typeof updateAnimalTypeSchema>
@@ -46,6 +53,7 @@ export function AnimalTypeEditPage({
       tiervermittlung_species: toSpeciesFormValue(
         animalType.tiervermittlung_species
       ),
+      icon: toIconFormValue(animalType.icon),
     },
   })
 
@@ -56,6 +64,7 @@ export function AnimalTypeEditPage({
         tiervermittlung_species: fromSpeciesFormValue(
           data.tiervermittlung_species
         ),
+        icon: fromIconFormValue(data.icon),
       }),
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: animalTypeQueryKeys.list })
@@ -106,6 +115,15 @@ export function AnimalTypeEditPage({
                   info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
                   options={TIERVERMITTLUNG_SPECIES_OPTIONS}
                   // Explicit: Radix opens on pointerdown despite the disabled fieldset
+                  disabled={readOnly}
+                />
+
+                <SelectInput
+                  name="icon"
+                  control={form.control}
+                  label="Icon"
+                  info="Wird bei der Tierart angezeigt und als Platzhalter für Tiere ohne Bild."
+                  options={ANIMAL_TYPE_ICON_OPTIONS}
                   disabled={readOnly}
                 />
               </FieldGroup>

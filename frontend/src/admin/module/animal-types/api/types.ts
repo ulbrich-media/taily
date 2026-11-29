@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import type {
+  AnimalTypeIcon,
   AnimalTypeResource,
   TiervermittlungSpecies,
 } from '@/api/types/animal-types'
@@ -28,9 +29,11 @@ export interface DeleteAnimalTypeResponse {
 export interface CreateAnimalTypeRequest {
   title: string
   tiervermittlung_species?: TiervermittlungSpecies | null
+  icon?: AnimalTypeIcon | null
 }
 
 export interface UpdateAnimalTypeRequest {
   title: string
   tiervermittlung_species?: TiervermittlungSpecies | null
+  icon?: AnimalTypeIcon | null
 }

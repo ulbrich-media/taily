@@ -1,4 +1,5 @@
-import { Bookmark, Eye, EyeOff, PawPrint } from 'lucide-react'
+import { Bookmark, Eye, EyeOff } from 'lucide-react'
+import { AnimalTypeIcon } from '@/admin/module/animal-types/animal-type-icon'
 import type { AnimalListResource } from '@/api/types/animals'
 import {
   Avatar,
@@ -20,7 +21,10 @@ export function AnimalAvatar({ animal }: { animal: AnimalListResource }) {
         <AvatarImage alt={animal.name} src={animal.profile_picture_url} />
       )}
       <AvatarFallback>
-        <PawPrint className="size-5 text-muted-foreground" />
+        <AnimalTypeIcon
+          icon={animal.animal_type?.icon}
+          className="size-5 text-muted-foreground"
+        />
       </AvatarFallback>
     </Avatar>
   )

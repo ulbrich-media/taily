@@ -27,10 +27,17 @@ import {
   TIERVERMITTLUNG_SPECIES_OPTIONS,
   toSpeciesFormValue,
 } from '@/admin/module/animal-types/tiervermittlung-species'
+import {
+  ANIMAL_TYPE_ICON_FORM_VALUES,
+  ANIMAL_TYPE_ICON_OPTIONS,
+  fromIconFormValue,
+  toIconFormValue,
+} from '@/admin/module/animal-types/animal-type-icon-options'
 
 const createAnimalTypeSchema = z.object({
   title: zFieldString({ required: true }),
   tiervermittlung_species: z.enum(TIERVERMITTLUNG_SPECIES_FORM_VALUES),
+  icon: z.enum(ANIMAL_TYPE_ICON_FORM_VALUES),
 })
 
 type CreateAnimalTypeFormData = z.infer<typeof createAnimalTypeSchema>
@@ -51,6 +58,7 @@ export function AnimalTypeCreatePage({
     defaultValues: {
       title: '',
       tiervermittlung_species: toSpeciesFormValue(null),
+      icon: toIconFormValue(null),
     },
   })
 
@@ -76,6 +84,7 @@ export function AnimalTypeCreatePage({
       tiervermittlung_species: fromSpeciesFormValue(
         data.tiervermittlung_species
       ),
+      icon: fromIconFormValue(data.icon),
     })
   }
 
@@ -104,6 +113,14 @@ export function AnimalTypeCreatePage({
                 label="Tierart auf Tiervermittlung.de"
                 info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
                 options={TIERVERMITTLUNG_SPECIES_OPTIONS}
+              />
+
+              <SelectInput
+                name="icon"
+                control={form.control}
+                label="Icon"
+                info="Wird bei der Tierart angezeigt und als Platzhalter für Tiere ohne Bild."
+                options={ANIMAL_TYPE_ICON_OPTIONS}
               />
             </FieldGroup>
 
