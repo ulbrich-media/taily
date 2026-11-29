@@ -209,7 +209,9 @@ describe('ContractTemplateFormPage', () => {
       })
     ).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Zurück' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Zurück zu den Vorlagen' })
+    ).toBeEnabled()
   })
 
   it('flags an adopter field the animal type lacks and shows the server error', async () => {

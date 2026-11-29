@@ -15,6 +15,7 @@ import {
   archiveContractTemplate,
   restoreContractTemplate,
 } from '../api/requests'
+import { Mark } from '@/components/typo/mark'
 import { useContractTemplateMutation } from '../useContractTemplateMutation'
 
 interface ContractTemplateArchiveDialogProps {
@@ -47,7 +48,8 @@ export function ContractTemplateArchiveDialog({
             {archived ? <ArchiveRestore /> : <Archive />}
           </AlertDialogMedia>
           <AlertDialogTitle>
-            „{template.name}“ {archived ? 'wiederherstellen' : 'archivieren'}
+            <Mark>{template.name}</Mark>{' '}
+            {archived ? 'wiederherstellen' : 'archivieren'}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {archived

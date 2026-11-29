@@ -1,11 +1,14 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
 import { CataloguePreview } from './CataloguePreview'
 import type {
   CatalogueField,
   CatalogueGroup,
 } from '@/api/types/case-file-catalogue'
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 vi.stubGlobal(
   'ResizeObserver',
@@ -57,16 +60,16 @@ const groups: CatalogueGroup[] = [
 ]
 
 describe('CataloguePreview', () => {
-  it('shows an error for an empty required field after "Prüfen"', async () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('shows an error for an empty required field after "Validieren"', async () => {
     const user = userEvent.setup()
     render(<CataloguePreview groups={groups} />)
 
-    await user.click(screen.getByRole('button', { name: 'Prüfen' }))
+    await user.click(screen.getByRole('button', { name: 'Validieren' }))
 
     expect(await screen.findByText('Pflichtfeld fehlt.')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '1 Feld ist fehlerhaft'
-    )
+    expect(toast.error).toHaveBeenCalledWith('1 Feld ist fehlerhaft')
   })
 
   it('reports success when everything is fine', async () => {
@@ -74,9 +77,9 @@ describe('CataloguePreview', () => {
     render(<CataloguePreview groups={groups} />)
 
     await user.type(screen.getByLabelText(/Name/), 'Anna')
-    await user.click(screen.getByRole('button', { name: 'Prüfen' }))
+    await user.click(screen.getByRole('button', { name: 'Validieren' }))
 
-    expect(await screen.findByText('Alles in Ordnung')).toBeInTheDocument()
+    expect(toast.success).toHaveBeenCalledWith('Alle Felder sind gültig')
   })
 
   it('hides internal and later fields for the applicant at the application step', () => {

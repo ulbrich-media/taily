@@ -6,7 +6,8 @@ import {
   type Control,
   type FieldValues,
 } from 'react-hook-form'
-import { CheckCircle, CircleAlert } from 'lucide-react'
+import { CheckCircle } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/shadcn/components/ui/button'
 import {
   Card,
@@ -60,7 +61,6 @@ interface CataloguePreviewProps {
 export function CataloguePreview({ groups }: CataloguePreviewProps) {
   const [step, setStep] = useState<AdoptionStep>('application')
   const [role, setRole] = useState<PreviewRole>('applicant')
-  const [summary, setSummary] = useState<number | null>(null)
 
   const form = useForm<FormData>({ defaultValues: { values: {} } })
   const watched = useWatch({ control: form.control, name: 'values' })
@@ -81,7 +81,6 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
 
   const reset = () => {
     form.clearErrors()
-    setSummary(null)
   }
 
   const validate = () => {
@@ -92,7 +91,15 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
     for (const [key, message] of Object.entries(errors)) {
       form.setError(`values.${key}`, { message })
     }
-    setSummary(Object.keys(errors).length)
+    // Same feedback as the form template preview, plus the count on errors.
+    const count = Object.keys(errors).length
+    if (count === 0) toast.success('Alle Felder sind gültig')
+    else
+      toast.error(
+        count === 1
+          ? '1 Feld ist fehlerhaft'
+          : `${count} Felder sind fehlerhaft`
+      )
   }
 
   return (
@@ -142,36 +149,16 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
             </SelectContent>
           </Select>
         </Field>
-        <Button type="button" variant="outline" onClick={validate}>
-          Prüfen
-        </Button>
       </div>
-
-      {summary !== null && (
-        <p
-          role="status"
-          className="flex items-center gap-2 text-sm font-medium"
-        >
-          {summary === 0 ? (
-            <>
-              <CheckCircle className="size-4" /> Alles in Ordnung
-            </>
-          ) : (
-            <>
-              <CircleAlert className="size-4 text-destructive" />
-              {summary === 1
-                ? '1 Feld ist fehlerhaft'
-                : `${summary} Felder sind fehlerhaft`}
-            </>
-          )}
-        </p>
-      )}
 
       <FormProvider {...form}>
         <form
           noValidate
           className="space-y-6"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault()
+            validate()
+          }}
         >
           {visibleGroups.length === 0 && (
             <p className="text-sm text-muted-foreground">
@@ -205,6 +192,14 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
               </CardContent>
             </Card>
           ))}
+          {visibleGroups.length > 0 && (
+            <div className="flex justify-end gap-2">
+              <Button type="submit">
+                <CheckCircle />
+                Validieren
+              </Button>
+            </div>
+          )}
         </form>
       </FormProvider>
     </div>

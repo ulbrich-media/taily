@@ -76,7 +76,7 @@ function RouteComponent() {
   if (!vaccinations) return null
 
   const createAction = isAdmin ? (
-    <Button asChild>
+    <Button size="sm" asChild>
       <CreateRoute.Link params={{ animalTypeId }} search>
         <PlusIcon />
         Impfung hinzufügen

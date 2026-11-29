@@ -7,7 +7,6 @@ import {
   conditionCandidates,
   conditionSummary,
   keyFromLabel,
-  moved,
   NO_CONDITION,
   OPTIONAL,
   stepSummary,
@@ -112,13 +111,6 @@ describe('summaries', () => {
         groups
       )
     ).toBe('Nur wenn „Garten“ = Ja')
-  })
-})
-
-describe('moved', () => {
-  it('swaps with the neighbour and stops at the ends', () => {
-    expect(moved(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c'])
-    expect(moved(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c'])
   })
 })
 

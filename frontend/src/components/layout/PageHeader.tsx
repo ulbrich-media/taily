@@ -10,7 +10,8 @@ interface PageHeaderProps {
   links?: ReactNode // a navigation element with a list of links
   breadcrumb?: ReactNode // the breadcrumb component shown above the headline
   // 'section' renders a smaller h2 for content inside a page that has its own h1
-  variant?: 'page' | 'section'
+  // 'intro' renders only description and actions, for tabs whose title is already the active tab
+  variant?: 'page' | 'section' | 'intro'
 }
 
 export function PageHeader({
@@ -21,6 +22,22 @@ export function PageHeader({
   breadcrumb,
   variant = 'page',
 }: PageHeaderProps) {
+  if (variant === 'intro') {
+    if (!description && !actions) return null
+    return (
+      <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between">
+        {description && (
+          <p className="text-muted-foreground max-w-prose">{description}</p>
+        )}
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2 self-end md:self-center md:shrink-0 md:ml-auto">
+            {actions}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   const Heading = variant === 'section' ? 'h2' : 'h1'
   return (
     <div className="flex flex-col gap-2">

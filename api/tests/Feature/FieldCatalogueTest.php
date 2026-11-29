@@ -182,20 +182,73 @@ class FieldCatalogueTest extends TestCase
         $this->assertNull($gardenSize->fresh()->archived_at);
     }
 
-    public function test_groups_and_fields_can_be_reordered_and_only_empty_groups_deleted(): void
+    public function test_the_whole_catalogue_is_reordered_at_once_and_conditions_stay_below(): void
     {
         $dogs = $this->type('Hund');
         $about = FieldGroup::where('animal_type_id', $dogs->id)->firstOrFail();
         $home = FieldGroup::create(['animal_type_id' => $dogs->id, 'title' => 'Wohnsituation', 'position' => 1]);
+        $hasGarden = $this->field($home->id, 'has_garden', 'boolean');
+        $gardenSize = $this->field($home->id, 'garden_size', 'integer', ['condition' => ['field' => 'has_garden', 'equals' => true]]);
+        $aboutIds = FieldDefinition::where('field_group_id', $about->id)->orderBy('position')->pluck('id')->all();
 
-        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/field-groups/order", ['ids' => [$home->id, $about->id]])
-            ->assertOk()->assertJsonPath('data.groups.0.title', 'Wohnsituation');
-        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/field-groups/order", ['ids' => [$home->id]])
-            ->assertUnprocessable();
+        // Sections swapped, the garden size moved into the other section, below its controller.
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $home->id, 'field_ids' => [$hasGarden->id]],
+            ['id' => $about->id, 'field_ids' => [...$aboutIds, $gardenSize->id]],
+        ]])->assertOk()->assertJsonPath('data.groups.0.title', 'Wohnsituation');
 
-        $fieldIds = FieldDefinition::where('field_group_id', $about->id)->orderBy('position')->pluck('id')->all();
-        $this->as($this->admin)->putJson("/internal/field-groups/{$about->id}/fields/order", ['ids' => array_reverse($fieldIds)])
-            ->assertOk()->assertJsonPath('data.groups.1.fields.0.key', 'address');
+        $this->assertSame($about->id, $gardenSize->fresh()->field_group_id);
+
+        // A conditional field above its controller is refused.
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $about->id, 'field_ids' => [...$aboutIds, $gardenSize->id]],
+            ['id' => $home->id, 'field_ids' => [$hasGarden->id]],
+        ]])->assertUnprocessable()->assertJsonValidationErrors('groups');
+
+        // Every field has to be given, exactly once.
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $home->id, 'field_ids' => [$hasGarden->id]],
+            ['id' => $about->id, 'field_ids' => $aboutIds],
+        ]])->assertUnprocessable();
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $home->id, 'field_ids' => [$hasGarden->id, $hasGarden->id]],
+            ['id' => $about->id, 'field_ids' => [...$aboutIds, $gardenSize->id]],
+        ]])->assertUnprocessable();
+
+        // Sections of another animal type don't belong in it.
+        $catGroup = FieldGroup::where('animal_type_id', $this->type('Katze')->id)->value('id');
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $catGroup, 'field_ids' => [$hasGarden->id]],
+            ['id' => $about->id, 'field_ids' => [...$aboutIds, $gardenSize->id]],
+        ]])->assertUnprocessable();
+    }
+
+    public function test_archived_fields_are_part_of_the_order_but_not_of_the_condition_check(): void
+    {
+        $dogs = $this->type('Hund');
+        $about = FieldGroup::where('animal_type_id', $dogs->id)->firstOrFail();
+        $hasGarden = $this->field($about->id, 'has_garden', 'boolean');
+        $gardenSize = $this->field($about->id, 'garden_size', 'integer', ['condition' => ['field' => 'has_garden', 'equals' => true]]);
+        $this->as($this->admin)->postJson("/internal/field-definitions/{$gardenSize->id}/archive")->assertOk();
+        $otherIds = FieldDefinition::where('field_group_id', $about->id)
+            ->whereNotIn('id', [$hasGarden->id, $gardenSize->id])->orderBy('position')->pluck('id')->all();
+
+        // Archived, so it may stand above the field its condition depends on.
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $about->id, 'field_ids' => [$gardenSize->id, ...$otherIds, $hasGarden->id]],
+        ]])->assertOk();
+
+        // But it can't be left out.
+        $this->as($this->admin)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => [
+            ['id' => $about->id, 'field_ids' => [...$otherIds, $hasGarden->id]],
+        ]])->assertUnprocessable();
+    }
+
+    public function test_only_empty_groups_can_be_deleted(): void
+    {
+        $dogs = $this->type('Hund');
+        $about = FieldGroup::where('animal_type_id', $dogs->id)->firstOrFail();
+        $home = FieldGroup::create(['animal_type_id' => $dogs->id, 'title' => 'Wohnsituation', 'position' => 1]);
 
         $this->as($this->admin)->deleteJson("/internal/field-groups/{$about->id}")->assertUnprocessable();
         $this->as($this->admin)->deleteJson("/internal/field-groups/{$home->id}")->assertOk();
@@ -254,6 +307,7 @@ class FieldCatalogueTest extends TestCase
 
         $this->as($user)->getJson("/internal/animal-types/{$dogs->id}/catalogue")->assertOk();
         $this->as($user)->postJson("/internal/animal-types/{$dogs->id}/field-groups", ['title' => 'X'])->assertForbidden();
+        $this->as($user)->putJson("/internal/animal-types/{$dogs->id}/catalogue/order", ['groups' => []])->assertForbidden();
     }
 
     public function test_an_animal_type_with_animals_cannot_be_deleted(): void

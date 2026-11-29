@@ -22,18 +22,22 @@ export function ListCardGrid<T>({
   children,
 }: ListCardGridProps<T>) {
   return (
-    <ul
-      className={cn(
-        'grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
-        className
-      )}
-    >
-      {items.map((item) => (
-        <li key={getKey(item)} className="flex">
-          {children(item)}
-        </li>
-      ))}
-    </ul>
+    // Columns follow the width of the list, not the viewport, so the grid
+    // also fits next to a sidebar.
+    <div className="@container">
+      <ul
+        className={cn(
+          'grid gap-4 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5',
+          className
+        )}
+      >
+        {items.map((item) => (
+          <li key={getKey(item)} className="flex">
+            {children(item)}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/shadcn/components/ui/alert-dialog'
 import { archiveFieldDefinition, restoreFieldDefinition } from '../api/requests'
+import { Mark } from '@/components/typo/mark'
 import { useCatalogueMutation } from '../useCatalogueMutation'
 
 interface FieldArchiveDialogProps {
@@ -47,7 +48,8 @@ export function FieldArchiveDialog({
             {archived ? <ArchiveRestore /> : <Archive />}
           </AlertDialogMedia>
           <AlertDialogTitle>
-            „{field.label}“ {archived ? 'wiederherstellen' : 'archivieren'}
+            <Mark>{field.label}</Mark>{' '}
+            {archived ? 'wiederherstellen' : 'archivieren'}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {archived

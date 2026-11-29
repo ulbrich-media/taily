@@ -75,10 +75,10 @@ export function AnimalTypeItemListPage<T extends AnimalTypeItem>({
   return (
     <ListPage
       title={title}
-      description={description}
+      description={animalTypes ? description : ''}
       breadcrumb={breadcrumb}
-      headerVariant={animalTypes ? 'page' : 'section'}
-      createAction={createAction}
+      headerVariant={animalTypes ? 'page' : 'intro'}
+      createAction={animalTypes ? createAction : undefined}
       toolbar={
         <ListFiltersToolbar
           search={search}
@@ -88,6 +88,7 @@ export function AnimalTypeItemListPage<T extends AnimalTypeItem>({
           canReset={!!animalTypes && hasActiveAnimalTypeItemFilters(search)}
           filters={filters}
           label={`${itemLabel} filtern`}
+          actions={animalTypes ? undefined : createAction}
         />
       }
       list={items}

@@ -1,3 +1,4 @@
+import { Mark } from '@/components/typo/mark'
 import { Trash2Icon } from 'lucide-react'
 import type { CatalogueGroup } from '@/api/types/case-file-catalogue'
 import {
@@ -18,6 +19,8 @@ interface FieldGroupDeleteDialogProps {
   animalTypeId: string
   group: CatalogueGroup
   onClose: () => void
+  /** Called instead of onClose once the group is deleted; defaults to onClose. */
+  onDeleted?: () => void
 }
 
 /** Only empty groups can be deleted; fields have to be moved first. */
@@ -25,11 +28,12 @@ export function FieldGroupDeleteDialog({
   animalTypeId,
   group,
   onClose,
+  onDeleted = onClose,
 }: FieldGroupDeleteDialogProps) {
   const mutation = useCatalogueMutation(
     animalTypeId,
     () => deleteFieldGroup(group.id),
-    onClose
+    onDeleted
   )
   const hasFields = group.fields.length > 0
 
@@ -40,7 +44,9 @@ export function FieldGroupDeleteDialog({
           <AlertDialogMedia className="text-destructive">
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Abschnitt „{group.title}“ löschen</AlertDialogTitle>
+          <AlertDialogTitle>
+            <Mark>{group.title}</Mark> löschen
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {hasFields
               ? 'Der Abschnitt enthält noch Felder (auch archivierte). Verschiebe sie zuerst in einen anderen Abschnitt.'

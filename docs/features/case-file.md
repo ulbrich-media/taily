@@ -24,7 +24,7 @@ Every animal type has its **own** catalogue of groups and fields, configured und
 
 Keys are unique per animal type, so the same key (e.g. `has_garden`) can exist on several types. A new animal type starts with the built-in fields in a group *Über dich*.
 
-The settings show each group as a card with its fields: type, when it is asked and required, its condition and flags. Groups and fields are reordered with up/down buttons; a field moves to another group from its edit page. A group can only be deleted when it is empty, and fields are archived rather than deleted. A field a [contract template](./contract.md#contract-templates) prints can't be archived until it is removed from the template.
+The settings show each group as a card with its fields: type, when it is asked and required, its condition and flags. The order has its own page (*Reihenfolge ändern*): groups and fields are dragged into place — fields also into another group — and saved at once. A conditional field has to stay below the field its condition depends on; the page marks violations and the server refuses them. A field can also move to another group from its edit page. A group can only be deleted when it is empty, and fields are archived rather than deleted. A field a [contract template](./contract.md#contract-templates) prints can't be archived until it is removed from the template.
 
 ## Field Definitions
 

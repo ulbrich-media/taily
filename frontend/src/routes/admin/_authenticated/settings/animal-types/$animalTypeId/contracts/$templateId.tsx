@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import { Archive, ArchiveRestore } from 'lucide-react'
+import { Button } from '@/shadcn/components/ui/button'
+import { ContractTemplateArchiveDialog } from '@/admin/module/contract-templates/pages/ContractTemplateArchiveDialog'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { queryClient } from '@/lib/queryClient'
 import { useAuth } from '@/lib/auth.hook'
@@ -32,15 +36,36 @@ function RouteComponent() {
     getContractTemplateQuery(templateId)
   )
   const { data: options } = useSuspenseQuery(getContractFieldOptionsQuery())
+  const [archiveOpen, setArchiveOpen] = useState(false)
 
   return (
-    <ContractTemplateFormPage
-      key={template.id}
-      template={template}
-      animalTypeId={animalTypeId}
-      options={options}
-      onDone={() => navigate({})}
-      readOnly={!isAdmin}
-    />
+    <>
+      <ContractTemplateFormPage
+        headerActions={
+          isAdmin && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setArchiveOpen(true)}
+            >
+              {template.archived_at ? <ArchiveRestore /> : <Archive />}
+              {template.archived_at ? 'Wiederherstellen' : 'Archivieren'}
+            </Button>
+          )
+        }
+        key={template.id}
+        template={template}
+        animalTypeId={animalTypeId}
+        options={options}
+        onDone={() => navigate({})}
+        readOnly={!isAdmin}
+      />
+      {archiveOpen && (
+        <ContractTemplateArchiveDialog
+          template={template}
+          onClose={() => setArchiveOpen(false)}
+        />
+      )}
+    </>
   )
 }
