@@ -1,12 +1,13 @@
 import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Button } from '@/shadcn/components/ui/button.tsx'
 import { FieldGroup, FieldSeparator } from '@/shadcn/components/ui/field.tsx'
 import type { PersonListResource } from '@/api/types/people'
 import type { AnimalDetailResource } from '@/api/types/animals'
 import { FormSection } from '@/components/form/FormSection'
 import { FormGrid } from '@/components/form/FormGrid'
+import { FormCard, type FormCardHeading } from '@/components/form/FormCard'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { CurrencyInput } from '@/components/field/CurrencyInput.tsx'
 import { PersonSelect } from '@/components/field/PersonSelect.tsx'
@@ -42,23 +43,23 @@ const animalFormPlacementSchema = z.object({
 export type AnimalFormPlacementData = z.infer<typeof animalFormPlacementSchema>
 
 interface AnimalFormPlacementProps {
+  heading: FormCardHeading
   persons: PersonListResource[]
   mediators: PersonListResource[]
   defaultValues?: Partial<AnimalDetailResource>
   onSubmit: (data: AnimalFormPlacementData) => Promise<void>
   onCancel?: () => void
   isSubmitting?: boolean
-  submitLabel?: string
 }
 
 export function AnimalFormPlacement({
+  heading,
   persons,
   mediators,
   defaultValues,
   onSubmit,
   onCancel,
   isSubmitting = false,
-  submitLabel = 'Speichern',
 }: AnimalFormPlacementProps) {
   const form = useForm<AnimalFormPlacementData>({
     resolver: zodResolver(animalFormPlacementSchema),
@@ -84,115 +85,103 @@ export function AnimalFormPlacement({
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit(handleFormSubmit)}
-        className="space-y-6"
+        className="flex flex-col gap-6"
       >
         <FormBlocker />
 
-        <FieldGroup>
-          <FormSection
-            title="Vermittlung"
-            description="Verknüpfungen zu Personen, die für die Vermittlung relevant sind."
-          >
-            <FormGrid>
-              <PersonSelect
-                name="assigned_agent_id"
-                control={form.control}
-                label="Zuständiges Mitglied"
-                info="Die Person, die für dieses Tier zuständig ist"
-                persons={mediators}
-                renderSubline={(person) =>
-                  person.mediator_animal_types
-                    ? `Vermittlung für ${person.mediator_animal_types.map((animalType) => animalType.title).join(', ')}`
-                    : ''
-                }
-                canRemove
-              />
-
-              <TextInput
-                name="origin_organization"
-                control={form.control}
-                label="Abgebender Verein"
-              />
-
-              <PersonSelect
-                name="owner_id"
-                control={form.control}
-                label="Halter"
-                info="Diese Person ist derzeit im Besitz des Tieres."
-                persons={persons}
-                canRemove
-              />
-
-              <CurrencyInput
-                name="adoption_fee"
-                control={form.control}
-                label="Schutzgebühr"
-              />
-            </FormGrid>
-          </FormSection>
-
-          <FieldSeparator />
-
-          <FormSection title="Pension" titleHidden>
-            <FormGrid>
-              <Switch
-                name="is_boarding_animal"
-                control={form.control}
-                label="Pension"
-                switchLabel="Ist in Pension"
-              />
-
-              <CurrencyInput
-                name="monthly_boarding_cost"
-                control={form.control}
-                label="Monatliche Pensionskosten"
-              />
-            </FormGrid>
-          </FormSection>
-
-          <FieldSeparator />
-
-          <FormSection title="Patenschaft" titleHidden>
-            <FormGrid>
-              <PersonSelect
-                name="sponsor_id"
-                control={form.control}
-                label="Pate"
-                persons={persons}
-                canRemove
-              />
-
-              <TextInput
-                name="sponsor_external"
-                control={form.control}
-                label="Pate (extern/Alternative)"
-                info="Alternative: Name eines externen Paten (falls nicht in der Personenliste)"
-              />
-
-              <CurrencyInput
-                name="monthly_sponsorship"
-                control={form.control}
-                label="Monatliche Patenschaft"
-              />
-            </FormGrid>
-          </FormSection>
-        </FieldGroup>
-
-        <div className="flex justify-end gap-3">
-          {onCancel && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              disabled={isSubmitting}
+        <FormCard heading={heading}>
+          <FieldGroup>
+            <FormSection
+              title="Vermittlung"
+              description="Verknüpfungen zu Personen, die für die Vermittlung relevant sind."
             >
-              Abbrechen
-            </Button>
-          )}
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Speichert...' : submitLabel}
-          </Button>
-        </div>
+              <FormGrid>
+                <PersonSelect
+                  name="assigned_agent_id"
+                  control={form.control}
+                  label="Zuständiges Mitglied"
+                  info="Die Person, die für dieses Tier zuständig ist"
+                  persons={mediators}
+                  renderSubline={(person) =>
+                    person.mediator_animal_types
+                      ? `Vermittlung für ${person.mediator_animal_types.map((animalType) => animalType.title).join(', ')}`
+                      : ''
+                  }
+                  canRemove
+                />
+
+                <TextInput
+                  name="origin_organization"
+                  control={form.control}
+                  label="Abgebender Verein"
+                />
+
+                <PersonSelect
+                  name="owner_id"
+                  control={form.control}
+                  label="Halter"
+                  info="Diese Person ist derzeit im Besitz des Tieres."
+                  persons={persons}
+                  canRemove
+                />
+
+                <CurrencyInput
+                  name="adoption_fee"
+                  control={form.control}
+                  label="Schutzgebühr"
+                />
+              </FormGrid>
+            </FormSection>
+
+            <FieldSeparator />
+
+            <FormSection title="Pension" titleHidden>
+              <FormGrid>
+                <Switch
+                  name="is_boarding_animal"
+                  control={form.control}
+                  label="Pension"
+                  switchLabel="Ist in Pension"
+                />
+
+                <CurrencyInput
+                  name="monthly_boarding_cost"
+                  control={form.control}
+                  label="Monatliche Pensionskosten"
+                />
+              </FormGrid>
+            </FormSection>
+
+            <FieldSeparator />
+
+            <FormSection title="Patenschaft" titleHidden>
+              <FormGrid>
+                <PersonSelect
+                  name="sponsor_id"
+                  control={form.control}
+                  label="Pate"
+                  persons={persons}
+                  canRemove
+                />
+
+                <TextInput
+                  name="sponsor_external"
+                  control={form.control}
+                  label="Pate (extern/Alternative)"
+                  info="Alternative: Name eines externen Paten (falls nicht in der Personenliste)"
+                />
+
+                <CurrencyInput
+                  name="monthly_sponsorship"
+                  control={form.control}
+                  label="Monatliche Patenschaft"
+                />
+              </FormGrid>
+            </FormSection>
+          </FieldGroup>
+        </FormCard>
+
+        <FormFloatingActions onCancel={onCancel} isPending={isSubmitting} />
       </form>
     </FormProvider>
   )

@@ -6,12 +6,6 @@ import {
   PersonFormBasic,
   type PersonFormBasicData,
 } from '@/admin/module/people/components/PersonFormBasic.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 import type { UpdatePersonRequest } from '@/admin/module/people/api/types.ts'
 import { toApiDate } from '@/components/field/DateInput.utils.ts'
@@ -46,17 +40,11 @@ export function PersonEditBasicPage({ person }: PersonEditBasicPageProps) {
   }
 
   return (
-    <Card>
-      <CardHeader className="sr-only">
-        <CardTitle>Basis & Kontakt</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <PersonFormBasic
-          defaultValues={person}
-          onSubmit={handleSubmit}
-          isSubmitting={updateMutation.isPending}
-        />
-      </CardContent>
-    </Card>
+    <PersonFormBasic
+      heading={{ title: 'Basis & Kontakt', titleHidden: true }}
+      defaultValues={person}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    />
   )
 }

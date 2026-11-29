@@ -6,6 +6,8 @@ import { FieldGroup } from '@/shadcn/components/ui/field'
 import type { OrganizationResource } from '@/api/types/organizations'
 import { FormSection } from '@/components/form/FormSection'
 import { FormGrid } from '@/components/form/FormGrid'
+import { FormCard, type FormCardHeading } from '@/components/form/FormCard'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput'
 import { zFieldString } from '@/components/field/TextInput.utils.ts'
@@ -35,20 +37,20 @@ export type OrganizationFormBasicData = z.infer<
 >
 
 interface OrganizationFormBasicProps {
+  heading: FormCardHeading
   defaultValues?: Partial<OrganizationResource>
   onSubmit: (data: OrganizationFormBasicData) => Promise<void>
   onCancel?: () => void
   isSubmitting?: boolean
-  showSecondaryButton?: boolean
   onSecondarySubmit?: () => void
 }
 
 export function OrganizationFormBasic({
+  heading,
   defaultValues,
   onSubmit,
   onCancel,
   isSubmitting = false,
-  showSecondaryButton = false,
   onSecondarySubmit,
 }: OrganizationFormBasicProps) {
   const form = useForm<OrganizationFormBasicData>({
@@ -75,94 +77,92 @@ export function OrganizationFormBasic({
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit(handleFormSubmit)}
-        className="space-y-6"
+        className="flex flex-col gap-6"
       >
         <FormBlocker />
 
-        <FieldGroup>
-          <FormSection
-            title="Allgemeine Informationen"
-            description="Grundlegende Angaben zur Organisation."
-          >
-            <FormGrid>
-              <TextInput
-                name="name"
-                control={form.control}
-                label="Name"
-                required
-              />
-            </FormGrid>
-          </FormSection>
-
-          <FormSection
-            title="Kontaktinformationen"
-            description="E-Mail und Telefonnummern."
-          >
-            <FormGrid>
-              <TextInput name="email" control={form.control} label="E-Mail" />
-              <TextInput name="phone" control={form.control} label="Telefon" />
-              <TextInput name="mobile" control={form.control} label="Mobil" />
-            </FormGrid>
-          </FormSection>
-
-          <FormSection
-            title="Adresse"
-            description="Standortinformationen der Organisation."
-          >
-            <FormGrid>
-              <TextInput
-                name="street_line"
-                control={form.control}
-                label="Straße und Hausnummer"
-              />
-              <TextInput
-                name="street_line_additional"
-                control={form.control}
-                label="Adresszusatz"
-              />
-              <TextInput
-                name="postal_code"
-                control={form.control}
-                label="Postleitzahl"
-              />
-              <TextInput name="city" control={form.control} label="Stadt" />
-              <TextInput
-                name="country_code"
-                control={form.control}
-                label="Ländercode"
-              />
-            </FormGrid>
-          </FormSection>
-        </FieldGroup>
-
-        <div className="flex justify-end gap-3">
-          {onCancel && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              disabled={isSubmitting}
+        <FormCard heading={heading}>
+          <FieldGroup>
+            <FormSection
+              title="Allgemeine Informationen"
+              description="Grundlegende Angaben zur Organisation."
             >
-              Abbrechen
-            </Button>
-          )}
-          {showSecondaryButton && onSecondarySubmit && (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                form.handleSubmit(handleFormSubmit)()
-                onSecondarySubmit()
-              }}
-              disabled={isSubmitting}
+              <FormGrid>
+                <TextInput
+                  name="name"
+                  control={form.control}
+                  label="Name"
+                  required
+                />
+              </FormGrid>
+            </FormSection>
+
+            <FormSection
+              title="Kontaktinformationen"
+              description="E-Mail und Telefonnummern."
             >
-              Speichern und Neu
-            </Button>
-          )}
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Speichert...' : 'Speichern'}
-          </Button>
-        </div>
+              <FormGrid>
+                <TextInput name="email" control={form.control} label="E-Mail" />
+                <TextInput
+                  name="phone"
+                  control={form.control}
+                  label="Telefon"
+                />
+                <TextInput name="mobile" control={form.control} label="Mobil" />
+              </FormGrid>
+            </FormSection>
+
+            <FormSection
+              title="Adresse"
+              description="Standortinformationen der Organisation."
+            >
+              <FormGrid>
+                <TextInput
+                  name="street_line"
+                  control={form.control}
+                  label="Straße und Hausnummer"
+                />
+                <TextInput
+                  name="street_line_additional"
+                  control={form.control}
+                  label="Adresszusatz"
+                />
+                <TextInput
+                  name="postal_code"
+                  control={form.control}
+                  label="Postleitzahl"
+                />
+                <TextInput name="city" control={form.control} label="Stadt" />
+                <TextInput
+                  name="country_code"
+                  control={form.control}
+                  label="Ländercode"
+                />
+              </FormGrid>
+            </FormSection>
+          </FieldGroup>
+        </FormCard>
+
+        <FormFloatingActions
+          onCancel={onCancel}
+          isPending={isSubmitting}
+          extraActions={
+            onSecondarySubmit && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="shadow-md"
+                onClick={() => {
+                  form.handleSubmit(handleFormSubmit)()
+                  onSecondarySubmit()
+                }}
+                disabled={isSubmitting}
+              >
+                Speichern und Neu
+              </Button>
+            )
+          }
+        />
       </form>
     </FormProvider>
   )

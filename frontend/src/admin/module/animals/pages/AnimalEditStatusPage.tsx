@@ -5,12 +5,6 @@ import {
   AnimalFormStatus,
   type AnimalFormStatusData,
 } from '@/admin/module/animals/components/AnimalFormStatus.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 import type { AnimalDetailResource } from '@/api/types/animals'
 import type { UpdateAnimalRequest } from '@/admin/module/animals/api/types.ts'
@@ -48,19 +42,16 @@ export function AnimalEditStatusPage({ animal }: AnimalEditStatusPageProps) {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader className="sr-only">
-          <CardTitle>Organisation, Marketing & Status</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AnimalFormStatus
-            defaultValues={animal}
-            animalTypeId={animal.animal_type_id}
-            onSubmit={handleSubmit}
-            isSubmitting={updateMutation.isPending}
-          />
-        </CardContent>
-      </Card>
+      <AnimalFormStatus
+        heading={{
+          title: 'Organisation, Marketing & Status',
+          titleHidden: true,
+        }}
+        defaultValues={animal}
+        animalTypeId={animal.animal_type_id}
+        onSubmit={handleSubmit}
+        isSubmitting={updateMutation.isPending}
+      />
       {animal.tiervermittlung && (
         <AnimalTiervermittlungCard tiervermittlung={animal.tiervermittlung} />
       )}

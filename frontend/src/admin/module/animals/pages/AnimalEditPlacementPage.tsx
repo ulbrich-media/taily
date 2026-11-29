@@ -5,12 +5,6 @@ import {
   AnimalFormPlacement,
   type AnimalFormPlacementData,
 } from '@/admin/module/animals/components/AnimalFormPlacement.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 import type { PersonListResource } from '@/api/types/people'
 import type { AnimalDetailResource } from '@/api/types/animals'
@@ -48,19 +42,13 @@ export function AnimalEditPlacementPage({
   }
 
   return (
-    <Card>
-      <CardHeader className="sr-only">
-        <CardTitle>Vermittlung, Vertrag & Kosten</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <AnimalFormPlacement
-          persons={persons}
-          mediators={mediators}
-          defaultValues={animal}
-          onSubmit={handleSubmit}
-          isSubmitting={updateMutation.isPending}
-        />
-      </CardContent>
-    </Card>
+    <AnimalFormPlacement
+      heading={{ title: 'Vermittlung, Vertrag & Kosten', titleHidden: true }}
+      persons={persons}
+      mediators={mediators}
+      defaultValues={animal}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    />
   )
 }

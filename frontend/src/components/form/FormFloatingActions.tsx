@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useFormContext, useFormState } from 'react-hook-form'
 import { Save, Undo2, X } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -8,6 +9,8 @@ interface FormFloatingActionsProps {
   /** Leaves the form without saving. Omit when there is nowhere to go back to. */
   onCancel?: () => void
   isPending: boolean
+  /** More buttons in front of save, e.g. "Speichern und Neu". Give them className="shadow-md". */
+  extraActions?: ReactNode
 }
 
 /**
@@ -18,6 +21,7 @@ interface FormFloatingActionsProps {
 export function FormFloatingActions({
   onCancel,
   isPending,
+  extraActions,
 }: FormFloatingActionsProps) {
   const form = useFormContext()
   // Subscribes this component itself, so it updates without the form re-rendering.
@@ -62,6 +66,7 @@ export function FormFloatingActions({
             <X />
           </Button>
         )}
+        {extraActions}
         <Button type="submit" className="shadow-md" disabled={isPending}>
           {isPending ? <Spinner aria-label="Wird gespeichert" /> : <Save />}
           Speichern
