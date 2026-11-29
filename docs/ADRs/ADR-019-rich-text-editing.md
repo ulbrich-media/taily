@@ -21,12 +21,12 @@ Use **Tiptap 3** (ProseMirror-based, headless, MIT) as the rich text editor in t
 
 - **Storage format is Tiptap/ProseMirror JSON.** The structured document is the canonical value of a rich text field. It does not lose information, and every output format is a renderer over the same tree.
 - **Outputs are rendered in the backend.** HTML via `tiptap-php` (`getHTML()`), plain text via `getText()`. Markdown and any future format are produced by small renderers that walk the JSON. With the restricted node set this is a few dozen lines per format.
-- **Per-field configuration via extensions.** A shared `RichTextEditor` component receives the allowed features and builds the Tiptap extension list from them. The toolbar is built with our shadcn components. The backend uses the same allowed set when sanitizing with `tiptap-php`, so nodes and marks a field does not allow are dropped on save, regardless of what the client sends.
+- **Per-field configuration via extensions.** A shared `RichTextEditor` component receives the allowed features and builds the Tiptap extension list from them. The toolbar is built with our shadcn components. Headings carry no marks (no bold, italic or links), enforced by the editor schema via `@tiptap/extension-heading`; the backend does not enforce this, as it only affects appearance. The backend uses the same allowed set when sanitizing with `tiptap-php`, so nodes and marks a field does not allow are dropped on save, regardless of what the client sends.
 - **Markdown support in the editor.** `@tiptap/markdown` is included to import existing Markdown content (the animal description) and, if needed, to paste or export Markdown on the client.
 
 Packages added:
 
-- npm: `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-link`, `@tiptap/markdown`
+- npm: `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-heading`, `@tiptap/extension-link`, `@tiptap/markdown`
 - composer: `ueberdosis/tiptap-php`
 
 ## Consequences
