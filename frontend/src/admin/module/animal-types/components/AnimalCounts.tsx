@@ -16,19 +16,18 @@ export function AnimalCounts({
   /** The bare link element; it gets its styling here. */
   renderLink: (children: ReactNode) => ReactNode
 }) {
-  // The link comes bare from the route; the button styles it.
+  // The link comes bare from the route; the button styles it. One span
+  // inside, so the parts are plain text with a real space and one underline,
+  // not flex items with a gap.
   return (
-    // gap-1 spaces the parts on screen; the space in the text keeps them
-    // apart for screen readers.
-    <Button asChild variant="link_subtle" className="h-auto gap-1 p-0">
+    <Button asChild variant="link_subtle" className="h-auto p-0">
       {renderLink(
-        <>
-          {notAdopted ?? '–'}
+        <span>
+          {notAdopted ?? '–'}{' '}
           <span className="text-muted-foreground font-normal">
-            {' '}
             von {total ?? '–'} noch nicht vermittelt
           </span>
-        </>
+        </span>
       )}
     </Button>
   )
