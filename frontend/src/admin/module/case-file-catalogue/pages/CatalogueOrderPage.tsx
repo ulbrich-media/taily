@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import {
   closestCenter,
@@ -11,7 +11,6 @@ import {
   type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
-  type DragStartEvent,
 } from '@dnd-kit/core'
 import {
   arrayMove,
@@ -90,7 +89,6 @@ export function CatalogueOrderPage({
     form.setValue('groups', next, { shouldDirty: true })
 
   const violations = useMemo(() => conditionViolations(groups), [groups])
-  const [draggingGroup, setDraggingGroup] = useState(false)
 
   const mutation = useCatalogueMutation(
     animalTypeId,
@@ -126,9 +124,6 @@ export function CatalogueOrderPage({
   const moveTo = (fieldId: string, toGroupId: string, toIndex?: number) =>
     setGroups(moveField(groups, fieldId, toGroupId, toIndex))
 
-  const onDragStart = ({ active }: DragStartEvent) =>
-    setDraggingGroup(String(active.id).startsWith(GROUP))
-
   // Moves a field into another group while it is dragged over it, so the
   // target list opens a gap for it.
   const onDragOver = ({ active, over }: DragOverEvent) => {
@@ -148,7 +143,6 @@ export function CatalogueOrderPage({
   }
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    setDraggingGroup(false)
     if (!over || active.id === over.id) return
     const activeId = String(active.id)
     const overId = String(over.id)
@@ -222,10 +216,8 @@ export function CatalogueOrderPage({
           <DndContext
             sensors={sensors}
             collisionDetection={collisionDetection}
-            onDragStart={onDragStart}
             onDragOver={onDragOver}
             onDragEnd={onDragEnd}
-            onDragCancel={() => setDraggingGroup(false)}
           >
             <SortableContext
               items={groups.map((group) => GROUP + group.id)}
@@ -233,11 +225,7 @@ export function CatalogueOrderPage({
             >
               <div className="space-y-3">
                 {groups.map((group) => (
-                  <SortableGroup
-                    key={group.id}
-                    group={group}
-                    collapsed={draggingGroup}
-                  >
+                  <SortableGroup key={group.id} group={group}>
                     <SortableContext
                       items={group.fields.map((field) => FIELD + field.id)}
                       strategy={verticalListSortingStrategy}
@@ -294,13 +282,15 @@ function useSortableStyle(id: string) {
   return { ...sortable, style }
 }
 
+/**
+ * A group with its fields, dragged as a whole. It keeps its fields while
+ * dragged: collapsing the groups shifted a scrolled page away from the cursor.
+ */
 function SortableGroup({
   group,
-  collapsed,
   children,
 }: {
   group: DraftGroup
-  collapsed: boolean
   children: ReactNode
 }) {
   const { setNodeRef, attributes, listeners, style, isDragging } =
@@ -317,7 +307,7 @@ function SortableGroup({
         isDragging && 'relative z-10 shadow-lg'
       )}
     >
-      <div className="flex items-center gap-2 rounded-t-[inherit] border-b bg-muted/40 px-3 py-2 last:rounded-b-[inherit] last:border-b-0">
+      <div className="flex items-center gap-2 rounded-t-[inherit] border-b bg-muted/40 px-3 py-2">
         <DragHandle
           label={`Abschnitt ${group.title} verschieben`}
           attributes={attributes}
@@ -328,7 +318,7 @@ function SortableGroup({
           {group.fields.length} {group.fields.length === 1 ? 'Feld' : 'Felder'}
         </span>
       </div>
-      {!collapsed && children}
+      {children}
     </Card>
   )
 }
