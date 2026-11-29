@@ -5,6 +5,7 @@ import type {
 } from '@/api/types/case-file-catalogue'
 import {
   conditionViolations,
+  isDropTarget,
   moveField,
   toDraft,
   toOrderRequest,
@@ -108,5 +109,25 @@ describe('conditionViolations', () => {
     // The controller in the first group, the conditional field in the second.
     const draft = moveField(toDraft(catalogue), 'has_garden', 'about')
     expect(conditionViolations(draft).size).toBe(0)
+  })
+})
+
+describe('isDropTarget', () => {
+  const draft: DraftGroup[] = [
+    { id: 'a', title: 'A', fields: [field('x')] },
+    { id: 'b', title: 'B', fields: [] },
+  ]
+
+  it('lets a dragged group meet only groups', () => {
+    expect(isDropTarget('g:a', 'g:b', draft)).toBe(true)
+    expect(isDropTarget('g:a', 'f:x', draft)).toBe(false)
+    expect(isDropTarget('g:a', 'c:b', draft)).toBe(false)
+  })
+
+  it('lets a dragged field meet fields and empty groups, never the group cards', () => {
+    expect(isDropTarget('f:x', 'f:x', draft)).toBe(true)
+    expect(isDropTarget('f:x', 'g:a', draft)).toBe(false)
+    expect(isDropTarget('f:x', 'c:a', draft)).toBe(false)
+    expect(isDropTarget('f:x', 'c:b', draft)).toBe(true)
   })
 })

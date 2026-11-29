@@ -8,6 +8,7 @@ import {
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
@@ -24,7 +25,6 @@ import {
   AlertTriangle,
   FolderInput,
   GitBranch,
-  GripVertical,
   MoreVertical,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -36,6 +36,8 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { BackButton } from '@/components/layout/BackButton'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { FormFloatingActions } from '@/components/form/FormFloatingActions'
+import { DragHandle } from '@/components/sortable/DragHandle'
+import { sortableEdges } from '@/components/sortable/sortableEdges'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Button } from '@/shadcn/components/ui/button'
 import { Card } from '@/shadcn/components/ui/card'
@@ -51,6 +53,10 @@ import { reorderCatalogue } from '../api/requests'
 import { FIELD_TYPE_LABELS } from '../catalogue.utils'
 import {
   conditionViolations,
+  DND_CONTAINER as CONTAINER,
+  DND_FIELD as FIELD,
+  DND_GROUP as GROUP,
+  isDropTarget,
   moveField,
   toDraft,
   toOrderRequest,
@@ -61,10 +67,6 @@ import { useCatalogueMutation } from '../useCatalogueMutation'
 interface OrderForm {
   groups: DraftGroup[]
 }
-
-const GROUP = 'g:'
-const FIELD = 'f:'
-const CONTAINER = 'c:'
 
 interface CatalogueOrderPageProps {
   catalogue: CatalogueResource
@@ -104,10 +106,18 @@ export function CatalogueOrderPage({
     })
   )
 
+  const collisionDetection: CollisionDetection = (args) =>
+    closestCenter({
+      ...args,
+      droppableContainers: args.droppableContainers.filter((target) =>
+        isDropTarget(String(args.active.id), String(target.id), groups)
+      ),
+    })
+
   const groupOfField = (fieldId: string) =>
     groups.find((group) => group.fields.some((f) => f.id === fieldId))
 
-  /** The group an `over` id belongs to: a field, a group header or an empty group's drop area. */
+  /** The group an `over` id belongs to: a field, or an empty group's drop area. */
   const groupOfOver = (overId: string) => {
     if (overId.startsWith(FIELD)) return groupOfField(overId.slice(2))
     return groups.find((group) => group.id === overId.slice(2))
@@ -130,11 +140,10 @@ export function CatalogueOrderPage({
     if (!from || !to || from.id === to.id) return
 
     const overId = String(over.id)
+    // Over a field of the group, or the drop area of an empty one.
     const overIndex = overId.startsWith(FIELD)
       ? to.fields.findIndex((f) => f.id === overId.slice(2))
-      : overId.startsWith(GROUP)
-        ? 0
-        : to.fields.length
+      : to.fields.length
     moveTo(fieldId, to.id, overIndex)
   }
 
@@ -212,7 +221,7 @@ export function CatalogueOrderPage({
 
           <DndContext
             sensors={sensors}
-            collisionDetection={closestCenter}
+            collisionDetection={collisionDetection}
             onDragStart={onDragStart}
             onDragOver={onDragOver}
             onDragEnd={onDragEnd}
@@ -302,11 +311,13 @@ function SortableGroup({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'gap-0 py-0 overflow-hidden',
+        // Not overflow-hidden: that would clip fields dragged out of the
+        // group. The header and the last field take the corners instead.
+        'gap-0 py-0',
         isDragging && 'relative z-10 shadow-lg'
       )}
     >
-      <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2">
+      <div className="flex items-center gap-2 rounded-t-[inherit] border-b bg-muted/40 px-3 py-2 last:rounded-b-[inherit] last:border-b-0">
         <DragHandle
           label={`Abschnitt ${group.title} verschieben`}
           attributes={attributes}
@@ -334,12 +345,12 @@ function GroupDropArea({
   const empty = !Array.isArray(children) || children.length === 0
 
   return (
-    <ul ref={setNodeRef} className="divide-y">
+    <ul ref={setNodeRef} className="divide-y rounded-b-[inherit]">
       {children}
       {empty && (
         <li
           className={cn(
-            'px-3 py-3 text-sm text-muted-foreground',
+            'rounded-b-[inherit] px-3 py-3 text-sm text-muted-foreground',
             isOver && 'bg-accent'
           )}
         >
@@ -361,8 +372,9 @@ function SortableField({
   conditionLabel?: string | null
   menu: ReactNode
 }) {
-  const { setNodeRef, attributes, listeners, style, isDragging } =
-    useSortableStyle(FIELD + field.id)
+  const sortable = useSortableStyle(FIELD + field.id)
+  const { setNodeRef, attributes, listeners, style, isDragging } = sortable
+  const { last } = sortableEdges(sortable)
 
   return (
     <li
@@ -370,6 +382,8 @@ function SortableField({
       style={style}
       className={cn(
         'flex items-center gap-2 bg-card px-3 py-1.5',
+        // The card's corners; the dragged field keeps a square bottom.
+        last && !isDragging && 'rounded-b-[inherit]',
         isDragging && 'relative z-10 shadow-lg',
         violation && 'bg-destructive/5'
       )}
@@ -404,28 +418,6 @@ function SortableField({
       </div>
       {menu}
     </li>
-  )
-}
-
-function DragHandle({
-  label,
-  attributes,
-  listeners,
-}: {
-  label: string
-  attributes: ReturnType<typeof useSortable>['attributes']
-  listeners: ReturnType<typeof useSortable>['listeners']
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing"
-      {...attributes}
-      {...listeners}
-    >
-      <GripVertical className="size-4" />
-    </button>
   )
 }
 

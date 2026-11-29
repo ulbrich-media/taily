@@ -85,3 +85,26 @@ export function conditionViolations(draft: DraftGroup[]): Map<string, string> {
 
   return violations
 }
+
+/** Prefixes of the drag and drop ids, so groups, fields and drop areas don't clash. */
+export const DND_GROUP = 'g:'
+export const DND_FIELD = 'f:'
+export const DND_CONTAINER = 'c:'
+
+/**
+ * Whether a drop target counts while `activeId` is dragged. A dragged group
+ * only meets groups. A dragged field meets fields, and the drop area of a
+ * group without fields; not the group cards, whose center lies among their
+ * fields and would win over the field there.
+ */
+export function isDropTarget(
+  activeId: string,
+  targetId: string,
+  draft: DraftGroup[]
+): boolean {
+  if (activeId.startsWith(DND_GROUP)) return targetId.startsWith(DND_GROUP)
+  if (targetId.startsWith(DND_FIELD)) return true
+  if (!targetId.startsWith(DND_CONTAINER)) return false
+  const group = draft.find((g) => g.id === targetId.slice(DND_CONTAINER.length))
+  return group?.fields.length === 0
+}
