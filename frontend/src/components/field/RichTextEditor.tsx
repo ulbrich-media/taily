@@ -48,7 +48,7 @@ function buildExtensions(features: readonly RichTextFeature[]) {
             openOnClick: false,
             autolink: false,
             defaultProtocol: 'https',
-            protocols: ['http', 'https', 'mailto'],
+            protocols: ['http', 'https', 'mailto', 'tel'],
             isAllowedUri: (url: string) => safeHref(url) !== null,
           }
         : false,

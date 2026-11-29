@@ -29,7 +29,8 @@ describe('richText helpers', () => {
     expect(toRichTextValue({ type: 'doc', content: [] })).toBe('')
   })
 
-  it('only allows http, https and mailto hrefs', () => {
+  it('only allows http, https, mailto and tel hrefs', () => {
+    expect(safeHref('tel:+4930123456')).toBe('tel:+4930123456')
     expect(safeHref('https://example.org')).toBe('https://example.org')
     expect(safeHref('mailto:a@example.org')).toBe('mailto:a@example.org')
     expect(safeHref('javascript:alert(1)')).toBeNull()

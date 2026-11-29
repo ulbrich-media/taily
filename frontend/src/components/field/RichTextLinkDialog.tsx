@@ -60,7 +60,9 @@ function LinkForm({
     event.stopPropagation()
     const href = safeHref(value)
     if (!href) {
-      setError('Bitte eine gültige Adresse (https://… oder mailto:…) eingeben.')
+      setError(
+        'Bitte eine gültige Adresse (https://…, mailto:… oder tel:…) eingeben.'
+      )
       return
     }
     onSubmit(href)
@@ -71,7 +73,7 @@ function LinkForm({
       <DialogHeader>
         <DialogTitle>Link</DialogTitle>
         <DialogDescription>
-          Adresse des Links (https://… oder mailto:…)
+          Adresse des Links (https://…, mailto:… oder tel:…)
         </DialogDescription>
       </DialogHeader>
       <Field data-invalid={error !== null}>

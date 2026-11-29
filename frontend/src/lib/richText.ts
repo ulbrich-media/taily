@@ -96,9 +96,9 @@ export const zRichText = () =>
     'Ungültiger Text'
   )
 
-const ALLOWED_PROTOCOLS = ['http:', 'https:', 'mailto:']
+const ALLOWED_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:']
 
-/** Returns the href when it is http(s) or mailto, otherwise null. */
+/** Returns the href when it is http(s), mailto or tel, otherwise null. */
 export function safeHref(href: unknown): string | null {
   if (typeof href !== 'string') {
     return null

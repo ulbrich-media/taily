@@ -73,7 +73,7 @@ export function RichTextToolbar({
     ? 'Überschrift 2'
     : active.h3
       ? 'Überschrift 3'
-      : 'Paragraf'
+      : 'Paragraph'
 
   const sections: ReactNode[] = []
 
@@ -126,7 +126,7 @@ export function RichTextToolbar({
           <DropdownMenuItem
             onSelect={() => editor.chain().focus().setParagraph().run()}
           >
-            Paragraf
+            Paragraph
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>

@@ -77,7 +77,7 @@ export interface RichTextViewProps {
 
 /**
  * Read-only rendering of a rich text document built from React elements.
- * No HTML is injected; links only allow http(s) and mailto.
+ * No HTML is injected; links only allow http(s), mailto and tel.
  */
 export function RichTextView({ value, className }: RichTextViewProps) {
   if (isRichTextEmpty(value) || !isRichTextDoc(value)) {
