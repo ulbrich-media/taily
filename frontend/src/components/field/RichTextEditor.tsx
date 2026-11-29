@@ -37,7 +37,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu.tsx'
 import { Input } from '@/shadcn/components/ui/input.tsx'
-import { Label } from '@/shadcn/components/ui/label.tsx'
+import { Field, FieldError, FieldLabel } from '@/shadcn/components/ui/field.tsx'
 import { Separator } from '@/shadcn/components/ui/separator.tsx'
 import {
   ToggleGroup,
@@ -112,7 +112,12 @@ function toFormValue(editor: Editor): RichTextValue {
 }
 
 function ToolbarDivider() {
-  return <Separator orientation="vertical" className="mx-1 h-6 self-center" />
+  return (
+    <Separator
+      orientation="vertical"
+      className="mx-1 data-[orientation=vertical]:h-6"
+    />
+  )
 }
 
 function LinkDialog({
@@ -178,28 +183,22 @@ function LinkForm({
             Adresse des Links (https://… oder mailto:…)
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-2">
-          <Label htmlFor="rich-text-link-href">Adresse</Label>
+        <Field data-invalid={error !== null}>
+          <FieldLabel htmlFor="rich-text-link-href">Adresse</FieldLabel>
           <Input
             id="rich-text-link-href"
             type="text"
             inputMode="url"
             autoComplete="off"
-            placeholder="https://"
             value={value}
             aria-invalid={error !== null}
-            aria-describedby={error ? 'rich-text-link-error' : undefined}
             onChange={(e) => {
               setValue(e.target.value)
               setError(null)
             }}
           />
-          {error && (
-            <p id="rich-text-link-error" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-        </div>
+          {error && <FieldError errors={[{ message: error }]} />}
+        </Field>
         <DialogFooter>
           {initialHref && (
             <Button
@@ -270,6 +269,7 @@ function Toolbar({
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted"
         aria-label="Rückgängig"
         title="Rückgängig"
         disabled={!active.canUndo}
@@ -281,6 +281,7 @@ function Toolbar({
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted"
         aria-label="Wiederholen"
         title="Wiederholen"
         disabled={!active.canRedo}
@@ -301,7 +302,7 @@ function Toolbar({
             size="sm"
             aria-label="Absatzformat"
             title="Absatzformat"
-            className="w-36 justify-between"
+            className="w-36 justify-between hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted"
           >
             {blockLabel}
             <ChevronDown />
@@ -492,7 +493,7 @@ function EditorBody({
         'aria-multiline': 'true',
         'aria-invalid': String(invalid),
         class: cn(
-          'px-3 py-2 text-base outline-none md:text-sm [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
+          'px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
           minHeightClass
         ),
       },
