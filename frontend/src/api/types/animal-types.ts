@@ -11,4 +11,12 @@ export interface AnimalTypeResource {
   tiervermittlung_species: TiervermittlungSpecies | null
   created_at: string
   updated_at: string
+  // Only in the paginated list (AnimalType::scopeWithListCounts)
+  counts?: AnimalTypeCounts
+}
+
+export interface AnimalTypeCounts {
+  animals: number
+  // Not adopted yet: open or with an adoption in progress
+  not_adopted_animals: number
 }

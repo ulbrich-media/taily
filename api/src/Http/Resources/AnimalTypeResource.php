@@ -15,6 +15,14 @@ class AnimalTypeResource extends JsonResource
             'tiervermittlung_species' => $this->resource->tiervermittlung_species?->value,
             'created_at' => $this->resource->created_at,
             'updated_at' => $this->resource->updated_at,
+            // Only in the list view, see AnimalType::scopeWithListCounts.
+            'counts' => $this->when(
+                array_key_exists('animals_count', $this->resource->getAttributes()),
+                fn () => [
+                    'animals' => $this->resource->animals_count,
+                    'not_adopted_animals' => $this->resource->not_adopted_animals_count,
+                ],
+            ),
         ];
     }
 }

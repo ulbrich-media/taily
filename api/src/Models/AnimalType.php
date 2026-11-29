@@ -2,6 +2,7 @@
 
 namespace Taily\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,18 @@ class AnimalType extends Model
         return [
             'tiervermittlung_species' => TiervermittlungSpecies::class,
         ];
+    }
+
+    /**
+     * What the animal type list shows per type: its animals, all and those
+     * not yet adopted.
+     */
+    public function scopeWithListCounts(Builder $query): void
+    {
+        $query->withCount([
+            'animals',
+            'animals as not_adopted_animals_count' => fn (Builder $animals) => $animals->whereListStatus(['open', 'in_progress']),
+        ]);
     }
 
     public function fieldGroups(): HasMany

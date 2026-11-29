@@ -24,7 +24,8 @@ class AnimalTypeController extends Controller
 
     /**
      * Display a page of animal types, ordered by title (see
-     * CatalogIndexRequest). `per_page=0` only counts. Without any list
+     * CatalogIndexRequest), with the counts the list shows for each
+     * (see AnimalType::scopeWithListCounts). `per_page=0` only counts. Without any list
      * parameter all animal types are returned, which the pickers in other
      * forms still rely on.
      */
@@ -45,6 +46,7 @@ class AnimalTypeController extends Controller
 
         return AnimalTypeResource::collection(
             AnimalType::query()
+                ->withListCounts()
                 ->orderBy('title')
                 ->orderBy('id')
                 ->paginate($request->perPage())

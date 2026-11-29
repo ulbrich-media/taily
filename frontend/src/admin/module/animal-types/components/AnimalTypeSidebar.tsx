@@ -1,3 +1,4 @@
+import { AnimalCounts } from '@/admin/module/animal-types/components/AnimalCounts'
 import type { ComponentType, ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Bird, Cat, Dog, Fish, PawPrint, Rabbit, Turtle } from 'lucide-react'
@@ -65,7 +66,7 @@ export function AnimalTypeSidebar({
   const allAnimals = useQuery(
     listAnimalsPageQuery(toAnimalListParams(animalSearch), 1)
   )
-  const activeAnimals = useQuery(
+  const notAdoptedAnimals = useQuery(
     listAnimalsPageQuery(
       toAnimalListParams({
         ...animalSearch,
@@ -100,15 +101,11 @@ export function AnimalTypeSidebar({
             </SidebarItem>
 
             <SidebarItem label="Tiere">
-              {renderAnimalsLink(
-                <>
-                  {activeAnimals.data?.meta.total ?? '–'} aktiv
-                  <span className="text-muted-foreground font-normal">
-                    {' '}
-                    · {allAnimals.data?.meta.total ?? '–'} gesamt
-                  </span>
-                </>
-              )}
+              <AnimalCounts
+                notAdopted={notAdoptedAnimals.data?.meta.total}
+                total={allAnimals.data?.meta.total}
+                renderLink={renderAnimalsLink}
+              />
             </SidebarItem>
 
             <div className="pt-4 border-t">
