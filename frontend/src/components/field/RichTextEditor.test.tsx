@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { useForm, useWatch, type Control } from 'react-hook-form'
 import { RichTextEditor } from './RichTextEditor'
 import { richTextFeatures, type RichTextValue } from '@/lib/richText'
@@ -33,6 +34,12 @@ beforeAll(() => {
       [Symbol.iterator]: [][Symbol.iterator],
     }) as unknown as DOMRectList
   document.elementFromPoint = () => null
+  // Radix popovers measure themselves.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
 })
 
 interface FormData {
@@ -149,5 +156,100 @@ describe('RichTextEditor round trip', () => {
       expect(screen.getByText('fett').closest('strong')).not.toBeNull()
     )
     expect(latest).toEqual(doc)
+  })
+})
+
+describe('RichTextEditor headings', () => {
+  it('disables text styles and links inside a heading', async () => {
+    render(
+      <Harness
+        features={richTextFeatures.animalDescription}
+        initial={{
+          type: 'doc',
+          content: [
+            {
+              type: 'heading',
+              attrs: { level: 2 },
+              content: [{ type: 'text', text: 'Über mich' }],
+            },
+          ],
+        }}
+      />
+    )
+    await screen.findByText('Über mich')
+
+    expect(screen.getByRole('button', { name: 'Fett' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Kursiv' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Link' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Absatzformat' })
+    ).toHaveTextContent('Überschrift')
+  })
+})
+
+describe('RichTextEditor links', () => {
+  it('inserts an e-mail link showing the address when no text is given', async () => {
+    const user = userEvent.setup()
+    render(<Harness features={richTextFeatures.groupIntro} />)
+    await screen.findByRole('toolbar')
+
+    await user.click(screen.getByRole('button', { name: 'Link' }))
+    await user.click(await screen.findByRole('radio', { name: 'E-Mail' }))
+    await user.type(screen.getByLabelText('E-Mail-Adresse'), 'info@tierheim.de')
+    await user.click(screen.getByRole('button', { name: 'Übernehmen' }))
+
+    await waitFor(() =>
+      expect(latest).toEqual({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'text',
+                text: 'info@tierheim.de',
+                marks: [
+                  {
+                    type: 'link',
+                    attrs: expect.objectContaining({
+                      href: 'mailto:info@tierheim.de',
+                    }),
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      })
+    )
+  })
+
+  it('switches the kind when a full link is pasted', async () => {
+    const user = userEvent.setup()
+    render(<Harness features={richTextFeatures.groupIntro} />)
+    await screen.findByRole('toolbar')
+
+    await user.click(screen.getByRole('button', { name: 'Link' }))
+    await user.click(await screen.findByLabelText('Adresse der Webseite'))
+    await user.paste('mailto:info@tierheim.de')
+
+    expect(screen.getByLabelText('E-Mail-Adresse')).toHaveValue(
+      'info@tierheim.de'
+    )
+  })
+
+  it('warns when the link text shows another address', async () => {
+    const user = userEvent.setup()
+    render(<Harness features={richTextFeatures.groupIntro} />)
+    await screen.findByRole('toolbar')
+
+    await user.click(screen.getByRole('button', { name: 'Link' }))
+    await user.click(await screen.findByRole('radio', { name: 'E-Mail' }))
+    await user.type(screen.getByLabelText('E-Mail-Adresse'), 'neu@tierheim.de')
+    await user.type(screen.getByLabelText('Linktext'), 'alt@tierheim.de')
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Der Linktext zeigt eine andere Adresse'
+    )
   })
 })

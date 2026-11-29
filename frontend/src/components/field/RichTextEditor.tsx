@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import type { FieldPath, FieldValues } from 'react-hook-form'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import Heading from '@tiptap/extension-heading'
 import StarterKit from '@tiptap/starter-kit'
 import {
   FormFieldWrapper,
@@ -29,6 +30,12 @@ export interface RichTextEditorProps<
   features: readonly RichTextFeature[]
 }
 
+/**
+ * Headings carry no marks: they are bold already, and links belong in the
+ * text. The schema enforces this for typing, paste and block changes alike.
+ */
+const PlainHeading = Heading.extend({ marks: '' })
+
 function buildExtensions(features: readonly RichTextFeature[]) {
   const has = (feature: RichTextFeature) => features.includes(feature)
 
@@ -36,9 +43,7 @@ function buildExtensions(features: readonly RichTextFeature[]) {
     StarterKit.configure({
       bold: has('bold') ? {} : false,
       italic: has('italic') ? {} : false,
-      heading: has('heading')
-        ? { levels: [...RICH_TEXT_HEADING_LEVELS] }
-        : false,
+      heading: false,
       bulletList: has('list') ? {} : false,
       orderedList: has('list') ? {} : false,
       listItem: has('list') ? {} : false,
@@ -59,6 +64,9 @@ function buildExtensions(features: readonly RichTextFeature[]) {
       strike: false,
       underline: false,
     }),
+    ...(has('heading')
+      ? [PlainHeading.configure({ levels: [...RICH_TEXT_HEADING_LEVELS] })]
+      : []),
   ]
 }
 
@@ -127,14 +135,17 @@ function EditorBody({
   }
 
   return (
-    <div
-      className={cn(
-        'w-full rounded-md border border-border bg-input dark:bg-input/30 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
-        invalid && 'border-destructive'
-      )}
-    >
+    <div className="grid w-full gap-2">
       <RichTextToolbar editor={editor} features={features} />
-      <EditorContent editor={editor} />
+      <div
+        className={cn(
+          'w-full rounded-md border border-border bg-input shadow-xs transition-[color,box-shadow] dark:bg-input/30 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
+          invalid &&
+            'border-destructive focus-within:border-destructive focus-within:ring-destructive/20 dark:focus-within:ring-destructive/40'
+        )}
+      >
+        <EditorContent editor={editor} />
+      </div>
     </div>
   )
 }

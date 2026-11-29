@@ -62,7 +62,7 @@ final class RichTextSanitizer
     {
         return is_string($href)
             && strlen($href) <= self::MAX_HREF_LENGTH
-            && preg_match('~^(?:https?://|mailto:)[^\s<>"]+$~i', $href) === 1;
+            && preg_match('~^(?:https?://|mailto:|tel:)[^\s<>"]+$~i', $href) === 1;
     }
 
     /**

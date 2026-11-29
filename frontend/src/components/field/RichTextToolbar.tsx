@@ -17,22 +17,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu.tsx'
-import { Separator } from '@/shadcn/components/ui/separator.tsx'
+import { ButtonGroup } from '@/shadcn/components/ui/button-group.tsx'
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@/shadcn/components/ui/toggle-group.tsx'
 import type { RichTextFeature } from '@/lib/richText.ts'
-import { RichTextLinkDialog } from './RichTextLinkDialog.tsx'
-
-function ToolbarDivider() {
-  return (
-    <Separator
-      orientation="vertical"
-      className="mx-1 data-[orientation=vertical]:h-6"
-    />
-  )
-}
+import {
+  applyLink,
+  getLinkTarget,
+  removeLink,
+  type LinkTarget,
+} from './richTextLinkCommands.ts'
+import { RichTextLinkPopover } from './RichTextLinkPopover.tsx'
 
 export function RichTextToolbar({
   editor,
@@ -42,6 +39,9 @@ export function RichTextToolbar({
   features: readonly RichTextFeature[]
 }) {
   const [linkOpen, setLinkOpen] = useState(false)
+  // The range the popover edits: the whole link under the cursor, or the
+  // selection for a new link. Captured on open, as focus moves to the form.
+  const [linkTarget, setLinkTarget] = useState<LinkTarget | null>(null)
   const active = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -51,8 +51,8 @@ export function RichTextToolbar({
       h3: e.isActive('heading', { level: 3 }),
       bulletList: e.isActive('bulletList'),
       orderedList: e.isActive('orderedList'),
+      heading: e.isActive('heading'),
       link: e.isActive('link'),
-      linkHref: (e.getAttributes('link').href as string | undefined) ?? '',
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
     }),
@@ -70,20 +70,29 @@ export function RichTextToolbar({
       ? 'orderedList'
       : ''
   const blockLabel = active.h2
-    ? 'Überschrift 2'
+    ? 'Überschrift'
     : active.h3
-      ? 'Überschrift 3'
-      : 'Paragraph'
+      ? 'Zwischenüberschrift'
+      : 'Absatz'
+
+  const closeLinkPopover = () => {
+    setLinkOpen(false)
+    editor.commands.focus()
+  }
+
+  const openLinkPopover = () => {
+    setLinkTarget(getLinkTarget(editor))
+    setLinkOpen(true)
+  }
 
   const sections: ReactNode[] = []
 
   sections.push(
-    <div key="history" className="flex items-center gap-0.5">
+    <ButtonGroup key="history" aria-label="Verlauf">
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon-sm"
-        className="hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted"
         aria-label="Rückgängig"
         title="Rückgängig"
         disabled={!active.canUndo}
@@ -93,9 +102,8 @@ export function RichTextToolbar({
       </Button>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon-sm"
-        className="hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted"
         aria-label="Wiederholen"
         title="Wiederholen"
         disabled={!active.canRedo}
@@ -103,7 +111,7 @@ export function RichTextToolbar({
       >
         <Redo2 />
       </Button>
-    </div>
+    </ButtonGroup>
   )
 
   if (has('heading')) {
@@ -112,11 +120,11 @@ export function RichTextToolbar({
         <DropdownMenuTrigger asChild>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             aria-label="Absatzformat"
             title="Absatzformat"
-            className="w-36 justify-between hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted"
+            className="w-48 justify-between"
           >
             {blockLabel}
             <ChevronDown />
@@ -126,21 +134,23 @@ export function RichTextToolbar({
           <DropdownMenuItem
             onSelect={() => editor.chain().focus().setParagraph().run()}
           >
-            Paragraph
+            Absatz
           </DropdownMenuItem>
           <DropdownMenuItem
+            className="text-xl font-semibold"
             onSelect={() =>
               editor.chain().focus().setHeading({ level: 2 }).run()
             }
           >
-            Überschrift 2
+            Überschrift
           </DropdownMenuItem>
           <DropdownMenuItem
+            className="text-lg font-semibold"
             onSelect={() =>
               editor.chain().focus().setHeading({ level: 3 }).run()
             }
           >
-            Überschrift 3
+            Zwischenüberschrift
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -153,7 +163,9 @@ export function RichTextToolbar({
         key="marks"
         type="multiple"
         role="group"
+        variant="outline"
         size="sm"
+        spacing={1}
         value={marks}
         aria-label="Textstil"
       >
@@ -162,6 +174,7 @@ export function RichTextToolbar({
             value="bold"
             aria-label="Fett"
             title="Fett"
+            disabled={active.heading}
             onClick={() => editor.chain().focus().toggleBold().run()}
           >
             <Bold />
@@ -172,6 +185,7 @@ export function RichTextToolbar({
             value="italic"
             aria-label="Kursiv"
             title="Kursiv"
+            disabled={active.heading}
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
             <Italic />
@@ -187,6 +201,7 @@ export function RichTextToolbar({
         key="lists"
         type="multiple"
         role="group"
+        variant="outline"
         size="sm"
         value={list ? [list] : []}
         aria-label="Listen"
@@ -217,61 +232,52 @@ export function RichTextToolbar({
         key="link"
         type="multiple"
         role="group"
+        variant="outline"
         size="sm"
         value={active.link ? ['link'] : []}
         aria-label="Link"
       >
-        <ToggleGroupItem
-          value="link"
-          aria-label="Link"
-          title="Link"
-          onClick={() => setLinkOpen(true)}
+        <RichTextLinkPopover
+          open={linkOpen}
+          initialHref={linkTarget?.href ?? ''}
+          initialText={linkTarget?.text ?? ''}
+          onOpenChange={(open) =>
+            open ? setLinkOpen(true) : closeLinkPopover()
+          }
+          onSubmit={(href, text) => {
+            if (linkTarget) {
+              applyLink(editor, linkTarget, href, text)
+            }
+            setLinkOpen(false)
+          }}
+          onRemove={() => {
+            if (linkTarget) {
+              removeLink(editor, linkTarget)
+            }
+            setLinkOpen(false)
+          }}
         >
-          <LinkIcon />
-        </ToggleGroupItem>
+          <ToggleGroupItem
+            value="link"
+            disabled={active.heading}
+            aria-label="Link"
+            title="Link"
+            onClick={() => (linkOpen ? closeLinkPopover() : openLinkPopover())}
+          >
+            <LinkIcon />
+          </ToggleGroupItem>
+        </RichTextLinkPopover>
       </ToggleGroup>
     )
-  }
-
-  const closeLinkDialog = () => {
-    setLinkOpen(false)
-    editor.commands.focus()
   }
 
   return (
     <div
       role="toolbar"
       aria-label="Textformatierung"
-      className="flex flex-wrap items-center gap-1 border-b border-border p-1"
+      className="flex flex-wrap items-center gap-2"
     >
-      {sections.map((section, index) => (
-        <div key={index} className="flex items-center gap-1">
-          {index > 0 && <ToolbarDivider />}
-          {section}
-        </div>
-      ))}
-      {has('link') && (
-        <RichTextLinkDialog
-          open={linkOpen}
-          initialHref={active.linkHref}
-          onOpenChange={(open) =>
-            open ? setLinkOpen(true) : closeLinkDialog()
-          }
-          onSubmit={(href) => {
-            editor
-              .chain()
-              .focus()
-              .extendMarkRange('link')
-              .setLink({ href })
-              .run()
-            setLinkOpen(false)
-          }}
-          onRemove={() => {
-            editor.chain().focus().extendMarkRange('link').unsetLink().run()
-            setLinkOpen(false)
-          }}
-        />
-      )}
+      {sections}
     </div>
   )
 }

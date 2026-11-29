@@ -64,7 +64,7 @@ class RichTextSanitizerTest extends TestCase
         $this->assertSame([['type' => 'bold'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]], $intro['content'][0]['content'][0]['marks']);
     }
 
-    public function test_links_need_an_http_or_mailto_address(): void
+    public function test_links_need_an_http_mailto_or_tel_address(): void
     {
         foreach (['javascript:alert(1)', 'data:text/html,x', 'ftp://example.org', '/relative', 'https://', ' JAVASCRIPT:x', 'https://a b'] as $href) {
             $doc = RichText::doc(RichText::paragraph([$this->marked('Link', [['type' => 'link', 'attrs' => ['href' => $href]]])]));
@@ -74,7 +74,7 @@ class RichTextSanitizerTest extends TestCase
             $this->assertSame('Link', $clean['content'][0]['content'][0]['text']);
         }
 
-        foreach (['http://example.org/a?b=1', 'HTTPS://example.org', 'mailto:team@example.org'] as $href) {
+        foreach (['http://example.org/a?b=1', 'HTTPS://example.org', 'mailto:team@example.org', 'tel:+49123456'] as $href) {
             $doc = RichText::doc(RichText::paragraph([$this->marked('Link', [['type' => 'link', 'attrs' => ['href' => $href, 'target' => '_self', 'onclick' => 'x']]])]));
             $clean = $this->sanitizer->sanitize($doc, RichTextField::AnimalDescription);
 

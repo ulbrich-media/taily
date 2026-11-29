@@ -183,6 +183,7 @@ export function AnimalFormStatus({
                   features={richTextFeatures.animalDescription}
                   label="Beschreibungstext"
                   info="Dieser Text wird als Beschreibung auf der Website oder in sozialen Medien verwendet."
+                  description="Beim Export zu Tiervermittlung.de wird nur der reine Text übernommen, ohne Formatierungen wie Fett, Überschriften, Listen oder Links."
                 />
 
                 <TraitInput
