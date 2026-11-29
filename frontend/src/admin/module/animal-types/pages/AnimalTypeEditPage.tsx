@@ -105,6 +105,8 @@ export function AnimalTypeEditPage({
                   label="Tierart auf Tiervermittlung.de"
                   info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
                   options={TIERVERMITTLUNG_SPECIES_OPTIONS}
+                  // Explicit: Radix opens on pointerdown despite the disabled fieldset
+                  disabled={readOnly}
                 />
               </FieldGroup>
             </CardContent>

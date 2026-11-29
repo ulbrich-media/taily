@@ -203,11 +203,17 @@ describe('ContractTemplateFormPage', () => {
     )
 
     expect(screen.getByLabelText(/^Name/)).toBeDisabled()
+    // Only the required switch stays, as it tells how a field is printed.
+    const animal = section('Tier')
     expect(
-      within(section('Tier')).getByRole('button', {
-        name: 'Tasso-ID des Tieres nach oben',
-      })
-    ).toBeDisabled()
+      within(animal).queryByRole('button', { name: /nach oben|entfernen/ })
+    ).toBeNull()
+    expect(
+      within(animal).queryByRole('combobox', { name: /hinzufügen/ })
+    ).toBeNull()
+    expect(within(animal).getAllByRole('switch')[0]).toHaveAttribute(
+      'data-disabled'
+    )
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull()
     expect(
       screen.getByRole('button', { name: 'Zurück zu den Vorlagen' })

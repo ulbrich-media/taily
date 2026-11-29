@@ -31,17 +31,21 @@ interface SectionFieldsEditorProps {
   // What the section can print right now.
   available: ContractFieldOption[]
   options: ContractFieldOptions
+  /** Shows the fields without the controls to add, move or remove them. */
+  readOnly?: boolean
 }
 
 /**
  * The ordered fields of one contract section. The fixed fields come first
  * and can't be changed; each configured one is required (blocks generation
- * while missing) or printed only when it has a value.
+ * while missing) or printed only when it has a value. Read-only keeps the
+ * required switch, disabled, as it tells how the field is printed.
  */
 export function SectionFieldsEditor({
   section,
   available,
   options,
+  readOnly = false,
 }: SectionFieldsEditorProps) {
   const name = `${section}_fields` as const
   const { control, formState } = useFormContext<ContractTemplateFormData>()
@@ -112,40 +116,46 @@ export function SectionFieldsEditor({
                             id={switchId}
                             checked={required.value}
                             onCheckedChange={required.onChange}
+                            // Explicit: Radix ignores the disabled fieldset
+                            disabled={readOnly}
                           />
                           <Label htmlFor={switchId}>Pflicht</Label>
                         </div>
                       )}
                     />
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      disabled={index === 0}
-                      onClick={() => fields.swap(index, index - 1)}
-                      aria-label={`${label ?? field.key} nach oben`}
-                    >
-                      <ArrowUp />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      disabled={index === fields.fields.length - 1}
-                      onClick={() => fields.swap(index, index + 1)}
-                      aria-label={`${label ?? field.key} nach unten`}
-                    >
-                      <ArrowDown />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      onClick={() => fields.remove(index)}
-                      aria-label={`${label ?? field.key} entfernen`}
-                    >
-                      <Trash2 />
-                    </Button>
+                    {!readOnly && (
+                      <>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          disabled={index === 0}
+                          onClick={() => fields.swap(index, index - 1)}
+                          aria-label={`${label ?? field.key} nach oben`}
+                        >
+                          <ArrowUp />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          disabled={index === fields.fields.length - 1}
+                          onClick={() => fields.swap(index, index + 1)}
+                          aria-label={`${label ?? field.key} nach unten`}
+                        >
+                          <ArrowDown />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => fields.remove(index)}
+                          aria-label={`${label ?? field.key} entfernen`}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
@@ -155,7 +165,7 @@ export function SectionFieldsEditor({
         </ul>
       )}
 
-      {addable.length > 0 && (
+      {!readOnly && addable.length > 0 && (
         // Remounted after each addition so it shows its placeholder again.
         <Select
           key={chosen.length}

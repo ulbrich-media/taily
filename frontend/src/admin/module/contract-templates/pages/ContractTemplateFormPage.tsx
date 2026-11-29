@@ -163,6 +163,7 @@ export function ContractTemplateFormPage({
                     section={section}
                     available={available[section]}
                     options={options}
+                    readOnly={readOnly}
                   />
                 </CardContent>
               </Card>
