@@ -97,7 +97,7 @@ class FortifyServiceProvider extends ServiceProvider
         // days — long enough to be convenient, short enough that a forgotten
         // or stolen device ages out. A host application that has configured
         // its own duration on the guard keeps it.
-        if (is_null(config('auth.guards.web.remember'))) {
+        if (blank(config('auth.guards.web.remember'))) {
             config(['auth.guards.web.remember' => 60 * 24 * 30]);
         }
 
