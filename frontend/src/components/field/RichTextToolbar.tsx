@@ -22,7 +22,13 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@/shadcn/components/ui/toggle-group.tsx'
-import type { RichTextFeature, RichTextMark } from '@/lib/richText.ts'
+import type { RichTextFeature } from '@/lib/richText.ts'
+import {
+  applyLink,
+  getLinkTarget,
+  removeLink,
+  type LinkTarget,
+} from './richTextLinkCommands.ts'
 import { RichTextLinkPopover } from './RichTextLinkPopover.tsx'
 
 export function RichTextToolbar({
@@ -35,13 +41,7 @@ export function RichTextToolbar({
   const [linkOpen, setLinkOpen] = useState(false)
   // The range the popover edits: the whole link under the cursor, or the
   // selection for a new link. Captured on open, as focus moves to the form.
-  const [linkRange, setLinkRange] = useState<{
-    from: number
-    to: number
-    text: string
-    /** Text styles the new link text takes over, such as bold. */
-    marks: RichTextMark[]
-  }>({ from: 0, to: 0, text: '', marks: [] })
+  const [linkTarget, setLinkTarget] = useState<LinkTarget | null>(null)
   const active = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -53,7 +53,6 @@ export function RichTextToolbar({
       orderedList: e.isActive('orderedList'),
       heading: e.isActive('heading'),
       link: e.isActive('link'),
-      linkHref: (e.getAttributes('link').href as string | undefined) ?? '',
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
     }),
@@ -82,24 +81,7 @@ export function RichTextToolbar({
   }
 
   const openLinkPopover = () => {
-    if (editor.isActive('link')) {
-      editor.commands.extendMarkRange('link')
-    }
-    const { doc, selection, storedMarks } = editor.state
-    const { $from, $to, from } = selection
-    // A link stays within one paragraph; a wider selection is cut at its end.
-    const to = $from.parent === $to.parent ? selection.to : $from.end()
-    const marks =
-      storedMarks ??
-      (from === to ? $from.marks() : (doc.nodeAt(from)?.marks ?? []))
-    setLinkRange({
-      from,
-      to,
-      text: doc.textBetween(from, to, ' '),
-      marks: marks
-        .filter((mark) => mark.type.name !== 'link')
-        .map((mark) => mark.toJSON() as RichTextMark),
-    })
+    setLinkTarget(getLinkTarget(editor))
     setLinkOpen(true)
   }
 
@@ -257,47 +239,26 @@ export function RichTextToolbar({
       >
         <RichTextLinkPopover
           open={linkOpen}
-          initialHref={active.linkHref}
+          initialHref={linkTarget?.href ?? ''}
+          initialText={linkTarget?.text ?? ''}
           onOpenChange={(open) =>
             open ? setLinkOpen(true) : closeLinkPopover()
           }
-          initialText={linkRange.text}
           onSubmit={(href, text) => {
-            const { from, to } = linkRange
-            const chain = editor.chain().focus()
-            if (from !== to && text === linkRange.text) {
-              // Same text: only set the link, keeping marks such as bold.
-              chain.setTextSelection({ from, to }).setLink({ href }).run()
-            } else {
-              chain
-                .insertContentAt(
-                  { from, to },
-                  {
-                    type: 'text',
-                    text,
-                    marks: [
-                      ...linkRange.marks,
-                      { type: 'link', attrs: { href } },
-                    ],
-                  }
-                )
-                .run()
+            if (linkTarget) {
+              applyLink(editor, linkTarget, href, text)
             }
             setLinkOpen(false)
           }}
           onRemove={() => {
-            editor
-              .chain()
-              .focus()
-              .setTextSelection({ from: linkRange.from, to: linkRange.to })
-              .unsetLink()
-              .run()
+            if (linkTarget) {
+              removeLink(editor, linkTarget)
+            }
             setLinkOpen(false)
           }}
         >
           <ToggleGroupItem
             value="link"
-            data-rich-text-link-button
             disabled={active.heading}
             aria-label="Link"
             title="Link"

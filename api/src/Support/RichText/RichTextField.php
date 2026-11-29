@@ -118,7 +118,7 @@ enum RichTextField: string
 
         if (in_array(self::LINK, $features, true)) {
             $extensions[] = new Link([
-                'allowedProtocols' => ['http', 'https', 'mailto'],
+                'allowedProtocols' => ['http', 'https', 'mailto', 'tel'],
                 'isAllowedUri' => RichTextSanitizer::isAllowedHref(...),
             ]);
         }

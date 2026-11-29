@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   Globe,
   Mail,
@@ -103,26 +103,33 @@ export function RichTextLinkPopover({
   onRemove: () => void
   children: ReactNode
 }) {
+  // Typed as Radix types the anchor; with asChild it is the given button.
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       {/* An anchor, not a trigger: a trigger would overwrite the toggle's
           data-state="on" with its own open/closed state. */}
-      <PopoverAnchor asChild>{children}</PopoverAnchor>
+      <PopoverAnchor asChild ref={anchorRef}>
+        {children}
+      </PopoverAnchor>
       <PopoverContent
         align="start"
         className="w-96 max-w-[calc(100vw-2rem)]"
         // Focus goes back to the editor, not to the link button.
         onCloseAutoFocus={(event) => event.preventDefault()}
-        // The link button toggles the popover itself; without this, clicking
-        // it would close the popover on pointerdown and reopen it on click.
+        aria-labelledby={titleId}
+        // The anchor toggles the popover itself; without this, clicking it
+        // would close the popover on pointerdown and reopen it on click.
         onInteractOutside={(event) => {
-          const target = event.target as Element | null
-          if (target?.closest('[data-rich-text-link-button]')) {
+          if (anchorRef.current?.contains(event.target as Node)) {
             event.preventDefault()
           }
         }}
       >
         <LinkForm
+          titleId={titleId}
           initialHref={initialHref}
           initialText={initialText}
           onCancel={() => onOpenChange(false)}
@@ -143,12 +150,14 @@ function initialAddress(initialHref: string, initialText: string): LinkAddress {
 
 // Mounted anew each time the popover opens, so its state starts fresh.
 function LinkForm({
+  titleId,
   initialHref,
   initialText,
   onCancel,
   onSubmit,
   onRemove,
 }: {
+  titleId: string
   initialHref: string
   initialText: string
   onCancel: () => void
@@ -180,13 +189,15 @@ function LinkForm({
       setError(config.error)
       return
     }
-    onSubmit(href, text.trim() || address)
+    // Blank text falls back to the address; other text is kept as typed,
+    // including spaces at its ends that separate it from the words around.
+    onSubmit(href, text.trim() ? text : address)
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
       <PopoverHeader>
-        <PopoverTitle>
+        <PopoverTitle id={titleId}>
           {initialHref ? 'Link bearbeiten' : 'Link einfügen'}
         </PopoverTitle>
         <PopoverDescription>Wohin soll der Link führen?</PopoverDescription>

@@ -13,10 +13,13 @@ export interface LinkAddress {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i
+// "beispiel.de:8443/pfad" reads like a scheme, but is a host with a port.
+const HOST_PORT_PATTERN = /^[\w-]+(\.[\w-]+)+:\d+(\/|$)/
 const PHONE_PATTERN = /^\+?[\d\s()/-]+$/
 
 function buildWebHref(input: string): string | null {
-  const href = safeHref(SCHEME_PATTERN.test(input) ? input : `https://${input}`)
+  const hasScheme = SCHEME_PATTERN.test(input) && !HOST_PORT_PATTERN.test(input)
+  const href = safeHref(hasScheme ? input : `https://${input}`)
   if (!href) {
     return null
   }
@@ -100,8 +103,19 @@ export function recognizeAddress(input: string): LinkAddress | null {
   return null
 }
 
+/**
+ * Normalises an href for comparison. Web addresses compare their scheme and
+ * host case-insensitively, but not their path, which may be case-sensitive.
+ */
 function normalizeHref(href: string): string {
-  return href.toLowerCase().replace(/\/$/, '')
+  if (/^mailto:/i.test(href)) {
+    return href.toLowerCase()
+  }
+  if (/^https?:/i.test(href)) {
+    // URL lowercases scheme and host and keeps the rest as written.
+    return new URL(href).href.replace(/\/$/, '')
+  }
+  return href
 }
 
 /**

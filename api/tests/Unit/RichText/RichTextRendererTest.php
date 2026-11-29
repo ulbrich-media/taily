@@ -97,6 +97,17 @@ class RichTextRendererTest extends TestCase
         $this->assertSame('Mehr (https://example.org) https://example.org', $this->renderer->toText($doc, RichTextField::AnimalDescription));
     }
 
+    public function test_text_of_a_phone_link_shows_the_number_once(): void
+    {
+        $doc = RichText::doc(RichText::paragraph([
+            ['type' => 'text', 'text' => '+49 123 456', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'tel:+49123456']]]],
+            RichText::text(' '),
+            ['type' => 'text', 'text' => 'Anrufen', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'tel:+49123456']]]],
+        ]));
+
+        $this->assertSame('+49 123 456 Anrufen (tel:+49123456)', $this->renderer->toText($doc, RichTextField::AnimalDescription));
+    }
+
     public function test_text_of_nested_lists_is_indented(): void
     {
         $doc = RichText::doc([

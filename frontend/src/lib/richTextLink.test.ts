@@ -17,6 +17,12 @@ describe('buildLinkHref', () => {
     )
   })
 
+  it('reads a host with a port as a web address', () => {
+    expect(buildLinkHref('web', 'beispiel.de:8443/pfad')).toBe(
+      'https://beispiel.de:8443/pfad'
+    )
+  })
+
   it('keeps a web address with http(s)', () => {
     expect(buildLinkHref('web', 'http://beispiel.de')).toBe(
       'http://beispiel.de'
@@ -105,6 +111,18 @@ describe('linkTextDrifts', () => {
       true
     )
     expect(linkTextDrifts('www.alt.de', 'https://www.neu.de')).toBe(true)
+  })
+
+  it('compares web paths case-sensitively', () => {
+    expect(
+      linkTextDrifts('beispiel.de/Spenden', 'https://beispiel.de/spenden')
+    ).toBe(true)
+    expect(
+      linkTextDrifts(
+        'WWW.Beispiel.de/spenden',
+        'https://www.beispiel.de/spenden'
+      )
+    ).toBe(false)
   })
 
   it('accepts a text that matches the link', () => {
