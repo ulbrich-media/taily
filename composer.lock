@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "03f01725412a254bd7d154dc8526fe1f",
+    "content-hash": "4ac0e67569854512340dbc78ee2e452d",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -14450,8 +14450,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "psalm/plugin-laravel": 5,
-        "vimeo/psalm": 10
+        "psalm/plugin-laravel": 5
     },
     "prefer-stable": true,
     "prefer-lowest": false,
