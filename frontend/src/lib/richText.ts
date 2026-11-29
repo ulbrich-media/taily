@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 // Mirrors: api/src/Support/RichText/RichTextField.php (features()).
+// Guarded by api/tests/Unit/RichText/RichTextFeatureParityTest.php: keep the
+// lists below in single-line, single-quoted form so the test can read them.
 // The stored format is a Tiptap/ProseMirror JSON document; see
 // docs/coding-patterns/api-type-handling.md for how API types are kept.
 

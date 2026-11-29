@@ -18,7 +18,8 @@ use Tiptap\Nodes\Text;
 /**
  * The fields that hold a rich text document, and what each one may contain.
  * This is the single source of truth for the allowed feature sets; the
- * frontend mirrors it in `richTextFeatures` and a test guards both.
+ * frontend mirrors it in `richTextFeatures` (`groupIntro` is
+ * AdoptionFieldGroupIntro) and RichTextFeatureParityTest guards both.
  */
 enum RichTextField: string
 {
