@@ -1,0 +1,2 @@
+import{vs as e,xs as t,ys as n}from"./index-JtwBRA-P.js";function r(r,i){return e({...r,enabled:!0,suspense:!0,throwOnError:n,placeholderData:void 0},t,i)}export{r as t};
+//# sourceMappingURL=useSuspenseQuery-DvImHjo5.js.map

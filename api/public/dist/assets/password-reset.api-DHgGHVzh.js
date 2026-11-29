@@ -1,0 +1,2 @@
+import{gs as e,hs as t}from"./index-JtwBRA-P.js";async function n(n){return await e(),t(`forgot-password`,{method:`POST`,body:JSON.stringify({email:n})})}async function r(n){return await e(),t(`reset-password`,{method:`POST`,body:JSON.stringify(n)})}export{r as n,n as t};
+//# sourceMappingURL=password-reset.api-DHgGHVzh.js.map
