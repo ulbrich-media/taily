@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/api'
+import type { RichTextValue } from '@/lib/richText'
 import type { CatalogueResource } from '@/api/types/case-file-catalogue'
 import type {
   AdoptionStep,
@@ -14,7 +15,7 @@ export interface CatalogueResponse {
 
 export interface FieldGroupRequest {
   title: string
-  intro: string
+  intro: RichTextValue
 }
 
 export interface FieldDefinitionRequest {

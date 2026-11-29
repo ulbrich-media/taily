@@ -10,10 +10,10 @@ import { FileUp, Lock } from 'lucide-react'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
+import { RichTextView } from '@/components/field/RichTextView'
 import { FieldGroup } from '@/shadcn/components/ui/field'
 import { ApiValidationError } from '@/lib/api'
 import { CaseFileFieldInput } from '@/admin/module/case-file/components/CaseFileFieldInput'
@@ -113,9 +113,10 @@ export function ApplicantCaseFileForm({
             <Card key={group.id}>
               <CardHeader>
                 <CardTitle>{group.title}</CardTitle>
-                {group.intro && (
-                  <CardDescription>{group.intro}</CardDescription>
-                )}
+                <RichTextView
+                  value={group.intro}
+                  className="col-start-1 text-sm text-muted-foreground"
+                />
               </CardHeader>
               <CardContent>
                 <FieldGroup>

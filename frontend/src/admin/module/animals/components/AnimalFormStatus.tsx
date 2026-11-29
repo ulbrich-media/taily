@@ -23,17 +23,15 @@ import { FormCard, type FormCardHeading } from '@/components/form/FormCard'
 import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput.tsx'
-import { Textarea } from '@/components/field/Textarea.tsx'
+import { RichTextEditor } from '@/components/field/RichTextEditor.tsx'
+import { richTextFeatures, toRichTextValue, zRichText } from '@/lib/richText.ts'
 import { Switch } from '@/components/field/Switch.tsx'
 import { DateInput } from '@/components/field/DateInput.tsx'
 import {
   zFieldDate,
   toDateFieldValue,
 } from '@/components/field/DateInput.utils.ts'
-import {
-  STRING_LENGTH_TEXTAREA,
-  zFieldString,
-} from '@/components/field/TextInput.utils.ts'
+import { zFieldString } from '@/components/field/TextInput.utils.ts'
 import { TraitInput } from '@/components/field/TraitInput.tsx'
 
 const animalFormStatusSchema = z.object({
@@ -42,7 +40,7 @@ const animalFormStatusSchema = z.object({
   do_publish: z.boolean(),
   is_reserved: z.boolean(),
   publish_title: zFieldString({ maxLength: 60 }),
-  publish_description: zFieldString({ maxLength: STRING_LENGTH_TEXTAREA }),
+  publish_description: zRichText(),
   compatibilities: z
     .array(z.string())
     .refine((arr) => new Set(arr).size === arr.length, {
@@ -98,7 +96,7 @@ export function AnimalFormStatus({
       do_publish: defaultValues?.do_publish || false,
       is_reserved: defaultValues?.is_reserved || false,
       publish_title: defaultValues?.publish_title || '',
-      publish_description: defaultValues?.publish_description || '',
+      publish_description: toRichTextValue(defaultValues?.publish_description),
       compatibilities: defaultValues?.compatibilities ?? [],
       personality_traits: defaultValues?.personality_traits ?? [],
       application_url: defaultValues?.application_url || '',
@@ -179,9 +177,10 @@ export function AnimalFormStatus({
                   info="Kurzer Titel über dem Beschreibungstext, z.B. auf der Website oder bei Tiervermittlung.de (max. 60 Zeichen)."
                 />
 
-                <Textarea
+                <RichTextEditor
                   name="publish_description"
                   control={form.control}
+                  features={richTextFeatures.animalDescription}
                   label="Beschreibungstext"
                   info="Dieser Text wird als Beschreibung auf der Website oder in sozialen Medien verwendet."
                 />

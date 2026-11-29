@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/api'
+import type { RichTextValue } from '@/lib/richText'
 import type {
   ContractFieldOptions,
   ContractTemplateField,
@@ -8,7 +9,7 @@ import type {
 export interface ContractTemplateRequest {
   name: string
   title: string
-  body: string
+  body: RichTextValue
   animal_type_id: string
   animal_fields: ContractTemplateField[]
   mediator_fields: ContractTemplateField[]

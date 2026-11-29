@@ -46,7 +46,7 @@ const groups: CatalogueGroup[] = [
   {
     id: 'g',
     title: 'Wohnen',
-    intro: '',
+    intro: null,
     fields: [
       field({ key: 'name', label: 'Name', required_for: 'application' }),
       field({

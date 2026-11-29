@@ -78,7 +78,10 @@ const template: ContractTemplateResource = {
   id: 'tpl',
   name: 'Schutzvertrag Hund',
   title: 'Schutzvertrag',
-  body: 'Text',
+  body: {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Text' }] }],
+  },
   animal_type: { id: 'dog', title: 'Hund' },
   animal_fields: [
     { key: 'animal.breed', required: true },

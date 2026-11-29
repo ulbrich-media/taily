@@ -36,7 +36,7 @@ describe('previewFields', () => {
     {
       id: 'g',
       title: 'G',
-      intro: '',
+      intro: null,
       fields: [
         field({ key: 'a' }),
         field({ key: 'later', collect_at: 'contract' }),
@@ -48,7 +48,7 @@ describe('previewFields', () => {
     {
       id: 'empty',
       title: 'Leer',
-      intro: '',
+      intro: null,
       fields: [field({ key: 'x', collect_at: 'handover' })],
     },
   ]

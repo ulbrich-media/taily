@@ -9,10 +9,10 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
+import { RichTextView } from '@/components/field/RichTextView'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Button } from '@/shadcn/components/ui/button'
 import { Switch } from '@/shadcn/components/ui/switch'
@@ -101,7 +101,10 @@ export function CatalogueEditorPage({
           <Card key={group.id}>
             <CardHeader>
               <CardTitle>{group.title}</CardTitle>
-              {group.intro && <CardDescription>{group.intro}</CardDescription>}
+              <RichTextView
+                value={group.intro}
+                className="col-start-1 text-sm text-muted-foreground"
+              />
               <CardAction className="flex flex-wrap justify-end gap-1">
                 {renderGroupActions(group)}
               </CardAction>
