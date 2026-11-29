@@ -177,11 +177,6 @@ export function ContractTemplateFormPage({
             <Card>
               <CardHeader>
                 <CardTitle>Vertragstext</CardTitle>
-                <CardDescription>
-                  Steht unter den Angaben. Überschriften, Fett, Kursiv und
-                  Listen sind möglich, Links nicht. Platzhalter gibt es nicht –
-                  alle Daten stehen in den Abschnitten oben.
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <RichTextEditor
