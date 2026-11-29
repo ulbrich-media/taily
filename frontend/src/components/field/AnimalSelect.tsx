@@ -14,7 +14,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from '@/shadcn/components/ui/avatar.tsx'
-import { PawPrint } from 'lucide-react'
+import { AnimalTypeIcon } from '@/admin/module/animal-types/animal-type-icon'
 
 export interface AnimalSelectProps<
   TFieldValues extends FieldValues = FieldValues,
@@ -118,7 +118,10 @@ export function AnimalSelect<
                   />
                 )}
                 <AvatarFallback>
-                  <PawPrint className="size-5 text-muted-foreground" />
+                  <AnimalTypeIcon
+                    icon={animal.animal_type?.icon}
+                    className="size-5 text-muted-foreground"
+                  />
                 </AvatarFallback>
               </Avatar>
               <span>

@@ -1,4 +1,5 @@
-import { PawPrint, User } from 'lucide-react'
+import { User } from 'lucide-react'
+import { AnimalTypeIcon } from '@/admin/module/animal-types/animal-type-icon'
 import type { AdoptionListResource } from '@/api/types/adoptions'
 import {
   Avatar,
@@ -20,7 +21,10 @@ export function AnimalSummary({
           <AvatarImage alt={animal.name} src={animal.profile_picture_url} />
         )}
         <AvatarFallback>
-          <PawPrint className="size-5 text-muted-foreground" />
+          <AnimalTypeIcon
+            icon={animal.animal_type?.icon}
+            className="size-5 text-muted-foreground"
+          />
         </AvatarFallback>
       </Avatar>
       <div>

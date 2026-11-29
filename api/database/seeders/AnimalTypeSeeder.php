@@ -20,6 +20,7 @@ class AnimalTypeSeeder extends Seeder
             $animalType = AnimalType::create([
                 'title' => $species['title'],
                 'tiervermittlung_species' => $species['tiervermittlung_species'],
+                'icon' => $species['icon'],
             ]);
 
             foreach ($species['vaccinations'] as $vaccination) {

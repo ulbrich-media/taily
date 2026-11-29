@@ -1,11 +1,8 @@
 import { AnimalCounts } from '@/admin/module/animal-types/components/AnimalCounts'
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Bird, Cat, Dog, Fish, PawPrint, Rabbit, Turtle } from 'lucide-react'
-import type {
-  AnimalTypeResource,
-  TiervermittlungSpecies,
-} from '@/api/types/animal-types'
+import type { AnimalTypeResource } from '@/api/types/animal-types'
+import { AnimalTypeIcon } from '@/admin/module/animal-types/animal-type-icon'
 import { Card, CardContent } from '@/shadcn/components/ui/card'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { InfoRow } from '@/shadcn/components/common/info-row'
@@ -25,20 +22,6 @@ import {
   toAnimalListParams,
 } from '@/admin/module/animals/animal-list.search'
 
-const SPECIES_ICONS: Record<
-  TiervermittlungSpecies,
-  ComponentType<{ className?: string }>
-> = {
-  dog: Dog,
-  cat: Cat,
-  small: Rabbit,
-  bird: Bird,
-  reptile: Turtle,
-  horse: PawPrint,
-  fish: Fish,
-  other: PawPrint,
-}
-
 interface AnimalTypeSidebarProps {
   animalType: AnimalTypeResource
   /** Wraps the animal counts in a link to the animal list of this type. */
@@ -50,9 +33,6 @@ export function AnimalTypeSidebar({
   renderAnimalsLink,
 }: AnimalTypeSidebarProps) {
   const id = animalType.id
-  const Icon = animalType.tiervermittlung_species
-    ? SPECIES_ICONS[animalType.tiervermittlung_species]
-    : PawPrint
 
   // The tabs' first page, so the counts share their cache.
   const itemParams = toAnimalTypeItemListParams(
@@ -88,7 +68,10 @@ export function AnimalTypeSidebar({
       <Card>
         <CardContent>
           <div className="w-full aspect-video bg-muted rounded-lg flex items-center justify-center mb-6">
-            <Icon className="h-16 w-16 text-muted-foreground" />
+            <AnimalTypeIcon
+              icon={animalType.icon}
+              className="h-16 w-16 text-muted-foreground"
+            />
           </div>
 
           <div className="space-y-4">

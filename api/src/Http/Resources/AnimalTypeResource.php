@@ -13,6 +13,7 @@ class AnimalTypeResource extends JsonResource
             'id' => $this->resource->id,
             'title' => $this->resource->title,
             'tiervermittlung_species' => $this->resource->tiervermittlung_species?->value,
+            'icon' => $this->resource->icon?->value,
             'created_at' => $this->resource->created_at,
             'updated_at' => $this->resource->updated_at,
             // Only in the list view, see AnimalType::scopeWithListCounts.

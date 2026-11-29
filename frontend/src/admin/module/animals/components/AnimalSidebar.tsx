@@ -1,4 +1,4 @@
-import { PawPrint } from 'lucide-react'
+import { AnimalTypeIcon } from '@/admin/module/animal-types/animal-type-icon'
 import { Badge } from '@/shadcn/components/ui/badge.tsx'
 import { Card, CardContent } from '@/shadcn/components/ui/card.tsx'
 import type { AnimalDetailResource } from '@/api/types/animals'
@@ -26,7 +26,10 @@ export function AnimalSidebar({ animal }: AnimalSidebarProps) {
                 loading="lazy"
               />
             ) : (
-              <PawPrint className="h-20 w-20 text-muted-foreground" />
+              <AnimalTypeIcon
+                icon={animal.animal_type?.icon}
+                className="h-20 w-20 text-muted-foreground"
+              />
             )}
           </div>
 

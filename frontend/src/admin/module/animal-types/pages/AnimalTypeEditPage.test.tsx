@@ -10,6 +10,7 @@ const dogs: AnimalTypeResource = {
   id: 'dog',
   title: 'Hund',
   tiervermittlung_species: 'dog',
+  icon: 'dog',
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 }
@@ -25,7 +26,9 @@ describe('AnimalTypeEditPage', () => {
     expect(screen.getByLabelText(/^Name/)).toBeDisabled()
     // Radix Select ignores the disabled fieldset and opens on pointerdown,
     // so it needs its own flag; data-disabled shows Radix got it.
-    expect(screen.getByRole('combobox')).toHaveAttribute('data-disabled')
+    for (const combobox of screen.getAllByRole('combobox')) {
+      expect(combobox).toHaveAttribute('data-disabled')
+    }
     expect(screen.queryByRole('button', { name: /Speichern/ })).toBeNull()
   })
 })
