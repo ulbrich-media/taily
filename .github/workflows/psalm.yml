@@ -8,11 +8,17 @@ on:
       - 'api/**/*.php'
       - 'psalm.xml'
       - 'psalm-baseline.xml'
+      - 'composer.json'
+      - 'composer.lock'
+      - '.github/workflows/psalm.yml'
   pull_request:
     paths:
       - 'api/**/*.php'
       - 'psalm.xml'
       - 'psalm-baseline.xml'
+      - 'composer.json'
+      - 'composer.lock'
+      - '.github/workflows/psalm.yml'
 
 permissions:
   contents: read
