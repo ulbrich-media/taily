@@ -26,11 +26,11 @@ class AnimalTypeIconTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->withHeader('referer', 'http://localhost')
-            ->postJson('/internal/animal-types', ['title' => 'Kaninchen', 'icon' => 'small'])
+            ->postJson('/internal/animal-types', ['title' => 'Kaninchen', 'icon' => 'rabbit'])
             ->assertCreated()
-            ->assertJsonPath('data.icon', 'small');
+            ->assertJsonPath('data.icon', 'rabbit');
 
-        $this->assertSame(AnimalTypeIcon::SMALL, AnimalType::firstWhere('title', 'Kaninchen')->icon);
+        $this->assertSame(AnimalTypeIcon::RABBIT, AnimalType::firstWhere('title', 'Kaninchen')->icon);
     }
 
     public function test_the_icon_is_optional_and_can_be_removed(): void

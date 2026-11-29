@@ -22,12 +22,6 @@ import { TextInput } from '@/components/field/TextInput'
 import { zFieldString } from '@/components/field/TextInput.utils.ts'
 import { SelectInput } from '@/components/field/SelectInput'
 import {
-  fromSpeciesFormValue,
-  TIERVERMITTLUNG_SPECIES_FORM_VALUES,
-  TIERVERMITTLUNG_SPECIES_OPTIONS,
-  toSpeciesFormValue,
-} from '@/admin/module/animal-types/tiervermittlung-species'
-import {
   ANIMAL_TYPE_ICON_FORM_VALUES,
   ANIMAL_TYPE_ICON_OPTIONS,
   fromIconFormValue,
@@ -36,7 +30,6 @@ import {
 
 const createAnimalTypeSchema = z.object({
   title: zFieldString({ required: true }),
-  tiervermittlung_species: z.enum(TIERVERMITTLUNG_SPECIES_FORM_VALUES),
   icon: z.enum(ANIMAL_TYPE_ICON_FORM_VALUES),
 })
 
@@ -57,7 +50,6 @@ export function AnimalTypeCreatePage({
     resolver: zodResolver(createAnimalTypeSchema),
     defaultValues: {
       title: '',
-      tiervermittlung_species: toSpeciesFormValue(null),
       icon: toIconFormValue(null),
     },
   })
@@ -81,9 +73,6 @@ export function AnimalTypeCreatePage({
   const onSubmit = async (data: CreateAnimalTypeFormData) => {
     await createMutation.mutateAsync({
       title: data.title,
-      tiervermittlung_species: fromSpeciesFormValue(
-        data.tiervermittlung_species
-      ),
       icon: fromIconFormValue(data.icon),
     })
   }
@@ -105,14 +94,6 @@ export function AnimalTypeCreatePage({
                 control={form.control}
                 label="Name"
                 required
-              />
-
-              <SelectInput
-                name="tiervermittlung_species"
-                control={form.control}
-                label="Tierart auf Tiervermittlung.de"
-                info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
-                options={TIERVERMITTLUNG_SPECIES_OPTIONS}
               />
 
               <SelectInput

@@ -5,12 +5,13 @@ import type { SelectOption } from '@/components/field/SelectInput'
 export const ANIMAL_TYPE_ICON_LABELS: Record<AnimalTypeIcon, string> = {
   dog: 'Hund',
   cat: 'Katze',
-  small: 'Kleintier',
+  rabbit: 'Hase',
   bird: 'Vogel',
-  reptile: 'Reptil',
-  horse: 'Pferd',
+  turtle: 'Schildkröte',
+  rat: 'Ratte',
   fish: 'Fisch',
-  other: 'Sonstige',
+  snail: 'Schnecke',
+  paw: 'Pfote',
 }
 
 // The select cannot hold null, so "no icon" travels as this value.

@@ -3,17 +3,19 @@
 namespace Taily\Enums;
 
 /**
- * The abstract icon an admin can pick for an Animal Type. The frontend maps
- * each name to an icon; no icon (null) falls back to a paw.
+ * The icon an admin can pick for an Animal Type. It stands for the icon
+ * itself, not for a species; the title says what the type is. The frontend
+ * maps each name to an icon; no icon (null) falls back to a paw.
  */
 enum AnimalTypeIcon: string
 {
     case DOG = 'dog';
     case CAT = 'cat';
-    case SMALL = 'small';
+    case RABBIT = 'rabbit';
     case BIRD = 'bird';
-    case REPTILE = 'reptile';
-    case HORSE = 'horse';
+    case TURTLE = 'turtle';
+    case RAT = 'rat';
     case FISH = 'fish';
-    case OTHER = 'other';
+    case SNAIL = 'snail';
+    case PAW = 'paw';
 }

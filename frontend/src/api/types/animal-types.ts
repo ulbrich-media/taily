@@ -6,7 +6,15 @@ export type TiervermittlungSpecies =
 
 // Mirrors: api/src/Enums/AnimalTypeIcon.php
 export type AnimalTypeIcon =
-  'dog' | 'cat' | 'small' | 'bird' | 'reptile' | 'horse' | 'fish' | 'other'
+  | 'dog'
+  | 'cat'
+  | 'rabbit'
+  | 'bird'
+  | 'turtle'
+  | 'rat'
+  | 'fish'
+  | 'snail'
+  | 'paw'
 
 export interface AnimalTypeResource {
   id: string

@@ -3,6 +3,7 @@
 namespace Database\Seeders\Support;
 
 use Faker\Generator;
+use Taily\Enums\AnimalTypeIcon;
 use Taily\Enums\TiervermittlungSpecies;
 
 /**
@@ -23,6 +24,7 @@ class SpeciesCatalog
             'dogs' => [
                 'title' => 'Hund',
                 'tiervermittlung_species' => TiervermittlungSpecies::DOG,
+                'icon' => AnimalTypeIcon::DOG,
 
                 // Core vaccinations plus the ones that matter for dogs coming
                 // out of southern and eastern Europe.
@@ -114,6 +116,7 @@ class SpeciesCatalog
             'cats' => [
                 'title' => 'Katze',
                 'tiervermittlung_species' => TiervermittlungSpecies::CAT,
+                'icon' => AnimalTypeIcon::CAT,
 
                 'vaccinations' => [
                     ['title' => 'Tollwut', 'description' => 'Pflichtimpfung für die Einreise'],

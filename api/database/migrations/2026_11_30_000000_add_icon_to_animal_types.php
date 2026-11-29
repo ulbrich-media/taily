@@ -14,9 +14,21 @@ return new class extends Migration
         });
 
         // Until now the icon was derived from the export mapping; keep it.
-        DB::table('animal_types')
-            ->whereIn('tiervermittlung_species', ['dog', 'cat', 'small', 'bird', 'reptile', 'horse', 'fish'])
-            ->update(['icon' => DB::raw('tiervermittlung_species')]);
+        $icons = [
+            'dog' => 'dog',
+            'cat' => 'cat',
+            'small' => 'rabbit',
+            'bird' => 'bird',
+            'reptile' => 'turtle',
+            'horse' => 'paw',
+            'fish' => 'fish',
+        ];
+
+        foreach ($icons as $species => $icon) {
+            DB::table('animal_types')
+                ->where('tiervermittlung_species', $species)
+                ->update(['icon' => $icon]);
+        }
     }
 
     public function down(): void

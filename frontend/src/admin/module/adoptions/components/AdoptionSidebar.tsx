@@ -5,7 +5,8 @@ import type {
   AdoptionDetailResource,
   AdoptionStatus,
 } from '@/api/types/adoptions'
-import { ArrowRight, PawPrint, User } from 'lucide-react'
+import { ArrowRight, User } from 'lucide-react'
+import { AnimalTypeIcon } from '@/admin/module/animal-types/animal-type-icon'
 import {
   Avatar,
   AvatarFallback,
@@ -56,7 +57,10 @@ export function AdoptionSidebar({
                       loading="lazy"
                     />
                   ) : (
-                    <PawPrint className="size-12 text-muted-foreground" />
+                    <AnimalTypeIcon
+                      icon={adoption.animal.animal_type?.icon}
+                      className="size-12 text-muted-foreground"
+                    />
                   )}
                 </div>
                 <div className="text-center">

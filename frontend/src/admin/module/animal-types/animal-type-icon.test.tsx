@@ -27,12 +27,13 @@ describe('animal type icon form values', () => {
       NO_ICON,
       'dog',
       'cat',
-      'small',
+      'rabbit',
       'bird',
-      'reptile',
-      'horse',
+      'turtle',
+      'rat',
       'fish',
-      'other',
+      'snail',
+      'paw',
     ])
   })
 })

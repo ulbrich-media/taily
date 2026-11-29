@@ -1,5 +1,15 @@
 import type { ComponentType } from 'react'
-import { Bird, Cat, Dog, Fish, PawPrint, Rabbit, Turtle } from 'lucide-react'
+import {
+  Bird,
+  Cat,
+  Dog,
+  Fish,
+  PawPrint,
+  Rabbit,
+  Rat,
+  Snail,
+  Turtle,
+} from 'lucide-react'
 import type { AnimalTypeIcon as AnimalTypeIconName } from '@/api/types/animal-types'
 
 const ANIMAL_TYPE_ICON_COMPONENTS: Record<
@@ -8,12 +18,13 @@ const ANIMAL_TYPE_ICON_COMPONENTS: Record<
 > = {
   dog: Dog,
   cat: Cat,
-  small: Rabbit,
+  rabbit: Rabbit,
   bird: Bird,
-  reptile: Turtle,
-  horse: PawPrint,
+  turtle: Turtle,
+  rat: Rat,
   fish: Fish,
-  other: PawPrint,
+  snail: Snail,
+  paw: PawPrint,
 }
 
 /** The icon of an animal type; a paw when none is set. */

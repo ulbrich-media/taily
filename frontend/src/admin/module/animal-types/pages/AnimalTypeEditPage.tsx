@@ -13,6 +13,7 @@ import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput'
 import { zFieldString } from '@/components/field/TextInput.utils.ts'
 import { SelectInput } from '@/components/field/SelectInput'
+import { FormGrid } from '@/components/form/FormGrid'
 import {
   fromSpeciesFormValue,
   TIERVERMITTLUNG_SPECIES_FORM_VALUES,
@@ -101,31 +102,33 @@ export function AnimalTypeEditPage({
           <Card>
             <CardContent>
               <FieldGroup>
-                <TextInput
-                  name="title"
-                  control={form.control}
-                  label="Name"
-                  required
-                />
+                <FormGrid>
+                  <TextInput
+                    name="title"
+                    control={form.control}
+                    label="Name"
+                    required
+                  />
 
-                <SelectInput
-                  name="tiervermittlung_species"
-                  control={form.control}
-                  label="Tierart auf Tiervermittlung.de"
-                  info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
-                  options={TIERVERMITTLUNG_SPECIES_OPTIONS}
-                  // Explicit: Radix opens on pointerdown despite the disabled fieldset
-                  disabled={readOnly}
-                />
+                  <SelectInput
+                    name="icon"
+                    control={form.control}
+                    label="Icon"
+                    info="Wird bei der Tierart angezeigt und als Platzhalter für Tiere ohne Bild."
+                    options={ANIMAL_TYPE_ICON_OPTIONS}
+                    disabled={readOnly}
+                  />
 
-                <SelectInput
-                  name="icon"
-                  control={form.control}
-                  label="Icon"
-                  info="Wird bei der Tierart angezeigt und als Platzhalter für Tiere ohne Bild."
-                  options={ANIMAL_TYPE_ICON_OPTIONS}
-                  disabled={readOnly}
-                />
+                  <SelectInput
+                    name="tiervermittlung_species"
+                    control={form.control}
+                    label="Tierart auf Tiervermittlung.de"
+                    info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
+                    options={TIERVERMITTLUNG_SPECIES_OPTIONS}
+                    // Explicit: Radix opens on pointerdown despite the disabled fieldset
+                    disabled={readOnly}
+                  />
+                </FormGrid>
               </FieldGroup>
             </CardContent>
           </Card>
