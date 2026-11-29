@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { SearchInput } from '@/components/list/SearchInput'
 import { FilterDropdown } from '@/components/list/FilterDropdown'
 import { ListToolbar } from '@/components/list/ListToolbar'
@@ -26,6 +26,8 @@ interface ListFiltersToolbarProps<S extends BaseListSearch> {
   /** Omit both for lists that cannot be searched. */
   searchLabel?: string
   searchPlaceholder?: string
+  /** Buttons at the end of the toolbar, e.g. create, when the list has no header of its own. */
+  actions?: ReactNode
 }
 
 /** Toolbar shared by the filterable lists: search, filters, sort and view toggle. */
@@ -39,6 +41,7 @@ export function ListFiltersToolbar<S extends BaseListSearch>({
   label,
   searchLabel,
   searchPlaceholder,
+  actions,
 }: ListFiltersToolbarProps<S>) {
   // Remounts the search field on reset, so a term that was typed but never
   // submitted is dropped as well.
@@ -85,6 +88,7 @@ export function ListFiltersToolbar<S extends BaseListSearch>({
         <>
           {sort && <FilterDropdown filter={sort} />}
           <ListViewToggle value={view} onChange={setView} />
+          {actions}
         </>
       }
     />

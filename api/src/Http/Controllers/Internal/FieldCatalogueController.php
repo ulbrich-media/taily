@@ -50,10 +50,16 @@ class FieldCatalogueController extends Controller
         return $this->respond($animalType, 'Abschnitt gelöscht.');
     }
 
-    public function reorderGroups(Request $request, AnimalType $animalType): JsonResponse
+    public function reorderCatalogue(Request $request, AnimalType $animalType): JsonResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['uuid']]);
-        $this->catalogue->reorderGroups($animalType, $validated['ids']);
+        $validated = $request->validate([
+            // list: the keys are the order, so they must run 0, 1, 2, …
+            'groups' => ['required', 'array', 'list'],
+            'groups.*.id' => ['required', 'uuid'],
+            'groups.*.field_ids' => ['present', 'array', 'list'],
+            'groups.*.field_ids.*' => ['uuid'],
+        ]);
+        $this->catalogue->reorderCatalogue($animalType, $validated['groups']);
 
         return $this->respond($animalType, 'Reihenfolge gespeichert.');
     }
@@ -70,14 +76,6 @@ class FieldCatalogueController extends Controller
         $this->catalogue->updateField($fieldDefinition, $request->all());
 
         return $this->respond($fieldDefinition->animalType, 'Feld gespeichert.');
-    }
-
-    public function reorderFields(Request $request, FieldGroup $fieldGroup): JsonResponse
-    {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['uuid']]);
-        $this->catalogue->reorderFields($fieldGroup, $validated['ids']);
-
-        return $this->respond($fieldGroup->animalType, 'Reihenfolge gespeichert.');
     }
 
     public function archiveField(FieldDefinition $fieldDefinition): JsonResponse

@@ -42,6 +42,7 @@ describe('AnimalFormBasic', () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined)
     render(
       <AnimalFormBasic
+        heading={{ title: 'Basis' }}
         animalTypes={[dogs]}
         defaultValues={animal}
         onSubmit={onSubmit}
@@ -72,6 +73,7 @@ describe('AnimalFormBasic', () => {
   it('labels the old free-text location as deprecated and shows PLZ and Ort', () => {
     render(
       <AnimalFormBasic
+        heading={{ title: 'Basis' }}
         animalTypes={[dogs]}
         defaultValues={animal}
         onSubmit={vi.fn()}

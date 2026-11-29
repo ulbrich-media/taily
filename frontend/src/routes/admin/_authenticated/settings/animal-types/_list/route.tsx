@@ -19,6 +19,7 @@ import { useListRoute } from '@/components/list/useListRoute'
 import { useAuth } from '@/lib/auth.hook'
 import { Button } from '@/shadcn/components/ui/button'
 import type { AnimalTypeResource } from '@/api/types/animal-types'
+import { Route as AnimalsRoute } from '@/routes/admin/_authenticated/animals/_animalsList/route'
 import { Route as CreateRoute } from '@/routes/admin/_authenticated/settings/animal-types/_list/create'
 import { Route as DetailRoute } from '@/routes/admin/_authenticated/settings/animal-types/$animalTypeId/index'
 
@@ -94,6 +95,11 @@ function RouteComponent() {
         onSearchChange={handleSearchChange}
         createAction={createAction}
         renderRowActions={renderRowActions}
+        renderAnimalsLink={(animalType, children) => (
+          <AnimalsRoute.Link search={{ animal_type_id: animalType.id }}>
+            {children}
+          </AnimalsRoute.Link>
+        )}
         breadcrumb={<BreadcrumbNav items={breadcrumbs} />}
       />
       <Outlet />

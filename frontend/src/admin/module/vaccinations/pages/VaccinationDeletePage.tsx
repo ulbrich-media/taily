@@ -15,6 +15,7 @@ import {
 import { Button } from '@/shadcn/components/ui/button.tsx'
 import { Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import { Mark } from '@/components/typo/mark'
 
 interface VaccinationDeletePageProps {
   vaccination: VaccinationResource
@@ -46,14 +47,12 @@ export function VaccinationDeletePage({
           <AlertDialogMedia className="text-destructive-text">
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Impfung löschen</AlertDialogTitle>
+          <AlertDialogTitle>
+            <Mark>{vaccination.title}</Mark> löschen
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Möchtest du die Impfung{' '}
-            <span className="font-bold">{vaccination.title}</span> für{' '}
-            <span className="font-bold">{vaccination.animal_type.title}</span>{' '}
-            wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht
-            werden. Alle Impfeinträge der Tiere für diese Impfung werden
-            ebenfalls gelöscht.
+            Dieser Vorgang kann nicht rückgängig gemacht werden. Alle
+            Impfeinträge der Tiere für diese Impfung werden ebenfalls gelöscht.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

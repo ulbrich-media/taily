@@ -30,6 +30,16 @@ globalThis.ResizeObserver ??= class {
 Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.scrollIntoView ??= () => {}
 
+// dnd-kit sorts by the rows' positions, which jsdom doesn't lay out: stack
+// list items 40px apart.
+Element.prototype.getBoundingClientRect = function (this: Element) {
+  const index =
+    this.tagName === 'LI' && this.parentElement
+      ? [...this.parentElement.children].indexOf(this)
+      : 0
+  return DOMRect.fromRect({ x: 0, y: index * 40, width: 400, height: 40 })
+}
+
 const options: ContractFieldOptions = {
   animal: [
     { key: 'animal.breed', label: 'Rasse des Tieres' },
@@ -166,11 +176,13 @@ describe('ContractTemplateFormPage', () => {
     expect(within(fixed).getByText('Wenn vorhanden')).toBeInTheDocument()
     expect(within(fixed).queryByRole('button')).toBeNull()
 
-    await user.click(
-      within(animal).getByRole('button', {
-        name: 'Tasso-ID des Tieres nach oben',
-      })
-    )
+    // Drag with the keyboard: pick up, move up one row, drop.
+    within(animal)
+      .getByRole('button', { name: 'Tasso-ID des Tieres verschieben' })
+      .focus()
+    await user.keyboard(' ')
+    await user.keyboard('{ArrowUp}')
+    await user.keyboard(' ')
     await user.click(within(animal).getAllByRole('switch')[1])
     await user.click(
       within(section('Adoptant:in')).getByRole('button', {
@@ -203,13 +215,21 @@ describe('ContractTemplateFormPage', () => {
     )
 
     expect(screen.getByLabelText(/^Name/)).toBeDisabled()
+    // Only the required switch stays, as it tells how a field is printed.
+    const animal = section('Tier')
     expect(
-      within(section('Tier')).getByRole('button', {
-        name: 'Tasso-ID des Tieres nach oben',
-      })
-    ).toBeDisabled()
+      within(animal).queryByRole('button', { name: /verschieben|entfernen/ })
+    ).toBeNull()
+    expect(
+      within(animal).queryByRole('combobox', { name: /hinzufügen/ })
+    ).toBeNull()
+    expect(within(animal).getAllByRole('switch')[0]).toHaveAttribute(
+      'data-disabled'
+    )
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Zurück' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Zurück zu den Vorlagen' })
+    ).toBeEnabled()
   })
 
   it('flags an adopter field the animal type lacks and shows the server error', async () => {

@@ -1,7 +1,6 @@
 import { Controller, useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Button } from '@/shadcn/components/ui/button.tsx'
 import {
   Field,
   FieldError,
@@ -13,6 +12,8 @@ import type { PersonDetailResource } from '@/api/types/people'
 import { Checkbox } from '@/shadcn/components/ui/checkbox.tsx'
 import type { AnimalTypeResource } from '@/api/types/animal-types'
 import { FormSection } from '@/components/form/FormSection'
+import { FormCard, type FormCardHeading } from '@/components/form/FormCard'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FormBlocker } from '@/components/form/FormBlocker'
 
 const personFormRolesSchema = z.object({
@@ -24,6 +25,7 @@ const personFormRolesSchema = z.object({
 export type PersonFormRolesData = z.infer<typeof personFormRolesSchema>
 
 interface PersonFormRolesProps {
+  heading: FormCardHeading
   defaultValues?: Partial<PersonDetailResource>
   animalTypes: AnimalTypeResource[]
   onSubmit: (data: PersonFormRolesData) => Promise<void>
@@ -31,6 +33,7 @@ interface PersonFormRolesProps {
 }
 
 export function PersonFormRoles({
+  heading,
   defaultValues,
   animalTypes,
   onSubmit,
@@ -67,135 +70,133 @@ export function PersonFormRoles({
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit(handleFormSubmit)}
-        className="space-y-6"
+        className="flex flex-col gap-6"
       >
         <FormBlocker />
 
-        <FieldGroup>
-          <FormSection
-            title="Kontrolleur"
-            description="Diese Person kann Vor- und Nachkontrollen für folgende Tierarten durchführen."
-          >
-            <Controller
-              name="inspector_animal_type_ids"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <div className="space-y-2">
-                    {animalTypes.map((animalType) => (
-                      <Field key={animalType.id} orientation="horizontal">
-                        <Checkbox
-                          id={`inspector-${animalType.id}`}
-                          checked={field.value?.includes(animalType.id)}
-                          onCheckedChange={() => {
-                            field.onChange(
-                              toggleAnimalTypeResource(
-                                animalType.id,
-                                field.value || []
+        <FormCard heading={heading}>
+          <FieldGroup>
+            <FormSection
+              title="Kontrolleur"
+              description="Diese Person kann Vor- und Nachkontrollen für folgende Tierarten durchführen."
+            >
+              <Controller
+                name="inspector_animal_type_ids"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <div className="space-y-2">
+                      {animalTypes.map((animalType) => (
+                        <Field key={animalType.id} orientation="horizontal">
+                          <Checkbox
+                            id={`inspector-${animalType.id}`}
+                            checked={field.value?.includes(animalType.id)}
+                            onCheckedChange={() => {
+                              field.onChange(
+                                toggleAnimalTypeResource(
+                                  animalType.id,
+                                  field.value || []
+                                )
                               )
-                            )
-                          }}
-                        />
-                        <FieldLabel htmlFor={`inspector-${animalType.id}`}>
-                          {animalType.title}
-                        </FieldLabel>
-                      </Field>
-                    ))}
-                  </div>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </FormSection>
+                            }}
+                          />
+                          <FieldLabel htmlFor={`inspector-${animalType.id}`}>
+                            {animalType.title}
+                          </FieldLabel>
+                        </Field>
+                      ))}
+                    </div>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FormSection>
 
-          <FieldSeparator />
+            <FieldSeparator />
 
-          <FormSection
-            title="Vermittler"
-            description="Diese Person kann als Vermittler für folgende Tierarten tätig sein."
-          >
-            <Controller
-              name="mediator_animal_type_ids"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <div className="space-y-2">
-                    {animalTypes.map((animalType) => (
-                      <Field key={animalType.id} orientation="horizontal">
-                        <Checkbox
-                          id={`mediator-${animalType.id}`}
-                          checked={field.value?.includes(animalType.id)}
-                          onCheckedChange={() => {
-                            field.onChange(
-                              toggleAnimalTypeResource(
-                                animalType.id,
-                                field.value || []
+            <FormSection
+              title="Vermittler"
+              description="Diese Person kann als Vermittler für folgende Tierarten tätig sein."
+            >
+              <Controller
+                name="mediator_animal_type_ids"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <div className="space-y-2">
+                      {animalTypes.map((animalType) => (
+                        <Field key={animalType.id} orientation="horizontal">
+                          <Checkbox
+                            id={`mediator-${animalType.id}`}
+                            checked={field.value?.includes(animalType.id)}
+                            onCheckedChange={() => {
+                              field.onChange(
+                                toggleAnimalTypeResource(
+                                  animalType.id,
+                                  field.value || []
+                                )
                               )
-                            )
-                          }}
-                        />
-                        <FieldLabel htmlFor={`mediator-${animalType.id}`}>
-                          {animalType.title}
-                        </FieldLabel>
-                      </Field>
-                    ))}
-                  </div>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </FormSection>
+                            }}
+                          />
+                          <FieldLabel htmlFor={`mediator-${animalType.id}`}>
+                            {animalType.title}
+                          </FieldLabel>
+                        </Field>
+                      ))}
+                    </div>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FormSection>
 
-          <FieldSeparator />
+            <FieldSeparator />
 
-          <FormSection
-            title="Pflegestelle"
-            description="Diese Person kann als Pflegestelle für folgende Tierarten dienen."
-          >
-            <Controller
-              name="foster_animal_type_ids"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <div className="space-y-2">
-                    {animalTypes.map((animalType) => (
-                      <Field key={animalType.id} orientation="horizontal">
-                        <Checkbox
-                          id={`foster-${animalType.id}`}
-                          checked={field.value?.includes(animalType.id)}
-                          onCheckedChange={() => {
-                            field.onChange(
-                              toggleAnimalTypeResource(
-                                animalType.id,
-                                field.value || []
+            <FormSection
+              title="Pflegestelle"
+              description="Diese Person kann als Pflegestelle für folgende Tierarten dienen."
+            >
+              <Controller
+                name="foster_animal_type_ids"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <div className="space-y-2">
+                      {animalTypes.map((animalType) => (
+                        <Field key={animalType.id} orientation="horizontal">
+                          <Checkbox
+                            id={`foster-${animalType.id}`}
+                            checked={field.value?.includes(animalType.id)}
+                            onCheckedChange={() => {
+                              field.onChange(
+                                toggleAnimalTypeResource(
+                                  animalType.id,
+                                  field.value || []
+                                )
                               )
-                            )
-                          }}
-                        />
-                        <FieldLabel htmlFor={`foster-${animalType.id}`}>
-                          {animalType.title}
-                        </FieldLabel>
-                      </Field>
-                    ))}
-                  </div>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </FormSection>
-        </FieldGroup>
+                            }}
+                          />
+                          <FieldLabel htmlFor={`foster-${animalType.id}`}>
+                            {animalType.title}
+                          </FieldLabel>
+                        </Field>
+                      ))}
+                    </div>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FormSection>
+          </FieldGroup>
+        </FormCard>
 
-        <div className="flex justify-end gap-3">
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Speichert...' : 'Speichern'}
-          </Button>
-        </div>
+        <FormFloatingActions isPending={isSubmitting} />
       </form>
     </FormProvider>
   )

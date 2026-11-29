@@ -104,16 +104,6 @@ export function conditionSummary(
   return `Nur wenn „${controller.label}“ = ${condition.equals ? 'Ja' : 'Nein'}`
 }
 
-/** Moves an id one place up or down in a list, for the order buttons. */
-export function moved(ids: string[], id: string, offset: -1 | 1): string[] {
-  const index = ids.indexOf(id)
-  const target = index + offset
-  if (index < 0 || target < 0 || target >= ids.length) return ids
-  const next = [...ids]
-  ;[next[index], next[target]] = [next[target], next[index]]
-  return next
-}
-
 // Sentinels: the select treats an empty value as "nothing chosen yet".
 export const OPTIONAL = 'optional'
 export const NO_CONDITION = 'none'

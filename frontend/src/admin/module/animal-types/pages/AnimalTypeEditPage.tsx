@@ -5,14 +5,8 @@ import { z } from 'zod'
 import { animalTypeQueryKeys } from '@/admin/module/animal-types/api/queries'
 import { updateAnimalType } from '@/admin/module/animal-types/api/requests'
 import type { AnimalTypeResource } from '@/api/types/animal-types'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card'
-import { Button } from '@/shadcn/components/ui/button'
+import { Card, CardContent } from '@/shadcn/components/ui/card'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FieldGroup } from '@/shadcn/components/ui/field'
 import { toast } from 'sonner'
 import { FormBlocker } from '@/components/form/FormBlocker'
@@ -86,19 +80,17 @@ export function AnimalTypeEditPage({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Basisdaten</CardTitle>
-        <CardDescription>
-          Name und Zuordnung der Tierart auf Tiervermittlung.de.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormBlocker />
+    <FormProvider {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        // flex gap, not space-y: the fieldset is display:contents and drops margins
+        className="flex flex-col gap-6"
+      >
+        <FormBlocker />
 
-            <fieldset disabled={readOnly} className="contents">
+        <fieldset disabled={readOnly} className="contents">
+          <Card>
+            <CardContent>
               <FieldGroup>
                 <TextInput
                   name="title"
@@ -113,20 +105,19 @@ export function AnimalTypeEditPage({
                   label="Tierart auf Tiervermittlung.de"
                   info="Tiere dieser Art werden unter dieser Tierart an Tiervermittlung.de exportiert, sofern der Export aktiviert ist."
                   options={TIERVERMITTLUNG_SPECIES_OPTIONS}
+                  // Explicit: Radix opens on pointerdown despite the disabled fieldset
+                  disabled={readOnly}
                 />
               </FieldGroup>
-            </fieldset>
+            </CardContent>
+          </Card>
+        </fieldset>
 
-            {!readOnly && (
-              <div className="flex justify-end">
-                <Button type="submit" disabled={updateMutation.isPending}>
-                  {updateMutation.isPending ? 'Aktualisiere...' : 'Speichern'}
-                </Button>
-              </div>
-            )}
-          </form>
-        </FormProvider>
-      </CardContent>
-    </Card>
+        {/* The tab is the page itself, so there is nothing to cancel to. */}
+        {!readOnly && (
+          <FormFloatingActions isPending={updateMutation.isPending} />
+        )}
+      </form>
+    </FormProvider>
   )
 }

@@ -3,7 +3,6 @@ import {
   animalTypeItemListSearchDefaults,
   animalTypeItemListSearchSchema,
   buildAnimalTypeItemListQuery,
-  hasActiveAnimalTypeItemFilters,
   toAnimalTypeItemListParams,
 } from './animal-type-item-list.search'
 
@@ -16,35 +15,21 @@ describe('animalTypeItemListSearchSchema', () => {
     ).toEqual(animalTypeItemListSearchDefaults)
   })
 
-  it('drops an invalid animal type', () => {
+  it('drops an animal type from the URL, the route path sets it', () => {
     expect(
-      animalTypeItemListSearchSchema.parse({ animal_type_id: 'nope' })
-        .animal_type_id
-    ).toBeUndefined()
+      animalTypeItemListSearchSchema.parse({ animal_type_id: ID })
+    ).toEqual(animalTypeItemListSearchDefaults)
   })
 })
 
 describe('buildAnimalTypeItemListQuery', () => {
   it('sends the page and the animal type, but no sort', () => {
     const query = buildAnimalTypeItemListQuery(
-      toAnimalTypeItemListParams({
-        ...animalTypeItemListSearchDefaults,
-        page: 2,
-        animal_type_id: ID,
-      })
+      toAnimalTypeItemListParams(
+        { ...animalTypeItemListSearchDefaults, page: 2 },
+        ID
+      )
     )
     expect(query).toBe(`page=2&per_page=25&filter%5Banimal_type_id%5D=${ID}`)
-  })
-
-  it('only counts the animal type as filter', () => {
-    expect(
-      hasActiveAnimalTypeItemFilters(animalTypeItemListSearchDefaults)
-    ).toBe(false)
-    expect(
-      hasActiveAnimalTypeItemFilters({
-        ...animalTypeItemListSearchDefaults,
-        animal_type_id: ID,
-      })
-    ).toBe(true)
   })
 })

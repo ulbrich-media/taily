@@ -12,7 +12,6 @@ import {
   animalTypeItemListSearchDefaults,
   animalTypeItemListSearchSchema,
   toAnimalTypeItemListParams,
-  type AnimalTypeItemListSearch,
 } from '@/admin/module/animal-types/animal-type-item-list.search'
 import { useListRoute } from '@/components/list/useListRoute'
 import { useAuth } from '@/lib/auth.hook'
@@ -21,10 +20,6 @@ import type { MedicalTestResource } from '@/api/types/medical-tests'
 import { Route as CreateRoute } from './create'
 import { Route as EditRoute } from './$id.edit'
 import { Route as DeleteRoute } from './$id.delete'
-
-/** The animal type comes from the URL, so it is not a filter of the list. */
-const scopedParams = (search: AnimalTypeItemListSearch, animalTypeId: string) =>
-  toAnimalTypeItemListParams({ ...search, animal_type_id: animalTypeId })
 
 export const Route = createFileRoute(
   '/admin/_authenticated/settings/animal-types/$animalTypeId/medical-tests'
@@ -38,7 +33,7 @@ export const Route = createFileRoute(
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ deps, params, cause }) => {
     const query = listMedicalTestsPageQuery(
-      scopedParams(deps.search, params.animalTypeId)
+      toAnimalTypeItemListParams(deps.search, params.animalTypeId)
     )
 
     // Changing the page on the open list must not hold the navigation back;
@@ -60,7 +55,9 @@ function RouteComponent() {
   const navigate = Route.useNavigate()
 
   const { data: medicalTests, isPlaceholderData } = useQuery({
-    ...listMedicalTestsPageQuery(scopedParams(search, animalTypeId)),
+    ...listMedicalTestsPageQuery(
+      toAnimalTypeItemListParams(search, animalTypeId)
+    ),
     placeholderData: keepPreviousData,
     // A failed request is left to the router's error handling.
     throwOnError: true,
@@ -76,7 +73,7 @@ function RouteComponent() {
   if (!medicalTests) return null
 
   const createAction = isAdmin ? (
-    <Button asChild>
+    <Button size="sm" asChild>
       <CreateRoute.Link params={{ animalTypeId }} search>
         <PlusIcon />
         Test hinzufügen
@@ -113,7 +110,7 @@ function RouteComponent() {
     <>
       <MedicalTestListPage
         medicalTests={medicalTests}
-        search={{ ...search, animal_type_id: undefined }}
+        search={search}
         isUpdating={isPlaceholderData}
         onSearchChange={handleSearchChange}
         createAction={createAction}

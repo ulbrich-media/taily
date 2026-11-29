@@ -5,6 +5,8 @@ import { queryClient } from '@/lib/queryClient'
 import { useAuth } from '@/lib/auth.hook'
 import { getAnimalTypeQuery } from '@/admin/module/animal-types/api/queries'
 import { PageHeader, tabLinkClass } from '@/components/layout/PageHeader'
+import { Route as AnimalsRoute } from '@/routes/admin/_authenticated/animals/_animalsList/route'
+import { AnimalTypeSidebar } from '@/admin/module/animal-types/components/AnimalTypeSidebar'
 import { useBreadcrumbs } from '@/router/useBreadcrumbs'
 import { BreadcrumbNav } from '@/router/BreadcrumbNav'
 import { Button } from '@/shadcn/components/ui/button'
@@ -47,7 +49,6 @@ function RouteComponent() {
         <PageHeader
           breadcrumb={<BreadcrumbNav items={breadcrumbs} />}
           title={animalType.title}
-          description="Konfiguration dieser Tierart"
           links={
             <>
               <BasicRoute.Link
@@ -106,8 +107,19 @@ function RouteComponent() {
         />
       </div>
 
-      <div className="space-y-6">
-        <Outlet />
+      <div className="lg:grid lg:grid-cols-[320px_1fr] lg:gap-6">
+        <AnimalTypeSidebar
+          animalType={animalType}
+          renderAnimalsLink={(children) => (
+            <AnimalsRoute.Link search={{ animal_type_id: animalTypeId }}>
+              {children}
+            </AnimalsRoute.Link>
+          )}
+        />
+
+        <div className="space-y-6 mt-6 lg:mt-0 min-w-0">
+          <Outlet />
+        </div>
       </div>
     </>
   )

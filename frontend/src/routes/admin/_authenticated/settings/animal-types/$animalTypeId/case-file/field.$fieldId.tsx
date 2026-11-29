@@ -1,8 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { queryClient } from '@/lib/queryClient'
-import { useBreadcrumbs } from '@/router/useBreadcrumbs'
-import { BreadcrumbNav } from '@/router/BreadcrumbNav'
 import { getCatalogueQuery } from '@/admin/module/case-file-catalogue/api/queries'
 import { FieldDefinitionPage } from '@/admin/module/case-file-catalogue/pages/FieldDefinitionPage'
 import type { CatalogueResource } from '@/api/types/case-file-catalogue'
@@ -36,7 +34,6 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  const breadcrumbs = useBreadcrumbs()
   const { animalTypeId, fieldId } = Route.useParams()
   const navigate = EditorRoute.useNavigate()
   const { data: catalogue } = useSuspenseQuery(getCatalogueQuery(animalTypeId))
@@ -52,7 +49,6 @@ function RouteComponent() {
       groupId={found.group.id}
       field={found.field}
       onDone={() => navigate({ params: { animalTypeId } })}
-      breadcrumb={<BreadcrumbNav items={breadcrumbs} />}
     />
   )
 }

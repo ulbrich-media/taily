@@ -6,12 +6,6 @@ import {
   AnimalFormHealth,
   type AnimalFormHealthData,
 } from '@/admin/module/animals/components/AnimalFormHealth.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { toast } from 'sonner'
 import type { VaccinationResource } from '@/api/types/vaccinations'
 import type { MedicalTestResource } from '@/api/types/medical-tests'
@@ -72,23 +66,17 @@ export function AnimalEditMedicalPage({
   })
 
   return (
-    <Card>
-      <CardHeader className="sr-only">
-        <CardTitle>Gesundheit & Identifikation</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <AnimalFormHealth
-          vaccinations={vaccinations}
-          medicalTests={medicalTests}
-          defaultValues={animal}
-          onSubmit={async (data) => {
-            await updateMutation.mutateAsync(data)
-          }}
-          isSubmitting={updateMutation.isPending}
-          vaccinationsLink={vaccinationsLink}
-          medicalTestsLink={medicalTestsLink}
-        />
-      </CardContent>
-    </Card>
+    <AnimalFormHealth
+      heading={{ title: 'Gesundheit & Identifikation', titleHidden: true }}
+      vaccinations={vaccinations}
+      medicalTests={medicalTests}
+      defaultValues={animal}
+      onSubmit={async (data) => {
+        await updateMutation.mutateAsync(data)
+      }}
+      isSubmitting={updateMutation.isPending}
+      vaccinationsLink={vaccinationsLink}
+      medicalTestsLink={medicalTestsLink}
+    />
   )
 }

@@ -6,12 +6,6 @@ import {
   AnimalFormBasic,
   type AnimalFormBasicData,
 } from '@/admin/module/animals/components/AnimalFormBasic.tsx'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card.tsx'
 import { Button } from '@/shadcn/components/ui/button.tsx'
 import { toast } from 'sonner'
 import { ApiValidationError } from '@/lib/api'
@@ -102,29 +96,20 @@ export function AnimalCreatePage({
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Basis & Beschreibung</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AnimalFormBasic
-            key={saveAndReset.formKey}
-            animalTypes={animalTypes}
-            defaultValues={
-              defaultAnimalTypeId
-                ? { animal_type_id: defaultAnimalTypeId }
-                : undefined
-            }
-            onSubmit={handleSubmit}
-            onCancel={onCancel}
-            isSubmitting={createMutation.isPending}
-            submitLabel="Erstellen"
-            showSecondaryButton={true}
-            onSecondarySubmit={handleSubmitAndNew}
-            secondaryButtonLabel="Erstellen und Neu"
-          />
-        </CardContent>
-      </Card>
+      <AnimalFormBasic
+        heading={{ title: 'Basis & Beschreibung' }}
+        key={saveAndReset.formKey}
+        animalTypes={animalTypes}
+        defaultValues={
+          defaultAnimalTypeId
+            ? { animal_type_id: defaultAnimalTypeId }
+            : undefined
+        }
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+        isSubmitting={createMutation.isPending}
+        onSecondarySubmit={handleSubmitAndNew}
+      />
     </div>
   )
 }

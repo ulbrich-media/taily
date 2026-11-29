@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect } from 'react'
 import {
   FormProvider,
   useFieldArray,
@@ -13,11 +13,11 @@ import type {
   CatalogueResource,
 } from '@/api/types/case-file-catalogue'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Mark } from '@/components/typo/mark'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
@@ -26,6 +26,8 @@ import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { Input } from '@/shadcn/components/ui/input'
 import { Field, FieldGroup, FieldLabel } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
+import { BackButton } from '@/components/layout/BackButton'
 import { TextInput } from '@/components/field/TextInput'
 import { Textarea } from '@/components/field/Textarea'
 import { SelectInput } from '@/components/field/SelectInput'
@@ -52,7 +54,6 @@ interface FieldDefinitionPageProps {
   // Absent when creating a new field.
   field?: CatalogueField
   onDone: () => void
-  breadcrumb?: ReactNode
 }
 
 const STEP_OPTIONS = ADOPTION_STEPS.map((step) => ({
@@ -70,7 +71,6 @@ export function FieldDefinitionPage({
   groupId,
   field,
   onDone,
-  breadcrumb,
 }: FieldDefinitionPageProps) {
   const isNew = !field
   const builtIn = field?.built_in ?? false
@@ -168,9 +168,22 @@ export function FieldDefinitionPage({
     <div className="space-y-6">
       <PageHeader
         variant="section"
-        breadcrumb={breadcrumb}
-        title={field ? `„${field.label}“ bearbeiten` : 'Neues Feld'}
-        description={`Angaben für ${catalogue.animal_type.title}`}
+        title={
+          <>
+            <BackButton
+              onClick={onDone}
+              label="Zurück zu den Angaben"
+              disabled={mutation.isPending}
+            />
+            {field ? (
+              <span>
+                <Mark>{field.label}</Mark> bearbeiten
+              </span>
+            ) : (
+              'Neues Feld'
+            )}
+          </>
+        }
       />
 
       <FormProvider {...form}>
@@ -182,7 +195,7 @@ export function FieldDefinitionPage({
             form.clearErrors()
             return onSubmit(event)
           }}
-          className="space-y-6"
+          className="flex flex-col gap-6"
         >
           <FormBlocker />
 
@@ -193,7 +206,7 @@ export function FieldDefinitionPage({
                 <CardDescription>
                   {builtIn
                     ? 'Standardfeld: gespeichert bei der Person. Typ und Schlüssel sind fest.'
-                    : `Typ ${FIELD_TYPE_LABELS[field.type]}, Schlüssel ${field.key}. Beides ist fest – ändert sich die Bedeutung, lege ein neues Feld an und archiviere dieses.`}
+                    : 'Typ und Schlüssel sind fest – ändert sich die Bedeutung, lege ein neues Feld an und archiviere dieses.'}
                 </CardDescription>
               )}
             </CardHeader>
@@ -209,6 +222,13 @@ export function FieldDefinitionPage({
                       label: FIELD_TYPE_LABELS[value],
                     }))}
                     required
+                  />
+                )}
+                {!isNew && (
+                  <FixedValue
+                    id="field-type"
+                    label="Typ"
+                    value={FIELD_TYPE_LABELS[field.type]}
                   />
                 )}
 
@@ -236,6 +256,13 @@ export function FieldDefinitionPage({
                     label="Schlüssel"
                     description="Technischer Name, z. B. für Verträge. Nur Kleinbuchstaben, Ziffern und Unterstriche; später nicht mehr änderbar."
                     required
+                  />
+                )}
+                {!isNew && (
+                  <FixedValue
+                    id="field-key"
+                    label="Schlüssel"
+                    value={field.key}
                   />
                 )}
 
@@ -467,39 +494,36 @@ export function FieldDefinitionPage({
                   )}
                 </FieldGroup>
               </CardContent>
-              <CardFooter className="justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onDone}
-                  disabled={mutation.isPending}
-                >
-                  Abbrechen
-                </Button>
-                <Button type="submit" disabled={mutation.isPending}>
-                  {mutation.isPending ? 'Speichern...' : 'Speichern'}
-                </Button>
-              </CardFooter>
             </Card>
           )}
 
-          {isInfo && (
-            <div className="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onDone}
-                disabled={mutation.isPending}
-              >
-                Abbrechen
-              </Button>
-              <Button type="submit" disabled={mutation.isPending}>
-                {mutation.isPending ? 'Speichern...' : 'Speichern'}
-              </Button>
-            </div>
-          )}
+          <FormFloatingActions
+            onCancel={onDone}
+            isPending={mutation.isPending}
+          />
         </form>
       </FormProvider>
     </div>
+  )
+}
+
+/**
+ * Type and key cannot change after creation. Shown as disabled inputs that
+ * are not part of the form, so they are never submitted.
+ */
+function FixedValue({
+  id,
+  label,
+  value,
+}: {
+  id: string
+  label: string
+  value: string
+}) {
+  return (
+    <Field data-disabled>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input id={id} value={value} disabled readOnly />
+    </Field>
   )
 }

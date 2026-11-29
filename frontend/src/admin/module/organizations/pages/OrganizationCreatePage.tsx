@@ -5,13 +5,6 @@ import {
   OrganizationFormBasic,
   type OrganizationFormBasicData,
 } from '@/admin/module/organizations/components/OrganizationFormBasic'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card'
 import { toast } from 'sonner'
 import { Building2 } from 'lucide-react'
 import { useFormSaveAndResetHook } from '@/lib/form.hook.tsx'
@@ -67,24 +60,17 @@ export function OrganizationCreatePage({
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Basis & Kontakt</CardTitle>
-          <CardDescription>
-            Grundlegende Informationen zur neuen Organisation.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OrganizationFormBasic
-            key={saveAndReset.formKey}
-            onSubmit={handleSubmit}
-            onCancel={onCancel}
-            isSubmitting={createMutation.isPending}
-            showSecondaryButton={true}
-            onSecondarySubmit={handleSecondarySubmit}
-          />
-        </CardContent>
-      </Card>
+      <OrganizationFormBasic
+        heading={{
+          title: 'Basis & Kontakt',
+          description: 'Grundlegende Informationen zur neuen Organisation.',
+        }}
+        key={saveAndReset.formKey}
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+        isSubmitting={createMutation.isPending}
+        onSecondarySubmit={handleSecondarySubmit}
+      />
     </div>
   )
 }
