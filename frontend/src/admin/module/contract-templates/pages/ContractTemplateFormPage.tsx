@@ -184,7 +184,6 @@ export function ContractTemplateFormPage({
                   control={form.control}
                   label="Text"
                   features={richTextFeatures.contractBody}
-                  minHeightClass="min-h-80"
                 />
               </CardContent>
             </Card>
