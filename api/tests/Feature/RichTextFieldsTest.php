@@ -12,8 +12,6 @@ use Taily\Models\ContractTemplate;
 use Taily\Models\FieldGroup;
 use Taily\Models\User;
 use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextField;
-use Taily\Support\RichText\RichTextRenderer;
 use Taily\Tests\TestCase;
 
 class RichTextFieldsTest extends TestCase
@@ -91,7 +89,7 @@ class RichTextFieldsTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('intro');
 
         $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft', 'intro' => $bold(2000)])->assertSuccessful();
-        $this->assertSame($bold(2000), $group->fresh()->intro);
+        $this->assertSame($bold(2000), $group->fresh()->intro->toArray());
     }
 
     public function test_a_group_intro_without_text_is_empty(): void
@@ -114,7 +112,7 @@ class RichTextFieldsTest extends TestCase
         $linked = RichText::doc(RichText::paragraph([['type' => 'text', 'text' => 'Siehe hier', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]]]));
 
         $this->as($this->admin)->putJson("/internal/contract-templates/{$template->id}", $payload($linked))->assertSuccessful();
-        $this->assertSame(RichText::doc(RichText::paragraph('Siehe hier')), $template->fresh()->body);
+        $this->assertSame(RichText::doc(RichText::paragraph('Siehe hier')), $template->fresh()->body->toArray());
 
         $this->as($this->admin)->putJson("/internal/contract-templates/{$template->id}", $payload(RichText::doc(RichText::paragraph(str_repeat('a', 50001)))))
             ->assertUnprocessable()->assertJsonValidationErrors('body');
@@ -169,14 +167,14 @@ class RichTextFieldsTest extends TestCase
         $migration->up();
 
         $body = $template->fresh()->body;
-        $this->assertSame(RichText::heading('Bedingungen'), $body['content'][0]);
+        $this->assertSame(RichText::heading('Bedingungen'), $body->toArray()['content'][0]);
         // The contract body has no links: the text stays.
         $this->assertSame(
             '<h2>Bedingungen</h2><p>Das Tier wird <strong>artgerecht</strong> gehalten, siehe hier.</p>',
-            (new RichTextRenderer)->toHtml($body, RichTextField::ContractBody),
+            $body->toHtml(),
         );
 
-        $this->assertSame("Ein *lieber* Hund.\n\n- eins\n- zwei", (new RichTextRenderer)->toMarkdown($animal->fresh()->publish_description, RichTextField::AnimalDescription));
+        $this->assertSame("Ein *lieber* Hund.\n\n- eins\n- zwei", $animal->fresh()->publish_description->toMarkdown());
         $this->assertSame('', DB::table('animals')->where('id', $empty->id)->value('publish_description'));
 
         $this->assertSame(
@@ -184,7 +182,7 @@ class RichTextFieldsTest extends TestCase
                 RichText::paragraph([RichText::text('Erste Zeile'), ['type' => 'hardBreak'], RichText::text('zweite Zeile')]),
                 RichText::paragraph('Neuer Absatz'),
             ),
-            $group->fresh()->intro,
+            $group->fresh()->intro->toArray(),
         );
 
         $before = DB::table('field_groups')->pluck('intro', 'id')->all() + DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
@@ -202,6 +200,6 @@ class RichTextFieldsTest extends TestCase
 
         (require database_path('migrations/2026_11_28_000000_convert_rich_text_fields_to_json.php'))->up();
 
-        $this->assertSame($markdown, (new RichTextRenderer)->toMarkdown($animal->fresh()->publish_description, RichTextField::AnimalDescription));
+        $this->assertSame($markdown, $animal->fresh()->publish_description->toMarkdown());
     }
 }
