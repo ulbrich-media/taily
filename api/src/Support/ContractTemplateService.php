@@ -16,7 +16,6 @@ use Taily\Support\CaseFile\CaseFileService;
 use Taily\Support\CaseFile\ContractFieldRegistry;
 use Taily\Support\CaseFile\FieldCatalogue;
 use Taily\Support\RichText\RichTextField;
-use Taily\Support\RichText\RichTextRenderer;
 use Taily\Support\RichText\RichTextRule;
 
 /**
@@ -180,7 +179,7 @@ class ContractTemplateService
      */
     public function bodyHtml(ContractTemplate $template): string
     {
-        $html = (new RichTextRenderer)->toHtml($template->body, RichTextField::ContractBody);
+        $html = $template->body?->toHtml() ?? '';
 
         return (string) preg_replace('/<img\b[^>]*>/i', '', $html);
     }

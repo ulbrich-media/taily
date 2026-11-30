@@ -5,8 +5,6 @@ namespace Taily\Http\Resources\Api;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Taily\Support\RichText\RichTextField;
-use Taily\Support\RichText\RichTextRenderer;
 
 class PublicAnimalResource extends JsonResource
 {
@@ -27,7 +25,6 @@ class PublicAnimalResource extends JsonResource
     {
         // All data possibly relevant during public display of an animal.
         // No personal information is returned here.
-        $renderer = new RichTextRenderer;
         $description = $this->resource->publish_description;
 
         return [
@@ -57,10 +54,10 @@ class PublicAnimalResource extends JsonResource
             'is_reserved' => $this->resource->is_reserved,
             'publish_title' => $this->resource->publish_title,
             // Deprecated alias of publish_description_markdown; kept as Markdown for existing consumers.
-            'publish_description' => $renderer->toMarkdown($description, RichTextField::AnimalDescription),
-            'publish_description_markdown' => $renderer->toMarkdown($description, RichTextField::AnimalDescription),
-            'publish_description_html' => $renderer->toHtml($description, RichTextField::AnimalDescription),
-            'publish_description_text' => $renderer->toText($description, RichTextField::AnimalDescription),
+            'publish_description' => $description?->toMarkdown() ?? '',
+            'publish_description_markdown' => $description?->toMarkdown() ?? '',
+            'publish_description_html' => $description?->toHtml() ?? '',
+            'publish_description_text' => $description?->toText() ?? '',
             'application_url' => $this->resource->application_url,
             'website_url' => $this->resource->website_url,
             'compatibilities' => $this->whenLoaded('compatibilities', fn () => $this->resource->compatibilities->pluck('value')->values()->all(), []
