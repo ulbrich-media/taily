@@ -53,6 +53,30 @@ reviews:
         **Media URLs** (`docs/coding-patterns/media-urls.md`):
         - Private/internal media must be served via signed temporary URLs through `MediaController` (`media.serve` route). Flag any new internal media-serving route that does not call `$request->hasValidSignature()`.
         - Public media must be served via direct UUID access through `PublicMediaController` with a `do_publish`-style model-level gate. Flag any public media endpoint that skips the model-level authorization check.
+
+        **API IDs** (`docs/coding-patterns/api-ids.md`):
+        - Models use UUID primary keys with `HasUuids`; flag any exposed auto-increment id.
+        - In `api/public/openapi.yaml`, path parameters and id properties are `type: string` with `format: uuid`. Frontend id types are `string`.
+
+        **Frontend and backend agree** (`docs/coding-patterns/frontend-backend-agreement.md`):
+        - Every value the frontend can produce must be accepted by the backend and vice versa (link schemes, enum values, max lengths, validation rules).
+        - Flag a new FormRequest rule without the matching zod rule (or the reverse), and mirrored lists (enums, allowed schemes) not guarded by a PHPUnit or Vitest test.
+
+        **Phone widths** (`docs/coding-patterns/phone-widths.md`):
+        - UI must be usable at 320–390 px. Flag action rows without `flex-wrap`, primary actions that can be pushed out of the viewport, tables without a cards alternative, and actions hidden on small screens.
+
+        **Prefer the library** (`docs/coding-patterns/prefer-the-library.md`):
+        - Flag hand-built walkers, parsers or sanitizers where a library in use already does the job (e.g. Tiptap round trip and `isAllowedUri` for rich text), and shared config (e.g. extension lists) repeated per consumer.
+        - Form validation belongs in the zod schema, not in ad-hoc submit-handler checks. Backend: use Laravel validation, Resources, policies and `HasUuids` instead of hand-written equivalents.
+
+        **Remove what a change replaces** (`docs/coding-patterns/remove-what-a-change-replaces.md`):
+        - Flag old routes, components, props, helpers, types, translations, tests and API endpoints/openapi entries that the change made unused but left in place, and compatibility shims for the old behaviour.
+
+        **Reuse UI building blocks** (`docs/coding-patterns/reuse-ui-building-blocks.md`):
+        - Flag new components or helpers that duplicate an existing one (`InfoRow`, `FormFieldWrapper`, `TextInput`, `CopyButton`, `DateInput`, `FormGrid`, `FormFloatingActions`, `ListPage`, `BackButton`, date helpers in `frontend/src/lib/dates.utils.ts`), hand-built `Field` structures, and hand-styled links instead of `<Button asChild variant="link">` / `link_subtle`.
+
+        **shadcn as is** (`docs/coding-patterns/shadcn-as-is.md`):
+        - Flag custom hover, opacity or colour classes on shadcn toggles, toggle groups and buttons; a missing look should become a variant. Flag copies of shadcn components in feature folders, and override classes that do not take effect (e.g. `h-4` on a vertical `Separator` instead of `data-[orientation=vertical]:h-4`).
   path_filters:
     - "!**/vendor/**"
     - "!**/node_modules/**"
