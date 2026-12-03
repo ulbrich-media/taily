@@ -13,15 +13,24 @@ These patterns ensure maintainability through similar approaches and can keep co
 ## Patterns
 
 - [AlertDialog vs. Dialog vs. Page](alert-dialog-dialog-page.md) — When to confirm, when to use a dialog, when to use a page
+- [API IDs](api-ids.md) — UUID models, `format: uuid` in OpenAPI
 - [API Type Handling](api-type-handling.md) — Resources, type safety, frontend type locations
 - [Empty Strings](empty-strings.md) — Non-nullable string columns, empty-string defaults
 - [Decoupled Route and Page](decoupled-route-and-page.md) — Route/page separation
 - [File Storage](file-storage.md) — One disk per file type, disk naming, cloud migration path
 - [Form Reset After Submit](form-reset-after-submit.md) — Form state after mutation
+- [Forms and Interaction States](forms-and-interaction-states.md) — Pending saves, cancelled drafts, stale state, focus, accessible names
+- [Frontend and Backend Agree](frontend-backend-agreement.md) — Mirrored values accepted on both sides, guarded by a test
 - [Frontend Links](frontend-links.md) — Backend-generated frontend URLs via `FrontendUriBuilder`
 - [List Views](list-views.md) — Server-side pagination, sorting, filtering, search; URL state
 - [Media URLs](media-urls.md) — Signed temporary URLs vs. direct UUID access
+- [Phone Widths](phone-widths.md) — Wrapping action rows, visible primary actions at 320–390 px
+- [Prefer the Library](prefer-the-library.md) — Use what the library does; shared config in one place
+- [Public API Spec](public-api-spec.md) — Hand-maintained `openapi.yaml` follows every API change
+- [Remove What a Change Replaces](remove-what-a-change-replaces.md) — Delete unused pages, props, helpers, routes in the same PR
+- [Reuse UI Building Blocks](reuse-ui-building-blocks.md) — Existing components and helpers, with paths
 - [Route Hooks and Components](route-hooks-and-components.md) — Data loading patterns
+- [shadcn As They Are](shadcn-as-is.md) — No custom styles on shadcn components; check overrides apply
 - [Tokens](tokens.md) — `HasAccessToken` trait vs. self-contained token models
 
 ## Introducing new coding patterns
