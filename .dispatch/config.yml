@@ -62,3 +62,8 @@ rules: |
   Do not add or upgrade packages (composer or npm); if the work needs one, stop and say so (see docs/agents/dependency-approval.md).
   A change to api/routes/api.php, api/src/Http/Controllers/Api/ or api/src/Http/Resources/Api/ needs a matching hand edit to api/public/openapi.yaml.
   UI copy is German; code, identifiers, comments, commits and PR texts are English. Use Conventional Commit PR titles (feat/fix/chore ...).
+
+mcp:
+  sentry-taily:
+    org: taily-m5
+    projects: [taily-frontend, taily-server]
