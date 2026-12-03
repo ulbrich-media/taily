@@ -63,6 +63,10 @@ rules: |
   A change to api/routes/api.php, api/src/Http/Controllers/Api/ or api/src/Http/Resources/Api/ needs a matching hand edit to api/public/openapi.yaml.
   UI copy is German; code, identifiers, comments, commits and PR texts are English. Use Conventional Commit PR titles (feat/fix/chore ...).
 
+# Self-directed (Dispatch ADR-0017): the scout files proposal issues when the project is idle; the owner starts them.
+scout:
+  level: suggest
+
 mcp:
   sentry-taily:
     org: taily-m5
