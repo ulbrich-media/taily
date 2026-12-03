@@ -85,7 +85,6 @@ npm run format
 - **Remove what a change replaces** — Delete what the change made unused in the same PR. → [remove-what-a-change-replaces](docs/coding-patterns/remove-what-a-change-replaces.md)
 - **Prefer the library** — Use what a library already does before hand-building. → [prefer-the-library](docs/coding-patterns/prefer-the-library.md)
 - **Frontend and backend agree** — Mirrored values are accepted on both sides and guarded by a test. → [frontend-backend-agreement](docs/coding-patterns/frontend-backend-agreement.md)
-- **Forms and interaction states** — Pending saves, drafts, stale state, focus, accessible names. → [forms-and-interaction-states](docs/coding-patterns/forms-and-interaction-states.md)
 - **Phone widths** — Usable at 320–390 px. → [phone-widths](docs/coding-patterns/phone-widths.md)
 - **API IDs** — UUID models; `string, format: uuid` in OpenAPI. → [api-ids](docs/coding-patterns/api-ids.md)
 - **Public API spec** — Hand-edit `openapi.yaml` with every API change. → [public-api-spec](docs/coding-patterns/public-api-spec.md)

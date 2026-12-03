@@ -10,6 +10,8 @@ there are no reasons against it, it should be enforced as documented.
 
 These patterns ensure maintainability through similar approaches and can keep code clean. 
 
+**Changes to the patterns here (new, changed or removed) must also be considered for the CodeRabbit config in `.coderabbit.yml`, which carries the review rules for these patterns.**
+
 ## Patterns
 
 - [AlertDialog vs. Dialog vs. Page](alert-dialog-dialog-page.md) — When to confirm, when to use a dialog, when to use a page
@@ -19,7 +21,6 @@ These patterns ensure maintainability through similar approaches and can keep co
 - [Decoupled Route and Page](decoupled-route-and-page.md) — Route/page separation
 - [File Storage](file-storage.md) — One disk per file type, disk naming, cloud migration path
 - [Form Reset After Submit](form-reset-after-submit.md) — Form state after mutation
-- [Forms and Interaction States](forms-and-interaction-states.md) — Pending saves, cancelled drafts, stale state, focus, accessible names
 - [Frontend and Backend Agree](frontend-backend-agreement.md) — Mirrored values accepted on both sides, guarded by a test
 - [Frontend Links](frontend-links.md) — Backend-generated frontend URLs via `FrontendUriBuilder`
 - [List Views](list-views.md) — Server-side pagination, sorting, filtering, search; URL state
