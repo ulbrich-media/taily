@@ -49,6 +49,7 @@ review:
       triggers: ["frontend/src/**"]
     - skill: appsec-review
       triggers: ["api/src/**", "api/routes/**", "api/config/**", ".github/**", "composer.json", "frontend/package.json"]
+    - docs-review
 
 ci:
   ignoreChecks: []
