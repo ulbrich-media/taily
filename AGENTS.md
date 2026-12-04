@@ -80,6 +80,8 @@ npm run format
 
 **Read `docs/coding-patterns/` (start with its [README](docs/coding-patterns/README.md)) before any frontend or API work.** Reviewers check changes against these pages.
 
+**Read [`docs/README.md`](docs/README.md) for what is documented where; update the docs a change makes wrong in the same PR.**
+
 - **Reuse UI building blocks** — Look for an existing component or helper before writing one. → [reuse-ui-building-blocks](docs/coding-patterns/reuse-ui-building-blocks.md)
 - **shadcn as is** — No custom hover/opacity styles on shadcn components; check overriding classes apply. → [shadcn-as-is](docs/coding-patterns/shadcn-as-is.md)
 - **Remove what a change replaces** — Delete what the change made unused in the same PR. → [remove-what-a-change-replaces](docs/coding-patterns/remove-what-a-change-replaces.md)
