@@ -218,34 +218,6 @@ class RichTextFieldsTest extends TestCase
         $this->assertSame($before, $after);
     }
 
-    public function test_the_info_block_migration_moves_the_text_into_content_and_back(): void
-    {
-        $migration = require database_path('migrations/2026_12_05_000000_add_content_to_field_definitions.php');
-        $migration->down();
-
-        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
-        $row = ['animal_type_id' => $this->dogs->id, 'field_group_id' => $group->id, 'position' => 0, 'help' => '', 'collect_at' => 'application', 'created_at' => now(), 'updated_at' => now()];
-        DB::table('field_definitions')->insert([
-            ['id' => 'info', 'key' => 'note', 'type' => 'info', 'label' => "Erste Zeile\nzweite Zeile\n\nNeuer Absatz", ...$row],
-            ['id' => 'text', 'key' => 'name', 'type' => 'text', 'label' => 'Name', ...$row],
-        ]);
-
-        $migration->up();
-
-        $this->assertSame(
-            RichText::doc(
-                RichText::paragraph([RichText::text('Erste Zeile'), ['type' => 'hardBreak'], RichText::text('zweite Zeile')]),
-                RichText::paragraph('Neuer Absatz'),
-            ),
-            RichText::parse(DB::table('field_definitions')->where('id', 'info')->value('content')),
-        );
-        $this->assertSame('', DB::table('field_definitions')->where('id', 'text')->value('content'));
-
-        $migration->down();
-        $this->assertSame("Erste Zeile\nzweite Zeile\n\nNeuer Absatz", DB::table('field_definitions')->where('id', 'info')->value('label'));
-        $migration->up();
-    }
-
     public function test_the_migrated_description_keeps_its_public_markdown(): void
     {
         $animal = $this->animal();

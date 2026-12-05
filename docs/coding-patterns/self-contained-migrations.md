@@ -8,8 +8,8 @@ A migration is frozen the day it is released, but it keeps running: on every fre
 
 - Name tables, columns and values as plain strings: `->where('type', 'info')`, not `FieldType::INFO`.
 - Write rows with `DB::table()`, not with models: model casts, events and default attributes change over time.
-- A data migration that needs real logic carries a small, frozen copy of it as private methods. Example: [`2026_12_05_000000_add_content_to_field_definitions.php`](../../api/database/migrations/2026_12_05_000000_add_content_to_field_definitions.php) writes the plain text → Tiptap document conversion out instead of using `RichTextConverter`.
-- If the logic is too large to copy, don't convert in a migration: handle the old format when reading it, or provide a one-off artisan command.
+- A data migration that needs real logic carries a small, frozen copy of it as private methods.
+- If the logic is too large to copy, don't convert in a migration: handle the old format when reading it, or provide a one-off artisan command. If the data isn't in use yet, consider not converting it at all.
 
 ## Released migrations are never edited
 
