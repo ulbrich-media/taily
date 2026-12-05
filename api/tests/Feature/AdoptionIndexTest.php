@@ -231,7 +231,7 @@ class AdoptionIndexTest extends TestCase
     {
         $adoptions = $this->stepStateAdoptions();
 
-        $loaded = Adoption::with(['animal', 'transport', 'preInspections', 'latestContractSigningProcess'])->get();
+        $loaded = Adoption::with(['animal', 'transport', 'preInspections', 'latestContractSigningProcess', 'requirements'])->get();
 
         $steps = [
             'pre_inspection_status' => ['not_started', 'pending', 'finished'],
@@ -361,6 +361,21 @@ class AdoptionIndexTest extends TestCase
         $done->forceFill(['done_at' => now()])->save();
         $cancelled->update(['transport_id' => $done->id]);
         $adoptions[] = $cancelled;
+
+        // Payment made required for a field: pending, but not once waived.
+        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Zahlung', 'position' => 1]);
+        $fee = FieldDefinition::create([
+            'animal_type_id' => $this->dogs->id,
+            'key' => 'fee_proof', 'field_group_id' => $group->id, 'position' => 0, 'type' => 'text',
+            'label' => 'Beleg', 'collect_at' => 'application',
+        ]);
+        $required = $this->adoption();
+        $required->requirements()->create(['field_definition_id' => $fee->id, 'required_for' => 'payment']);
+        $adoptions[] = $required;
+
+        $waived = $this->adoption();
+        $waived->requirements()->create(['field_definition_id' => $fee->id, 'required_for' => 'payment', 'waived' => true]);
+        $adoptions[] = $waived;
 
         return $adoptions;
     }

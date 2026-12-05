@@ -7,6 +7,8 @@ use Taily\Enums\AdoptionStep;
 use Taily\Models\Adoption;
 use Taily\Models\Animal;
 use Taily\Models\AnimalType;
+use Taily\Models\FieldDefinition;
+use Taily\Models\FieldGroup;
 use Taily\Models\Person;
 use Taily\Models\User;
 use Taily\Support\ApplicantPortal;
@@ -98,6 +100,29 @@ class AdoptionPaymentTest extends TestCase
         $this->update($adoption, ['payment_amount' => 'abc'])->assertJsonValidationErrors('payment_amount');
         $this->update($adoption, ['payment_amount' => 100000000])->assertJsonValidationErrors('payment_amount');
         $this->update($adoption, ['payment_received' => 'maybe'])->assertJsonValidationErrors('payment_received');
+    }
+
+    public function test_a_required_field_makes_the_step_pending_unless_waived(): void
+    {
+        $adoption = $this->createAdoption();
+        $type = AnimalType::first();
+        $group = FieldGroup::create(['animal_type_id' => $type->id, 'title' => 'Zahlung', 'position' => 0]);
+        $field = FieldDefinition::create([
+            'animal_type_id' => $type->id,
+            'key' => 'fee_proof', 'field_group_id' => $group->id, 'position' => 0, 'type' => 'text',
+            'label' => 'Beleg', 'collect_at' => 'application',
+        ]);
+
+        $requirement = $adoption->requirements()->create(['field_definition_id' => $field->id, 'required_for' => 'payment']);
+        $this->assertSame('pending', $adoption->fresh()->payment_status);
+        $this->assertSame('pending', $adoption->fresh()->load('requirements')->payment_status);
+
+        $requirement->update(['waived' => true]);
+        $this->assertSame('not_started', $adoption->fresh()->payment_status);
+        $this->assertSame('not_started', $adoption->fresh()->load('requirements')->payment_status);
+
+        $adoption->update(['payment_received' => true]);
+        $this->assertSame('finished', $adoption->fresh()->payment_status);
     }
 
     public function test_the_step_sits_before_the_contract(): void

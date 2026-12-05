@@ -20,7 +20,7 @@ export function StepTimeline({
   current: AdoptionStep
 }) {
   return (
-    <ol className="grid gap-3 sm:grid-cols-5">
+    <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {steps.map((step) => {
         const Icon =
           step.status === 'finished'
