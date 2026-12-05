@@ -1,6 +1,6 @@
 # Empty strings
 
-The `ConvertEmptyStringsToNull` middleware is disabled. `TrimStrings` stays active.
+The `ConvertEmptyStringsToNull` middleware is disabled. `TrimStrings` stays active, except for the text nodes of rich text documents (keys matching `*content.*.text`): their edge spaces separate a marked word from its neighbours.
 
 **Default:** string fields are non-nullable at the database level and default to `''` on the model. Never use `null` to mean "empty" for strings.
 

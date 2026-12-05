@@ -8,6 +8,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -258,6 +259,11 @@ class TailyServiceProvider extends ServiceProvider
         // docs/coding-patterns/empty-strings.md), so request input must keep
         // empty strings as they are.
         ConvertEmptyStringsToNull::skipWhen(fn () => true);
+
+        // Rich text documents (Tiptap JSON) split text into nodes at every
+        // mark, so the spaces around a bold word sit at the edges of its
+        // neighbouring text nodes. Trimming them glues the words together.
+        TrimStrings::except(['*content.*.text']);
 
         // invitations/*/accept has no prior GET on the same session to
         // anchor a CSRF token to. The public signing/inspection submissions

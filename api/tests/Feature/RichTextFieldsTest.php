@@ -92,6 +92,21 @@ class RichTextFieldsTest extends TestCase
         $this->assertSame($bold(2000), $group->fresh()->intro->toArray());
     }
 
+    public function test_spaces_around_a_marked_word_are_kept(): void
+    {
+        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
+        $intro = RichText::doc(RichText::paragraph([
+            RichText::text('ob der Hund ein '),
+            RichText::text('Match', ['bold']),
+            RichText::text(' für dich ist'),
+        ]));
+
+        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => ' Ankunft ', 'intro' => $intro])->assertSuccessful();
+
+        $this->assertSame($intro, $group->fresh()->intro->toArray());
+        $this->assertSame('Ankunft', $group->fresh()->title);
+    }
+
     public function test_a_group_intro_without_text_is_empty(): void
     {
         $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
