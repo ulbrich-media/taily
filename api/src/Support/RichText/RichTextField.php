@@ -27,6 +27,12 @@ enum RichTextField: string
 
     /** The text of an Info Block ("Hinweis") in the adoption (case file) fields. */
     case AdoptionFieldInfo = 'adoption_field_info';
+
+    /**
+     * The former name, from when the field group intro used this feature set.
+     * Kept for the released migration that converted the intro.
+     */
+    public const AdoptionFieldGroupIntro = self::AdoptionFieldInfo;
     case AnimalDescription = 'animal_description';
 
     public const BOLD = 'bold';

@@ -10,21 +10,22 @@ use Taily\Support\RichText\RichTextField;
 use Taily\Support\RichText\RichTextRenderer;
 
 /**
- * Moves the Markdown fields (contract body, animal description) to the
- * Tiptap JSON document, via Markdown → HTML → document. (The field group
- * intro it once converted was removed before Case Files were published.)
- * The result is sanitized for the field, so whatever it does not allow
- * (links in a contract body, for example) is flattened to text. Empty stays
- * `''`. Values that already are a document are skipped, so a rerun is
- * harmless. The JSON is several times longer than the text it holds, so the
- * description grows to `mediumText` (the contract body already is `longText`).
+ * Moves the three rich text fields to the Tiptap JSON document: the
+ * Markdown fields (contract body, animal description) go through Markdown →
+ * HTML → document, the plain-text group intro becomes paragraphs. The result
+ * is sanitized for the field, so whatever it does not allow (links in a
+ * contract body, for example) is flattened to text. Empty stays `''`.
+ * Values that already are a document are skipped, so a rerun is harmless.
+ * The JSON is several times longer than the text it holds, so the two `text`
+ * columns grow to `mediumText` (the contract body already is `longText`).
  */
 return new class extends Migration
 {
-    /** Table, column and field of each Markdown value. */
+    /** Column, field, and whether the old value is Markdown (otherwise plain text). */
     private const FIELDS = [
-        ['contract_templates', 'body', RichTextField::ContractBody],
-        ['animals', 'publish_description', RichTextField::AnimalDescription],
+        ['contract_templates', 'body', RichTextField::ContractBody, true],
+        ['animals', 'publish_description', RichTextField::AnimalDescription, true],
+        ['field_groups', 'intro', RichTextField::AdoptionFieldGroupIntro, false],
     ];
 
     public function up(): void
@@ -32,29 +33,37 @@ return new class extends Migration
         Schema::table('animals', function (Blueprint $table) {
             $table->mediumText('publish_description')->nullable()->change();
         });
+        Schema::table('field_groups', function (Blueprint $table) {
+            $table->mediumText('intro')->change();
+        });
 
         $converter = new RichTextConverter;
 
-        foreach (self::FIELDS as [$table, $column, $field]) {
-            $this->convert($table, $column, fn (string $old) => RichText::encode($converter->fromMarkdown($old, $field)));
+        foreach (self::FIELDS as [$table, $column, $field, $markdown]) {
+            $this->convert($table, $column, function (string $old) use ($converter, $field, $markdown) {
+                $doc = $markdown ? $converter->fromMarkdown($old, $field) : $converter->fromPlainText($old, $field);
+
+                return RichText::encode($doc);
+            });
         }
     }
 
     /**
-     * Back to Markdown. Formatting Markdown cannot hold is lost.
+     * Back to Markdown (plain text for the intro). Formatting the old format
+     * cannot hold is lost.
      */
     public function down(): void
     {
         $renderer = new RichTextRenderer;
 
-        foreach (self::FIELDS as [$table, $column, $field]) {
-            DB::table($table)->whereNotNull($column)->where($column, '!=', '')->orderBy('id')->chunk(100, function ($rows) use ($table, $column, $field, $renderer) {
+        foreach (self::FIELDS as [$table, $column, $field, $markdown]) {
+            DB::table($table)->whereNotNull($column)->where($column, '!=', '')->orderBy('id')->chunk(100, function ($rows) use ($table, $column, $field, $markdown, $renderer) {
                 foreach ($rows as $row) {
                     $doc = RichText::parse($row->{$column});
 
                     if ($doc !== null) {
                         DB::table($table)->where('id', $row->id)->update([
-                            $column => $renderer->toMarkdown($doc, $field),
+                            $column => $markdown ? $renderer->toMarkdown($doc, $field) : $renderer->toText($doc, $field),
                         ]);
                     }
                 }

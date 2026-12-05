@@ -2,8 +2,10 @@
 
 namespace Taily\Tests\Feature;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Taily\Enums\UserRole;
@@ -172,14 +174,20 @@ class RichTextFieldsTest extends TestCase
 
     public function test_the_migration_converts_markdown_and_plain_text_and_can_run_again(): void
     {
+        // The field group intro this released migration converted has been
+        // dropped since; recreate it as it was when the migration ran.
+        Schema::table('field_groups', fn (Blueprint $table) => $table->text('intro')->default(''));
+
         $template = ContractTemplate::create(['animal_type_id' => $this->dogs->id, 'name' => 'V', 'title' => 'V']);
         $animal = $this->animal();
         $empty = $this->animal();
+        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
 
         // The values as the old code stored them.
         DB::table('contract_templates')->where('id', $template->id)->update(['body' => "## Bedingungen\n\nDas Tier wird **artgerecht** gehalten, siehe [hier](https://example.org)."]);
         DB::table('animals')->where('id', $animal->id)->update(['publish_description' => "Ein *lieber* Hund.\n\n- eins\n- zwei"]);
         DB::table('animals')->where('id', $empty->id)->update(['publish_description' => '']);
+        DB::table('field_groups')->where('id', $group->id)->update(['intro' => "Erste Zeile\nzweite Zeile\n\nNeuer Absatz"]);
 
         $migration = require database_path('migrations/2026_11_28_000000_convert_rich_text_fields_to_json.php');
         $migration->up();
@@ -195,9 +203,17 @@ class RichTextFieldsTest extends TestCase
         $this->assertSame("Ein *lieber* Hund.\n\n- eins\n- zwei", $animal->fresh()->publish_description->toMarkdown());
         $this->assertSame('', DB::table('animals')->where('id', $empty->id)->value('publish_description'));
 
-        $before = DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
+        $this->assertSame(
+            RichText::doc(
+                RichText::paragraph([RichText::text('Erste Zeile'), ['type' => 'hardBreak'], RichText::text('zweite Zeile')]),
+                RichText::paragraph('Neuer Absatz'),
+            ),
+            RichText::parse(DB::table('field_groups')->where('id', $group->id)->value('intro')),
+        );
+
+        $before = DB::table('field_groups')->pluck('intro', 'id')->all() + DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
         $migration->up();
-        $after = DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
+        $after = DB::table('field_groups')->pluck('intro', 'id')->all() + DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
 
         $this->assertSame($before, $after);
     }
