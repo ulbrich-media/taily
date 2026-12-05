@@ -142,7 +142,7 @@ Applicants and inspectors have no user account. They get token-based access: the
 
 ## Instance settings
 
-Configuration of the Taily instance as key/value pairs with a JSON value (table `instance_settings`). Today it holds the two legal documents (`legal.privacy`, `legal.imprint`). See [features/legal-documents.md](./features/legal-documents.md).
+Configuration of the Taily instance as key/value pairs with a JSON value (table `instance_settings`). Today it holds the two legal documents (`legal.privacy`, `legal.imprint`) and the Tiervermittlung compatibility mapping (`tiervermittlung.compatible_with`). See [features/legal-documents.md](./features/legal-documents.md) and [features/tiervermittlung.md](./features/tiervermittlung.md).
 
 ## Under review
 
