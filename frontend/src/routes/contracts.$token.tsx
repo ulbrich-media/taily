@@ -10,6 +10,8 @@ import {
   CardTitleIcon,
 } from '@/shadcn/components/ui/card'
 import { AlertCircle } from 'lucide-react'
+import { Button } from '@/shadcn/components/ui/button'
+import { Route as DataProtectionRoute } from './data-protection'
 
 export const Route = createFileRoute('/contracts/$token')({
   loader: ({ params }) =>
@@ -20,7 +22,18 @@ export const Route = createFileRoute('/contracts/$token')({
 
 function RouteComponent() {
   const { token } = Route.useParams()
-  return <ContractSignPage token={token} />
+  return (
+    <ContractSignPage
+      token={token}
+      renderPrivacyLink={(children) => (
+        <Button variant="link" asChild className="h-auto p-0">
+          <DataProtectionRoute.Link target="_blank" rel="noopener noreferrer">
+            {children}
+          </DataProtectionRoute.Link>
+        </Button>
+      )}
+    />
+  )
 }
 
 function ContractErrorPage() {

@@ -29,6 +29,9 @@ enum RichTextField: string
     case AdoptionFieldGroupIntro = 'adoption_field_group_intro';
     case AnimalDescription = 'animal_description';
 
+    /** The data protection statement or imprint of the instance. */
+    case LegalDocument = 'legal_document';
+
     public const BOLD = 'bold';
 
     public const ITALIC = 'italic';
@@ -53,7 +56,7 @@ enum RichTextField: string
             // No links: the contract is rendered by dompdf/FPDI (ADR-013).
             self::ContractBody => [self::BOLD, self::ITALIC, self::HEADING, self::LIST],
             self::AdoptionFieldGroupIntro => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
-            self::AnimalDescription => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
+            self::AnimalDescription, self::LegalDocument => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
         };
     }
 

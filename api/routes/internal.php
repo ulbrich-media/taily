@@ -33,6 +33,7 @@ use Taily\Http\Controllers\Internal\ExportSettingsController;
 use Taily\Http\Controllers\Internal\FieldCatalogueController;
 use Taily\Http\Controllers\Internal\FormTemplateController;
 use Taily\Http\Controllers\Internal\InvitationController;
+use Taily\Http\Controllers\Internal\LegalSettingsController;
 use Taily\Http\Controllers\Internal\MediaController;
 use Taily\Http\Controllers\Internal\MedicalTestController;
 use Taily\Http\Controllers\Internal\OrganizationController;
@@ -43,6 +44,7 @@ use Taily\Http\Controllers\Internal\PreInspectionController;
 use Taily\Http\Controllers\Internal\PreInspectionSubmissionController;
 use Taily\Http\Controllers\Internal\ProfileController;
 use Taily\Http\Controllers\Internal\PublicApplicationController;
+use Taily\Http\Controllers\Internal\PublicLegalController;
 use Taily\Http\Controllers\Internal\SessionController;
 use Taily\Http\Controllers\Internal\TransportController;
 use Taily\Http\Controllers\Internal\UserController;
@@ -96,6 +98,11 @@ Route::post('/passkeys/login', [PasskeyLoginController::class, 'store'])->middle
 // Runtime configuration for the frontend (e.g. its Sentry DSN). Holds only
 // values that are public by design, so it needs no authentication.
 Route::get('/client-config', ClientConfigController::class);
+
+// The public data protection statement and imprint (docs/features/legal-documents.md).
+Route::get('/legal/{document}', [PublicLegalController::class, 'show'])
+    ->where('document', 'privacy|imprint')
+    ->middleware('throttle:60,1,legal');
 
 // Public invitation routes. The 64-character token is the credential; the
 // throttle is defense in depth against token guessing, matching the other
@@ -215,6 +222,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Export settings
     Route::get('export-settings/tiervermittlung', [ExportSettingsController::class, 'show']);
     Route::put('export-settings/tiervermittlung', [ExportSettingsController::class, 'update']);
+
+    // Legal documents (data protection, imprint)
+    Route::get('settings/legal', [LegalSettingsController::class, 'show']);
+    Route::put('settings/legal', [LegalSettingsController::class, 'update']);
 
     // People
     Route::apiResource('persons', PersonController::class);

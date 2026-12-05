@@ -15,6 +15,7 @@ class RichTextFeatureParityTest extends TestCase
         'contractBody' => RichTextField::ContractBody,
         'groupIntro' => RichTextField::AdoptionFieldGroupIntro,
         'animalDescription' => RichTextField::AnimalDescription,
+        'legalDocument' => RichTextField::LegalDocument,
     ];
 
     private function source(): string

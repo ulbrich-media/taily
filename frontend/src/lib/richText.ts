@@ -22,6 +22,7 @@ export const richTextFeatures = {
   contractBody: ['bold', 'italic', 'heading', 'list'],
   groupIntro: ['bold', 'italic', 'list', 'link'],
   animalDescription: ['bold', 'italic', 'heading', 'list', 'link'],
+  legalDocument: ['bold', 'italic', 'heading', 'list', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 
 export interface RichTextMark {
