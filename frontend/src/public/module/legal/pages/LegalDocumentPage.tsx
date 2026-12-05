@@ -1,10 +1,6 @@
 import { useEffect } from 'react'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card'
+import { Loader2 } from 'lucide-react'
+import { Card, CardContent } from '@/shadcn/components/ui/card'
 import { RichTextView } from '@/components/field/RichTextView'
 import { isRichTextEmpty, safeHref } from '@/lib/richText'
 import type {
@@ -42,13 +38,21 @@ export function LegalDocumentPage({ document, data }: LegalDocumentPageProps) {
   if (data.mode === 'link' && redirectUrl) {
     return (
       <main className="min-h-screen py-8 px-4">
-        <p className="mx-auto max-w-3xl text-sm text-muted-foreground">
-          Du wirst zur {title} weitergeleitet. Falls nichts passiert, öffne{' '}
-          <a href={redirectUrl} className="underline">
-            diesen Link
-          </a>
-          .
-        </p>
+        <div className="mx-auto max-w-3xl">
+          <Card>
+            <CardContent className="flex items-center gap-3">
+              <Loader2 className="size-5 shrink-0 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground">
+                Du wirst zur {title} weitergeleitet. Falls nichts passiert,
+                öffne{' '}
+                <a href={redirectUrl} className="underline">
+                  diesen Link
+                </a>
+                .
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     )
   }
@@ -58,22 +62,12 @@ export function LegalDocumentPage({ document, data }: LegalDocumentPageProps) {
   return (
     <main className="min-h-screen py-8 px-4">
       <div className="mx-auto max-w-3xl">
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h1>{title}</h1>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {hasContent ? (
-              <RichTextView value={data.content} />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Noch nicht hinterlegt
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <h1 className="mb-6 text-3xl font-bold text-foreground">{title}</h1>
+        {hasContent ? (
+          <RichTextView value={data.content} />
+        ) : (
+          <p className="text-sm text-muted-foreground">Noch nicht hinterlegt</p>
+        )}
       </div>
     </main>
   )
