@@ -104,4 +104,62 @@ describe('ApplicantCaseFileForm', () => {
     expect(within(header).queryByText('Zum Garten')).toBeNull()
     expect(screen.getByText('Zum Garten')).toBeInTheDocument()
   })
+
+  it('focuses a rejected choice and the rejected part of an address', async () => {
+    const choiceGroups = [
+      {
+        id: 'about',
+        title: 'Über dich',
+        fields: [
+          field({ key: 'occupation', label: 'Beruf' }),
+          field({
+            key: 'housing',
+            label: 'Wohnform',
+            type: 'radio',
+            options: {
+              choices: [
+                { value: 'flat', label: 'Wohnung' },
+                { value: 'house', label: 'Haus' },
+              ],
+            },
+          }),
+          field({ key: 'address', label: 'Anschrift', type: 'address' }),
+        ],
+      },
+    ] as unknown as ApplicantGroup[]
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new ApiValidationError('Fehler', {
+          'values.housing': ['Pflichtfeld fehlt.'],
+        })
+      )
+      .mockRejectedValueOnce(
+        new ApiValidationError('Fehler', {
+          'values.address.postal_code': ['Die PLZ fehlt.'],
+        })
+      )
+    render(
+      <ApplicantCaseFileForm
+        groups={choiceGroups}
+        currentStep="application"
+        onSubmit={onSubmit}
+        footer={() => <button type="submit">Senden</button>}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Senden' }))
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'Wohnung' })).toHaveFocus()
+    )
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Haus' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Senden' }))
+    await waitFor(() => expect(screen.getByLabelText('PLZ')).toHaveFocus())
+    expect(screen.getByText('Die PLZ fehlt.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Ort')).not.toHaveAttribute(
+      'aria-invalid',
+      'true'
+    )
+  })
 })

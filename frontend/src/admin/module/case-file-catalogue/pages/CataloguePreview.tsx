@@ -184,25 +184,27 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
                     </div>
                   )}
                 </CardHeader>
-                <CardContent>
-                  <FieldGroup>
-                    {rest.map((field) => (
-                      <CaseFileFieldInput
-                        key={field.key}
-                        field={{
-                          ...field,
-                          effective_required_for: requiredAt(field, step),
-                        }}
-                        control={
-                          form.control as unknown as Control<FieldValues>
-                        }
-                        requirementText={(f) =>
-                          `Pflicht ab ${stepLabel(f.effective_required_for ?? step)}`
-                        }
-                      />
-                    ))}
-                  </FieldGroup>
-                </CardContent>
+                {rest.length > 0 && (
+                  <CardContent>
+                    <FieldGroup>
+                      {rest.map((field) => (
+                        <CaseFileFieldInput
+                          key={field.key}
+                          field={{
+                            ...field,
+                            effective_required_for: requiredAt(field, step),
+                          }}
+                          control={
+                            form.control as unknown as Control<FieldValues>
+                          }
+                          requirementText={(f) =>
+                            `Pflicht ab ${stepLabel(f.effective_required_for ?? step)}`
+                          }
+                        />
+                      ))}
+                    </FieldGroup>
+                  </CardContent>
+                )}
               </Card>
             )
           })}

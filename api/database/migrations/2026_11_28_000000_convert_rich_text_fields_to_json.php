@@ -10,22 +10,21 @@ use Taily\Support\RichText\RichTextField;
 use Taily\Support\RichText\RichTextRenderer;
 
 /**
- * Moves the rich text fields to the Tiptap JSON document: the Markdown
- * fields (contract body, animal description) go through Markdown → HTML →
- * document. (The field group intro it once converted was removed before
- * Case Files were published.) The result
- * is sanitized for the field, so whatever it does not allow (links in a
- * contract body, for example) is flattened to text. Empty stays `''`.
- * Values that already are a document are skipped, so a rerun is harmless.
- * The JSON is several times longer than the text it holds, so the two `text`
- * columns grow to `mediumText` (the contract body already is `longText`).
+ * Moves the Markdown fields (contract body, animal description) to the
+ * Tiptap JSON document, via Markdown → HTML → document. (The field group
+ * intro it once converted was removed before Case Files were published.)
+ * The result is sanitized for the field, so whatever it does not allow
+ * (links in a contract body, for example) is flattened to text. Empty stays
+ * `''`. Values that already are a document are skipped, so a rerun is
+ * harmless. The JSON is several times longer than the text it holds, so the
+ * description grows to `mediumText` (the contract body already is `longText`).
  */
 return new class extends Migration
 {
-    /** Column, field, and whether the old value is Markdown (otherwise plain text). */
+    /** Table, column and field of each Markdown value. */
     private const FIELDS = [
-        ['contract_templates', 'body', RichTextField::ContractBody, true],
-        ['animals', 'publish_description', RichTextField::AnimalDescription, true],
+        ['contract_templates', 'body', RichTextField::ContractBody],
+        ['animals', 'publish_description', RichTextField::AnimalDescription],
     ];
 
     public function up(): void
@@ -36,31 +35,26 @@ return new class extends Migration
 
         $converter = new RichTextConverter;
 
-        foreach (self::FIELDS as [$table, $column, $field, $markdown]) {
-            $this->convert($table, $column, function (string $old) use ($converter, $field, $markdown) {
-                $doc = $markdown ? $converter->fromMarkdown($old, $field) : $converter->fromPlainText($old, $field);
-
-                return RichText::encode($doc);
-            });
+        foreach (self::FIELDS as [$table, $column, $field]) {
+            $this->convert($table, $column, fn (string $old) => RichText::encode($converter->fromMarkdown($old, $field)));
         }
     }
 
     /**
-     * Back to Markdown. Formatting the old format
-     * cannot hold is lost.
+     * Back to Markdown. Formatting Markdown cannot hold is lost.
      */
     public function down(): void
     {
         $renderer = new RichTextRenderer;
 
-        foreach (self::FIELDS as [$table, $column, $field, $markdown]) {
-            DB::table($table)->whereNotNull($column)->where($column, '!=', '')->orderBy('id')->chunk(100, function ($rows) use ($table, $column, $field, $markdown, $renderer) {
+        foreach (self::FIELDS as [$table, $column, $field]) {
+            DB::table($table)->whereNotNull($column)->where($column, '!=', '')->orderBy('id')->chunk(100, function ($rows) use ($table, $column, $field, $renderer) {
                 foreach ($rows as $row) {
                     $doc = RichText::parse($row->{$column});
 
                     if ($doc !== null) {
                         DB::table($table)->where('id', $row->id)->update([
-                            $column => $markdown ? $renderer->toMarkdown($doc, $field) : $renderer->toText($doc, $field),
+                            $column => $renderer->toMarkdown($doc, $field),
                         ]);
                     }
                 }

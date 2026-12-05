@@ -157,6 +157,7 @@ describe('dates', () => {
     expect(toApiValue(birthday, '01.04.1990')).toBe('1990-04-01')
     expect(toApiValue(birthday, '1990-04-01')).toBe('1990-04-01')
     expect(toApiValue(birthday, '31.02.1990')).toBe('31.02.1990')
+    expect(toApiValue(birthday, '01.04.90')).toBe('01.04.90')
     expect(toApiValue(birthday, null)).toBeNull()
   })
 })

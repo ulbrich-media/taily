@@ -7,6 +7,10 @@ describe('countries', () => {
     expect(countryName('GR')).toBe('Griechenland')
   })
 
+  it('returns what is no country code unchanged', () => {
+    expect(countryName('Deutschland')).toBe('Deutschland')
+  })
+
   it('lists Germany, Austria and Switzerland first and the rest alphabetically', () => {
     expect(COUNTRY_OPTIONS.slice(0, 3).map((option) => option.value)).toEqual([
       'DE',

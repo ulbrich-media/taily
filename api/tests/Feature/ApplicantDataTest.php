@@ -126,6 +126,18 @@ class ApplicantDataTest extends TestCase
         $this->assertSame('', $adoption->fresh()->applicant_country_code);
     }
 
+    public function test_old_countries_become_codes_or_are_cleared(): void
+    {
+        $lower = $this->adoption(['applicant_country_code' => 'at']);
+        $text = $this->adoption(['applicant_country_code' => 'Deutschland']);
+
+        $migration = require database_path('migrations/2026_12_05_000002_normalize_applicant_country_codes.php');
+        $migration->up();
+
+        $this->assertSame('AT', $lower->fresh()->applicant_country_code);
+        $this->assertSame('', $text->fresh()->applicant_country_code);
+    }
+
     public function test_related_adoptions_are_found_by_email_or_person(): void
     {
         $person = Person::create(['first_name' => 'Anna', 'last_name' => 'Adopter']);

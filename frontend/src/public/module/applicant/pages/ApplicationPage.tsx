@@ -84,8 +84,12 @@ export function ApplicationPage({ animalId }: { animalId: string }) {
             const response = await submitApplication(animalId, values)
             setSent(response.message)
           } catch (exception) {
-            // Field errors are counted below; this covers everything else.
-            if (!(exception instanceof ApiValidationError)) {
+            // Field errors are marked on the fields (and focused); anything
+            // else – throttling, a server error, no connection – is said here.
+            const hasFieldErrors =
+              exception instanceof ApiValidationError &&
+              Object.keys(exception.errors ?? {}).length > 0
+            if (!hasFieldErrors) {
               setError(
                 'Die Bewerbung konnte nicht gesendet werden. Bitte versuch es noch einmal.'
               )

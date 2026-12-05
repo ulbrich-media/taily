@@ -139,19 +139,23 @@ export function ApplicantCaseFileForm({
                   </div>
                 )}
               </CardHeader>
-              <CardContent>
-                <FieldGroup>
-                  {rest.map((field) => (
-                    <ApplicantFieldRow
-                      key={field.key}
-                      field={field}
-                      readOnly={readOnly}
-                      currentStep={currentStep}
-                      control={form.control as unknown as Control<FieldValues>}
-                    />
-                  ))}
-                </FieldGroup>
-              </CardContent>
+              {rest.length > 0 && (
+                <CardContent>
+                  <FieldGroup>
+                    {rest.map((field) => (
+                      <ApplicantFieldRow
+                        key={field.key}
+                        field={field}
+                        readOnly={readOnly}
+                        currentStep={currentStep}
+                        control={
+                          form.control as unknown as Control<FieldValues>
+                        }
+                      />
+                    ))}
+                  </FieldGroup>
+                </CardContent>
+              )}
             </Card>
           )
         })}

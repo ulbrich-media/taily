@@ -334,6 +334,8 @@ class ApplicantPortal
                     // catalogue's internal flags stay with the mediator.
                     ->map(fn (array $field) => [
                         ...collect($field)->only(self::APPLICANT_FIELD_KEYS)->all(),
+                        // An Info Block's label only names it in the catalogue.
+                        ...($field['type'] === 'info' ? ['label' => ''] : []),
                         // Read-only in the portal: it is what the login is tied to.
                         'locked' => $lockEmail && $field['built_in'] && $field['key'] === 'email',
                     ])

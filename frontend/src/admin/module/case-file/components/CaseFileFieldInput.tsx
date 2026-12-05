@@ -48,11 +48,11 @@ interface CaseFileFieldInputProps<F extends CaseFileInputField> {
 }
 
 // The parts in the usual German order; `span` places them in a 4-column grid
-// (PLZ narrow beside Ort). `autoComplete` lets browsers fill them in.
+// (from `sm` on, PLZ narrow beside Ort; stacked on phones). `autoComplete` lets browsers fill them in.
 const ADDRESS_PARTS: {
   key: keyof CaseFileAddress
   label: string
-  autoComplete: string
+  autoComplete?: string
   span: string
 }[] = [
   {
@@ -71,20 +71,16 @@ const ADDRESS_PARTS: {
     key: 'postal_code',
     label: 'PLZ',
     autoComplete: 'postal-code',
-    span: 'col-span-4 min-[360px]:col-span-1',
+    span: 'col-span-4 sm:col-span-1',
   },
   {
     key: 'city',
     label: 'Ort',
     autoComplete: 'address-level2',
-    span: 'col-span-4 min-[360px]:col-span-3',
+    span: 'col-span-4 sm:col-span-3',
   },
-  {
-    key: 'country_code',
-    label: 'Land',
-    autoComplete: 'country',
-    span: 'col-span-4',
-  },
+  // A dropdown: browser autofill leaves it empty.
+  { key: 'country_code', label: 'Land', span: 'col-span-4' },
 ]
 
 /**
@@ -199,6 +195,7 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
                 <FieldLabel id={`${name}-label`}>{label}</FieldLabel>
                 <RadioGroup
                   aria-labelledby={`${name}-label`}
+                  aria-invalid={fieldState.invalid}
                   value={(input.value as string) ?? ''}
                   onValueChange={input.onChange}
                 >
@@ -238,6 +235,14 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
 
           case 'address': {
             const address = (input.value ?? {}) as Partial<CaseFileAddress>
+            // The server reports a part as `values.address.<part>`; the form
+            // keeps it nested under the field's error.
+            const partErrors = (fieldState.error ?? {}) as Partial<
+              Record<keyof CaseFileAddress, { message?: string }>
+            >
+            const wholeInvalid = !!fieldState.error?.message
+            const partInvalid = (part: keyof CaseFileAddress) =>
+              wholeInvalid || !!partErrors[part]?.message
             return (
               <FieldSet data-invalid={fieldState.invalid} className="gap-3">
                 <FieldLegend
@@ -260,7 +265,7 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
                         <CountrySelectControl
                           id={`${name}-${part.key}`}
                           label={part.label}
-                          invalid={fieldState.invalid}
+                          invalid={partInvalid(part.key)}
                           value={address.country_code ?? ''}
                           onChange={(code) =>
                             input.onChange({ ...address, country_code: code })
@@ -270,7 +275,7 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
                         <Input
                           id={`${name}-${part.key}`}
                           autoComplete={part.autoComplete}
-                          aria-invalid={fieldState.invalid}
+                          aria-invalid={partInvalid(part.key)}
                           value={address[part.key] ?? ''}
                           onChange={(event) =>
                             input.onChange({
@@ -283,7 +288,12 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
                     </Field>
                   ))}
                 </div>
-                {error}
+                <FieldError
+                  errors={[
+                    fieldState.error,
+                    ...ADDRESS_PARTS.map((part) => partErrors[part.key]),
+                  ].filter((e) => e?.message)}
+                />
               </FieldSet>
             )
           }

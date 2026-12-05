@@ -109,11 +109,11 @@ export function formatValue(field: FieldShape, value: unknown): string {
 export function toApiValue(field: FieldShape, value: unknown): unknown {
   if (value === '' || value === undefined) return null
   // Date inputs hold dd.MM.yyyy; an unparsable entry stays as is so
-  // validation reports it.
+  // validation reports it. So does a two-digit year ("90" would be year 90).
   if (field.type === 'date' && typeof value === 'string') {
-    return /^\d{4}-\d{2}-\d{2}$/.test(value)
-      ? value
-      : (toApiDate(value) ?? value)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+    const iso = /\.\d{4}$/.test(value.trim()) ? toApiDate(value) : null
+    return iso ?? value
   }
   if (field.type === 'integer' || field.type === 'number') {
     const number = Number(value)

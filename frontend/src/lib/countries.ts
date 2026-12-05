@@ -27,8 +27,14 @@ const PREFERRED_COUNTRIES = ['DE', 'AT', 'CH']
 
 const displayNames = new Intl.DisplayNames(['de'], { type: 'region' })
 
+/** The German name of a country code; anything else is returned as is. */
 export function countryName(code: string): string {
-  return displayNames.of(code) ?? code
+  try {
+    return displayNames.of(code) ?? code
+  } catch {
+    // Intl throws for values that are no region code, e.g. old free text.
+    return code
+  }
 }
 
 /**
