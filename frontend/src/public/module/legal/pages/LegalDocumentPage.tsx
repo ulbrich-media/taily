@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import {
   Card,
   CardContent,
@@ -8,8 +7,10 @@ import {
 } from '@/shadcn/components/ui/card'
 import { RichTextView } from '@/components/field/RichTextView'
 import { isRichTextEmpty, safeHref } from '@/lib/richText'
-import { getPublicLegalDocumentQuery } from '@/public/module/legal/api/queries'
-import type { LegalDocumentType } from '@/public/module/legal/api/types'
+import type {
+  LegalDocumentType,
+  PublicLegalDocument,
+} from '@/public/module/legal/api/types'
 
 const TITLES: Record<LegalDocumentType, string> = {
   privacy: 'Datenschutzerklärung',
@@ -18,6 +19,7 @@ const TITLES: Record<LegalDocumentType, string> = {
 
 interface LegalDocumentPageProps {
   document: LegalDocumentType
+  data: PublicLegalDocument
 }
 
 /** Only validated http(s) URLs are followed; the API checks this too. */
@@ -26,8 +28,7 @@ function externalUrl(url: string | null): string | null {
   return href !== null && /^https?:/i.test(href) ? href : null
 }
 
-export function LegalDocumentPage({ document }: LegalDocumentPageProps) {
-  const { data } = useSuspenseQuery(getPublicLegalDocumentQuery(document))
+export function LegalDocumentPage({ document, data }: LegalDocumentPageProps) {
   const redirectUrl = data.mode === 'link' ? externalUrl(data.url) : null
 
   useEffect(() => {

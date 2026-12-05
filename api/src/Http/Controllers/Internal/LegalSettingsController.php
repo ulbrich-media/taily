@@ -38,14 +38,14 @@ class LegalSettingsController extends Controller
                 Rule::requiredIf(fn () => $request->input("$document.mode") === LegalDocuments::MODE_LINK),
                 'string',
                 'max:2048',
-                'regex:~^https?://\S+$~i',
+                'url:http,https',
             ];
             $rules["$document.content"] = ['nullable', new RichTextRule(RichTextField::LegalDocument)];
         }
 
         $validated = $request->validate($rules, [
             '*.url.required' => 'Bitte gib eine URL an.',
-            '*.url.regex' => 'Bitte gib eine gültige URL an, die mit http:// oder https:// beginnt.',
+            '*.url.url' => 'Bitte gib eine gültige URL an, die mit http:// oder https:// beginnt.',
         ]);
 
         $legal->saveAll($validated);

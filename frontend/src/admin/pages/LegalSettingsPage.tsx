@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/shadcn/components/ui/card'
 import { FieldGroup } from '@/shadcn/components/ui/field'
-import { InfoRow, InfoRowValue } from '@/shadcn/components/common/info-row'
+import { InfoRow } from '@/shadcn/components/common/info-row'
 import { RichTextEditor } from '@/components/field/RichTextEditor'
 import { RichTextView } from '@/components/field/RichTextView'
 import { SelectInput } from '@/components/field/SelectInput'
@@ -80,7 +80,7 @@ function toFormValues(setting: LegalDocumentSetting) {
 interface LegalDocumentCardProps {
   name: 'privacy' | 'imprint'
   title: string
-  description: string
+  description?: string
   setting: LegalDocumentSetting
   control: Control<LegalFormData>
   readOnly: boolean
@@ -100,7 +100,7 @@ function LegalDocumentCard({
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>
         {readOnly ? (
@@ -140,11 +140,7 @@ function LegalDocumentCard({
 
 function ReadOnlyDocument({ setting }: { setting: LegalDocumentSetting }) {
   if (setting.mode === 'link') {
-    return (
-      <InfoRow label="Externer Link">
-        <InfoRowValue>{setting.url ?? '–'}</InfoRowValue>
-      </InfoRow>
-    )
+    return <InfoRow label="Externer Link">{setting.url}</InfoRow>
   }
 
   if (isRichTextEmpty(setting.content)) {
@@ -193,7 +189,7 @@ function LegalSettingsForm({
       <LegalDocumentCard
         name="privacy"
         title="Datenschutzerklärung"
-        description="Öffentlich unter /datenschutz erreichbar und beim Unterschreiben des Vertrags verlinkt."
+        description="Informiert bei Bewerbung und Unterzeichnung des Schutzvertrags über unsere geltenden Datenschutzbestimmungen."
         setting={settings.privacy}
         control={form.control}
         readOnly={!isAdmin}
@@ -201,7 +197,6 @@ function LegalSettingsForm({
       <LegalDocumentCard
         name="imprint"
         title="Impressum"
-        description="Öffentlich unter /impressum erreichbar."
         setting={settings.imprint}
         control={form.control}
         readOnly={!isAdmin}

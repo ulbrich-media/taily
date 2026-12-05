@@ -34,7 +34,18 @@ async function renderPage() {
   render(
     <QueryClientProvider client={queryClient}>
       <Suspense fallback={null}>
-        <ContractSignPage token="abc" />
+        <ContractSignPage
+          token="abc"
+          renderPrivacyLink={(children) => (
+            <a
+              href="/data-protection"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {children}
+            </a>
+          )}
+        />
       </Suspense>
     </QueryClientProvider>
   )
@@ -52,7 +63,7 @@ describe('ContractSignPage legal links', () => {
     const link = screen.getByRole('link', {
       name: /Datenschutzerklärung lesen/,
     })
-    expect(link).toHaveAttribute('href', '/datenschutz')
+    expect(link).toHaveAttribute('href', '/data-protection')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
 
@@ -85,14 +96,5 @@ describe('ContractSignPage legal links', () => {
     expect(
       (await screen.findAllByText('Diese Bestätigung ist erforderlich')).length
     ).toBe(3)
-  })
-
-  it('links the imprint', async () => {
-    await renderPage()
-
-    expect(screen.getByRole('link', { name: 'Impressum' })).toHaveAttribute(
-      'href',
-      '/impressum'
-    )
   })
 })

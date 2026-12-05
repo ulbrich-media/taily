@@ -15,14 +15,14 @@ Both modes keep their data, so switching the mode does not lose the text or the 
 
 | Page | API |
 | --- | --- |
-| `/datenschutz` | `GET /internal/legal/privacy` |
-| `/impressum` | `GET /internal/legal/imprint` |
+| `/data-protection` | `GET /internal/legal/privacy` |
+| `/imprint` | `GET /internal/legal/imprint` |
 
 No login is needed. In content mode the page shows its headline and the content, or the note "Noch nicht hinterlegt" while nothing is written yet. In link mode the page redirects to the external URL.
 
 ## Contract signing
 
-The contract sign page links the data protection page below the "Ich akzeptiere die Datenschutzerklärung." checkbox (outside its label, so the checkbox stays a plain labelled control) and the imprint at the bottom of the page. Both open in a new tab. The links point to the in-app pages, so the redirect logic lives in one place.
+The contract sign page links the data protection page below the "Ich akzeptiere die Datenschutzerklärung." checkbox (outside its label, so the checkbox stays a plain labelled control). It opens in a new tab. The link points to the in-app pages, so the redirect logic lives in one place.
 
 ## Storage
 

@@ -108,9 +108,14 @@ function ConsentCheckbox({
 
 interface ContractSignPageProps {
   token: string
+  /** Renders the link to the data protection page; the route owns its target. */
+  renderPrivacyLink: (children: ReactNode) => ReactNode
 }
 
-export function ContractSignPage({ token }: ContractSignPageProps) {
+export function ContractSignPage({
+  token,
+  renderPrivacyLink,
+}: ContractSignPageProps) {
   const queryClient = useQueryClient()
   const { data: contract } = useSuspenseQuery(getPublicContractQuery(token))
 
@@ -244,17 +249,11 @@ export function ContractSignPage({ token }: ContractSignPageProps) {
                   name="privacy_policy_accepted"
                   control={form.control}
                   label="Ich akzeptiere die Datenschutzerklärung."
-                  helper={
-                    <Button variant="link" asChild className="h-auto p-0">
-                      <a
-                        href="/datenschutz"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Datenschutzerklärung lesen <ExternalLink />
-                      </a>
-                    </Button>
-                  }
+                  helper={renderPrivacyLink(
+                    <>
+                      Datenschutzerklärung lesen <ExternalLink />
+                    </>
+                  )}
                 />
 
                 <ConsentCheckbox
@@ -275,14 +274,6 @@ export function ContractSignPage({ token }: ContractSignPageProps) {
               </Button>
             </CardFooter>
           </Card>
-
-          <p className="text-center text-sm">
-            <Button variant="link_subtle" asChild>
-              <a href="/impressum" target="_blank" rel="noopener noreferrer">
-                Impressum
-              </a>
-            </Button>
-          </p>
         </div>
       </form>
 

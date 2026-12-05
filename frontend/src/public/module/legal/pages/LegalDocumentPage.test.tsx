@@ -1,19 +1,11 @@
-import { Suspense } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LegalDocumentPage } from './LegalDocumentPage'
-import { getPublicLegalDocument } from '@/public/module/legal/api/requests'
 import type {
   LegalDocumentType,
   PublicLegalDocument,
 } from '@/public/module/legal/api/types'
 
-vi.mock('@/public/module/legal/api/requests', () => ({
-  getPublicLegalDocument: vi.fn(),
-}))
-
-const getMock = vi.mocked(getPublicLegalDocument)
 const replaceMock = vi.fn()
 const originalLocation = window.location
 
@@ -21,17 +13,7 @@ async function renderPage(
   document: LegalDocumentType,
   response: PublicLegalDocument
 ) {
-  getMock.mockResolvedValue(response)
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <Suspense fallback={null}>
-        <LegalDocumentPage document={document} />
-      </Suspense>
-    </QueryClientProvider>
-  )
+  render(<LegalDocumentPage document={document} data={response} />)
   await screen.findByRole('main')
 }
 
