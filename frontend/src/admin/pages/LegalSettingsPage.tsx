@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { useForm, useWatch, type Control } from 'react-hook-form'
+import { FormProvider, useForm, useWatch, type Control } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Button } from '@/shadcn/components/ui/button'
+import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import {
   Card,
   CardContent,
@@ -182,31 +182,29 @@ function LegalSettingsForm({
   })
 
   return (
-    <form
-      className="space-y-6"
-      onSubmit={form.handleSubmit((values) => onSave(values))}
-    >
-      <LegalDocumentCard
-        name="privacy"
-        title="Datenschutzerklärung"
-        description="Informiert bei Bewerbung und Unterzeichnung des Schutzvertrags über unsere geltenden Datenschutzbestimmungen."
-        setting={settings.privacy}
-        control={form.control}
-        readOnly={!isAdmin}
-      />
-      <LegalDocumentCard
-        name="imprint"
-        title="Impressum"
-        setting={settings.imprint}
-        control={form.control}
-        readOnly={!isAdmin}
-      />
-      {isAdmin && (
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? 'Speichere...' : 'Speichern'}
-        </Button>
-      )}
-    </form>
+    <FormProvider {...form}>
+      <form
+        className="flex flex-col gap-6"
+        onSubmit={form.handleSubmit((values) => onSave(values))}
+      >
+        <LegalDocumentCard
+          name="privacy"
+          title="Datenschutzerklärung"
+          description="Informiert bei Bewerbung und Unterzeichnung des Schutzvertrags über unsere geltenden Datenschutzbestimmungen."
+          setting={settings.privacy}
+          control={form.control}
+          readOnly={!isAdmin}
+        />
+        <LegalDocumentCard
+          name="imprint"
+          title="Impressum"
+          setting={settings.imprint}
+          control={form.control}
+          readOnly={!isAdmin}
+        />
+        {isAdmin && <FormFloatingActions isPending={Boolean(isSaving)} />}
+      </form>
+    </FormProvider>
   )
 }
 
