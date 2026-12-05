@@ -25,6 +25,10 @@ class AdoptionBaseResource extends JsonResource
             // Pre-inspection step
             'pre_inspection_notes' => $this->resource->pre_inspection_notes,
             'pre_inspection_confirmed_at' => $this->resource->pre_inspection_confirmed_at,
+            // Payment step
+            'payment_received' => $this->resource->payment_received,
+            'payment_amount' => $this->resource->payment_amount === null ? null : (float) $this->resource->payment_amount,
+            'payment_notes' => $this->resource->payment_notes,
             // Contract step
             'contract_signed' => $this->resource->contract_signed,
             'contract_signed_at' => $this->resource->contract_signed_at,
@@ -32,6 +36,7 @@ class AdoptionBaseResource extends JsonResource
             'handed_over_at' => $this->resource->handed_over_at,
             // Computed step statuses
             'pre_inspection_status' => $this->resource->pre_inspection_status,
+            'payment_status' => $this->resource->payment_status,
             'contract_status' => $this->resource->contract_status,
             'transport_status' => $this->resource->transport_status,
             'handover_status' => $this->resource->handover_status,

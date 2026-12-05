@@ -126,9 +126,21 @@ class AdoptionController extends Controller
             'canceled_reason' => 'sometimes',
             'notes' => 'sometimes|string',
             'pre_inspection_notes' => 'sometimes|string',
+            'payment_received' => 'sometimes|boolean',
+            'payment_amount' => 'sometimes|nullable|numeric|min:0|max:99999999.99',
+            'payment_notes' => 'sometimes|nullable|string',
             'transport_id' => 'sometimes|nullable|exists:transports,id',
             'handed_over_at' => 'sometimes|nullable|date',
+        ], attributes: [
+            'payment_received' => 'Bezahlt',
+            'payment_amount' => 'Betrag',
+            'payment_notes' => 'Notizen',
         ]);
+
+        // The column is not nullable; an emptied note is an empty string.
+        if (array_key_exists('payment_notes', $validated)) {
+            $validated['payment_notes'] = (string) $validated['payment_notes'];
+        }
 
         // Server manages canceled_at: set it on cancel, clear it on reopen.
         $incomingStatus = $validated['status'] ?? null;

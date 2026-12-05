@@ -276,6 +276,9 @@ class ApplicantPortal
                 // Under review until the mediator starts working on it.
                 ['step' => 'application', 'status' => $adoption->status === 'pending' ? 'pending' : 'finished'],
                 ['step' => 'pre_inspection', 'status' => $adoption->pre_inspection_status],
+                // Only the status: amount and notes stay internal. The step is
+                // optional, so it never sets the current step.
+                ['step' => 'payment', 'status' => $adoption->payment_status],
                 ['step' => 'contract', 'status' => $adoption->contract_status],
                 ['step' => 'transport', 'status' => $adoption->transport_status, 'planned_at' => $adoption->transport?->planned_at],
                 ['step' => 'handover', 'status' => $adoption->handover_status],
