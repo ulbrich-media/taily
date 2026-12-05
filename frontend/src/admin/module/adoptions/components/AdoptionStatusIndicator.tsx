@@ -29,6 +29,7 @@ const CONNECTOR_TO: Record<AdoptionStepStatus, string> = {
 function getSteps(adoption: AdoptionListResource) {
   return [
     { label: 'Vorkontrolle', status: adoption.pre_inspection_status },
+    { label: 'Zahlung', status: adoption.payment_status },
     { label: 'Vertrag', status: adoption.contract_status },
     { label: 'Transport', status: adoption.transport_status },
     { label: 'Übergabe', status: adoption.handover_status },

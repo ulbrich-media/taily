@@ -34,6 +34,7 @@ interface AdoptionDetailPageProps {
   editContractAction: ReactNode
   cancelSigningAction: ReactNode
   editPreInspectionAction: (hasNote: boolean) => ReactNode
+  editPaymentAction: ReactNode
   newInspectionAction: ReactNode
   cancelAction: ReactNode
   acceptAction: ReactNode
@@ -58,6 +59,7 @@ export function AdoptionDetailPage({
   editContractAction,
   cancelSigningAction,
   editPreInspectionAction,
+  editPaymentAction,
   newInspectionAction,
   cancelAction,
   acceptAction,
@@ -164,6 +166,35 @@ export function AdoptionDetailPage({
       </StepCard>
 
       <StepCard
+        title="Zahlung"
+        status={
+          <BadgeBySet
+            set={{
+              not_started: { label: 'Offen', variant: 'outline' },
+              pending: { label: 'In Bearbeitung', variant: 'info' },
+              finished: { label: 'Bezahlt', variant: 'success' },
+            }}
+            value={adoption.payment_status}
+          />
+        }
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <InfoRow label="Bezahlt">
+              {adoption.payment_received ? 'Ja' : 'Nein'}
+            </InfoRow>
+            <InfoRow label="Betrag">
+              {adoption.payment_amount === null
+                ? null
+                : formatEuro(adoption.payment_amount)}
+            </InfoRow>
+          </div>
+          <InfoRow label="Notizen">{adoption.payment_notes}</InfoRow>
+          <div className="flex justify-end gap-2">{editPaymentAction}</div>
+        </div>
+      </StepCard>
+
+      <StepCard
         title="Vertrag"
         status={
           <BadgeBySet
@@ -265,6 +296,13 @@ export function AdoptionDetailPage({
       </StepCard>
     </div>
   )
+}
+
+function formatEuro(amount: number): string {
+  return new Intl.NumberFormat('de-DE', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(amount)
 }
 
 function StepCard({

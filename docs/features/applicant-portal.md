@@ -50,6 +50,8 @@ The portal shows every field visible to applicants that is asked up to the adopt
 | transport not done | Transport |
 | otherwise | Übergabe |
 
+The optional *Zahlung* step is shown in the portal's step list (status only) but never sets the current step.
+
 So once the mediator confirms the pre-inspection, the contract fields (e.g. the Ausweisnummer) appear in the portal by themselves. The mediator doesn't decide when the applicant is asked; see [Planned](#planned).
 
 ## Editing

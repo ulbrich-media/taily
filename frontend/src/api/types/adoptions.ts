@@ -31,6 +31,11 @@ export interface AdoptionBaseResource {
   pre_inspection_notes: string
   // The mediator's confirmation that closes the step.
   pre_inspection_confirmed_at: string | null
+  // Payment step (optional): the Schutzgebühr
+  payment_received: boolean
+  // Euro, null until entered.
+  payment_amount: number | null
+  payment_notes: string
   // Contract step
   contract_signed: boolean
   contract_signed_at: string | null
@@ -38,6 +43,7 @@ export interface AdoptionBaseResource {
   handed_over_at: string | null
   // Computed step statuses
   pre_inspection_status: AdoptionStepStatus
+  payment_status: AdoptionStepStatus
   contract_status: AdoptionStepStatus
   transport_status: AdoptionStepStatus
   handover_status: AdoptionStepStatus

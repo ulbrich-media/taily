@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
 import { Route as InternalNotesRoute } from '@/routes/admin/_authenticated/adoptions/$adoptionId/adoption/internal-notes'
+import { Route as PaymentRoute } from '@/routes/admin/_authenticated/adoptions/$adoptionId/adoption/payment'
 import { Route as PreInspectionRoute } from '@/routes/admin/_authenticated/adoptions/$adoptionId/adoption/pre-inspection'
 import { Route as NewInspectionRoute } from '@/routes/admin/_authenticated/adoptions/$adoptionId/adoption/new-inspection'
 import { Route as ContractRoute } from '@/routes/admin/_authenticated/adoptions/$adoptionId/adoption/contract'
@@ -275,6 +276,15 @@ function RouteComponent() {
     </Button>
   )
 
+  const editPaymentAction = (
+    <Button size="sm" variant="outline" asChild>
+      <PaymentRoute.Link params={{ adoptionId }}>
+        <Edit />
+        Bearbeiten
+      </PaymentRoute.Link>
+    </Button>
+  )
+
   const newInspectionAction = (
     <Button size="sm" variant="outline" asChild>
       <NewInspectionRoute.Link params={{ adoptionId }}>
@@ -344,6 +354,7 @@ function RouteComponent() {
         declineAction={declineAction}
         reopenAction={reopenAction}
         editPreInspectionAction={editPreInspectionAction}
+        editPaymentAction={editPaymentAction}
         newInspectionAction={newInspectionAction}
         assignTransportAction={assignTransportAction}
         removeTransportAction={removeTransportAction}

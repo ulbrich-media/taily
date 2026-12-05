@@ -223,6 +223,7 @@ describe('CaseFileView and CaseFileSummaryCard', () => {
     checklists: {
       application: checklist('application'),
       pre_inspection: checklist('pre_inspection'),
+      payment: checklist('payment'),
       contract: checklist('contract', 1),
       transport: checklist('transport', 1),
       handover: checklist('handover', 1),

@@ -82,6 +82,13 @@ export function AdoptionListFilters({
             onChange({ pre_inspection_status }),
         }),
         defineGroup({
+          key: 'payment_status',
+          label: 'Zahlung',
+          options: stepStatusOptions,
+          value: search.payment_status,
+          onChange: (payment_status) => onChange({ payment_status }),
+        }),
+        defineGroup({
           key: 'contract_status',
           label: 'Vertrag',
           options: stepStatusOptions,
