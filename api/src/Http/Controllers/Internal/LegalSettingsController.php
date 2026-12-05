@@ -48,9 +48,7 @@ class LegalSettingsController extends Controller
             '*.url.regex' => 'Bitte gib eine gültige URL an, die mit http:// oder https:// beginnt.',
         ]);
 
-        foreach (LegalDocuments::DOCUMENTS as $document) {
-            $legal->save($document, $validated[$document]);
-        }
+        $legal->saveAll($validated);
 
         return response()->json([
             'message' => 'Rechtliche Texte gespeichert.',

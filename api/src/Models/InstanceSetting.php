@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Configuration of the Taily instance as key/value pairs with a JSON value,
- * one row per setting (e.g. the legal documents).
+ * one row per setting (e.g. the legal documents, the export mapping).
  */
 class InstanceSetting extends Model
 {

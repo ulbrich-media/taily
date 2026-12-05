@@ -3,12 +3,12 @@
 namespace Taily\Support\Tiervermittlung;
 
 use Illuminate\Support\Collection;
-use Taily\Models\ExportSetting;
+use Taily\Models\InstanceSetting;
 
 /**
  * Which free-text compatibility words (`AnimalTrait` of type
  * `compatibility`) stand for which of the platform's normalized
- * `compatibleWith` options. Stored in `export_settings`.
+ * `compatibleWith` options. Stored in `instance_settings`.
  */
 class CompatibilityMapping
 {
@@ -34,7 +34,7 @@ class CompatibilityMapping
             return $this->loaded;
         }
 
-        $stored = ExportSetting::where('key', self::KEY)->first()?->value;
+        $stored = InstanceSetting::where('key', self::KEY)->first()?->value;
 
         return $this->loaded = is_array($stored) ? $this->normalize($stored) : self::DEFAULTS;
     }
@@ -47,7 +47,7 @@ class CompatibilityMapping
     {
         $normalized = $this->normalize($mapping);
 
-        ExportSetting::updateOrCreate(['key' => self::KEY], ['value' => $normalized]);
+        InstanceSetting::updateOrCreate(['key' => self::KEY], ['value' => $normalized]);
 
         return $this->loaded = $normalized;
     }

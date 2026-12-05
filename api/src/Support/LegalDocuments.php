@@ -2,6 +2,7 @@
 
 namespace Taily\Support;
 
+use Illuminate\Support\Facades\DB;
 use Taily\Models\InstanceSetting;
 use Taily\Support\RichText\RichText;
 use Taily\Support\RichText\RichTextField;
@@ -62,6 +63,20 @@ class LegalDocuments
         InstanceSetting::updateOrCreate(['key' => $this->key($document)], ['value' => $value]);
 
         return $value;
+    }
+
+    /**
+     * Saves all documents or none: the form submits them as one unit.
+     *
+     * @param  array<string, array<string, mixed>>  $inputs  validated input per document
+     */
+    public function saveAll(array $inputs): void
+    {
+        DB::transaction(function () use ($inputs): void {
+            foreach (self::DOCUMENTS as $document) {
+                $this->save($document, $inputs[$document]);
+            }
+        });
     }
 
     /**
