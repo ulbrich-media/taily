@@ -40,6 +40,10 @@ reviews:
         - Empty-string defaults must be set in the model via `protected $attributes`, not via `->default('')` in the migration.
         - Flag any seeder or factory that sets a string field to `null` where the column is non-nullable.
 
+        **Self-contained migrations** (`docs/coding-patterns/self-contained-migrations.md`):
+        - Flag any new migration that uses application code: models, enums, casts, services or constants from `api/src/` (`use Taily\...`). Migrations use `Schema`, `DB::table()` and literal values; needed logic is copied into the migration.
+        - Flag any change to a migration that already exists on the base branch. Changes go into a new migration.
+
         **List views** (`docs/coding-patterns/list-views.md`):
         - Large lists (adoptions, animals, people) must paginate, sort, filter and search on the server via `page`, `per_page`, `sort`, `filter[...]` and `search`. Flag any such index endpoint that returns an unpaginated `->get()` or any frontend code that sorts/filters/searches the full list client-side.
         - Sort keys and filter names must be whitelisted in a FormRequest. Flag any `orderBy($request->input(...))` or `where($request->input(...))` that uses client input as a column name.

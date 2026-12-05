@@ -5,15 +5,15 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextConverter;
-use Taily\Support\RichText\RichTextField;
-use Taily\Support\RichText\RichTextRenderer;
 
 /**
  * Info Blocks ("Hinweise") get a rich text `content`; their plain-text label
  * becomes the content, and the label stays as a short name for the
  * catalogue. Every other field's content is `''`.
+ *
+ * Self-contained (docs/coding-patterns/self-contained-migrations.md): the
+ * plain text → Tiptap document conversion is written out here instead of
+ * using the application's rich text classes.
  */
 return new class extends Migration
 {
@@ -23,11 +23,9 @@ return new class extends Migration
             $table->mediumText('content')->nullable()->after('help');
         });
 
-        $converter = new RichTextConverter;
-
-        DB::table('field_definitions')->where('type', 'info')->orderBy('id')->each(function ($row) use ($converter) {
+        DB::table('field_definitions')->where('type', 'info')->orderBy('id')->each(function ($row) {
             DB::table('field_definitions')->where('id', $row->id)->update([
-                'content' => RichText::encode($converter->fromPlainText((string) $row->label, RichTextField::AdoptionFieldInfo)),
+                'content' => $this->toDocument((string) $row->label),
                 'label' => Str::limit((string) $row->label, 120),
             ]);
         });
@@ -42,20 +40,63 @@ return new class extends Migration
     /** The text goes back into the label, as far as it fits. */
     public function down(): void
     {
-        $renderer = new RichTextRenderer;
-
-        DB::table('field_definitions')->where('type', 'info')->orderBy('id')->each(function ($row) use ($renderer) {
-            $doc = RichText::parse($row->content);
-
-            if ($doc !== null) {
-                DB::table('field_definitions')->where('id', $row->id)->update([
-                    'label' => Str::limit($renderer->toText($doc, RichTextField::AdoptionFieldInfo), 255),
-                ]);
-            }
+        DB::table('field_definitions')->where('type', 'info')->where('content', '!=', '')->orderBy('id')->each(function ($row) {
+            DB::table('field_definitions')->where('id', $row->id)->update([
+                'label' => Str::limit($this->toText((string) $row->content), 255),
+            ]);
         });
 
         Schema::table('field_definitions', function (Blueprint $table) {
             $table->dropColumn('content');
         });
+    }
+
+    /**
+     * Plain text as a document: blank lines split paragraphs, single line
+     * breaks become hard breaks. Empty text stays `''`.
+     */
+    private function toDocument(string $text): string
+    {
+        $paragraphs = [];
+
+        foreach (preg_split('/\R\h*\R/u', trim($text)) ?: [] as $paragraph) {
+            $nodes = [];
+
+            foreach (preg_split('/\R/u', trim($paragraph)) ?: [] as $index => $line) {
+                if ($index > 0) {
+                    $nodes[] = ['type' => 'hardBreak'];
+                }
+
+                if (trim($line) !== '') {
+                    $nodes[] = ['type' => 'text', 'text' => trim($line)];
+                }
+            }
+
+            if ($nodes !== []) {
+                $paragraphs[] = ['type' => 'paragraph', 'content' => $nodes];
+            }
+        }
+
+        return $paragraphs === []
+            ? ''
+            : json_encode(['type' => 'doc', 'content' => $paragraphs], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** The text of a document: paragraphs separated by blank lines. */
+    private function toText(string $json): string
+    {
+        $text = function (array $node) use (&$text): string {
+            return match ($node['type'] ?? null) {
+                'text' => (string) ($node['text'] ?? ''),
+                'hardBreak' => "\n",
+                default => implode('', array_map($text, $node['content'] ?? [])),
+            };
+        };
+
+        $doc = json_decode($json, true);
+
+        return is_array($doc)
+            ? trim(implode("\n\n", array_map($text, $doc['content'] ?? [])))
+            : '';
     }
 };
