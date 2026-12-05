@@ -31,6 +31,7 @@ These patterns ensure maintainability through similar approaches and can keep co
 - [Remove What a Change Replaces](remove-what-a-change-replaces.md) — Delete unused pages, props, helpers, routes in the same PR
 - [Reuse UI Building Blocks](reuse-ui-building-blocks.md) — Existing components and helpers, with paths
 - [Route Hooks and Components](route-hooks-and-components.md) — Data loading patterns
+- [Self-contained Migrations](self-contained-migrations.md) — Only `Schema`, `DB::table()` and literals; released migrations are never edited
 - [shadcn As They Are](shadcn-as-is.md) — No custom styles on shadcn components; check overrides apply
 - [Tokens](tokens.md) — `HasAccessToken` trait vs. self-contained token models
 

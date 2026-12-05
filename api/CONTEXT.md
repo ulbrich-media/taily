@@ -129,7 +129,7 @@ _Avoid_: Rule, Dependency, Logic
 **Field Group**: A titled section that orders Field Definitions and Info Blocks. Groups decide *where* a field appears; `collect_at`/`required_for` decide *when*.
 _Avoid_: Section, Page, Tab
 
-**Info Block**: Informative text placed inside a Field Group. Collects no data.
+**Info Block**: Informative rich text placed inside a Field Group; at the start of a group it reads as the group's description. Its label only names it in the catalogue. Collects no data.
 _Avoid_: Heading field, Hint field
 
 **Field Value**: The current value of one Field Definition for one Adoption, with its review status. History lives in the Audit Trail.

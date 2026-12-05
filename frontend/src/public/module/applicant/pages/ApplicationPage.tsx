@@ -10,6 +10,7 @@ import {
 } from '@/shadcn/components/ui/card'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Button } from '@/shadcn/components/ui/button'
+import { ApiValidationError } from '@/lib/api'
 import { getApplicationFormQuery } from '../api/queries'
 import { submitApplication } from '../api/requests'
 import { ApplicantCaseFileForm } from '../components/ApplicantCaseFileForm'
@@ -83,9 +84,16 @@ export function ApplicationPage({ animalId }: { animalId: string }) {
             const response = await submitApplication(animalId, values)
             setSent(response.message)
           } catch (exception) {
-            setError(
-              'Bitte prüfe deine Angaben – bei einigen Feldern fehlt noch etwas.'
-            )
+            // Field errors are marked on the fields (and focused); anything
+            // else – throttling, a server error, no connection – is said here.
+            const hasFieldErrors =
+              exception instanceof ApiValidationError &&
+              Object.keys(exception.errors ?? {}).length > 0
+            if (!hasFieldErrors) {
+              setError(
+                'Die Bewerbung konnte nicht gesendet werden. Bitte versuch es noch einmal.'
+              )
+            }
             throw exception
           }
         }}

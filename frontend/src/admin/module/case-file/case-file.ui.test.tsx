@@ -33,6 +33,7 @@ function field(overrides: Partial<CaseFileField>): CaseFileField {
     key: 'field',
     label: 'Feld',
     help: '',
+    content: null,
     type: 'text',
     options: null,
     built_in: false,
@@ -58,7 +59,6 @@ function field(overrides: Partial<CaseFileField>): CaseFileField {
 const homeGroup: CaseFileGroup = {
   id: 'home',
   title: 'Wohnsituation',
-  intro: null,
   fields: [
     field({
       key: 'living_space_sqm',
@@ -141,7 +141,7 @@ describe('CaseFileGroupEditDialog', () => {
 
     expect(screen.queryByLabelText(/Größe des Gartens/)).toBeNull()
 
-    await userEvent.click(screen.getByLabelText('Ja'))
+    await userEvent.click(screen.getByRole('radio', { name: 'Ja' }))
 
     expect(screen.getByLabelText(/Größe des Gartens/)).toBeInTheDocument()
   })
@@ -153,7 +153,7 @@ describe('CaseFileGroupEditDialog', () => {
     })
     renderDialog()
 
-    await userEvent.click(screen.getByLabelText('Ja'))
+    await userEvent.click(screen.getByRole('radio', { name: 'Ja' }))
     await userEvent.type(screen.getByLabelText(/Größe des Gartens/), '300')
     await userEvent.click(screen.getByRole('button', { name: 'Speichern' }))
 
@@ -171,9 +171,9 @@ describe('CaseFileGroupEditDialog', () => {
     })
     renderDialog()
 
-    await userEvent.click(screen.getByLabelText('Ja'))
+    await userEvent.click(screen.getByRole('radio', { name: 'Ja' }))
     await userEvent.type(screen.getByLabelText(/Größe des Gartens/), '300')
-    await userEvent.click(screen.getByLabelText('Nein'))
+    await userEvent.click(screen.getByRole('radio', { name: 'Nein' }))
     await userEvent.click(screen.getByRole('button', { name: 'Speichern' }))
 
     expect(updateCaseFileMock).toHaveBeenCalledWith('a1', {
@@ -207,7 +207,6 @@ describe('CaseFileView and CaseFileSummaryCard', () => {
       {
         id: 'contract',
         title: 'Für den Vertrag',
-        intro: null,
         fields: [
           field({
             key: 'id_card_number',

@@ -100,8 +100,8 @@ The adoption's configurable data. Full description in [features/case-file.md](./
 
 | Table | Content |
 |---|---|
-| `field_groups` | Titled sections with an optional intro, ordered — per animal type |
-| `field_definitions` | The catalogue: key, type, group, `collect_at`, `required_for`, `requires_review`, `visible_to_applicant`, `visible_to_inspector`, `condition`, `applicant_attribute` (built-in fields); per animal type, keys unique per type |
+| `field_groups` | Titled sections, ordered — per animal type |
+| `field_definitions` | The catalogue: key, type, group, `content` (an Info Block's rich text), `collect_at`, `required_for`, `requires_review`, `visible_to_applicant`, `visible_to_inspector`, `condition`, `applicant_attribute` (built-in fields); per animal type, keys unique per type |
 | `adoption_field_values` | One row per adoption and field: current value (JSON), review status (`null` \| `pending` \| `confirmed` \| `rejected`), review note, reviewer and time |
 | `adoption_requirements` | Per-adoption overrides: require, waive or move a field's due step |
 

@@ -151,92 +151,97 @@ export function ComboSelect<T>({
         </button>
       </PopoverPrimitive.Trigger>
 
-      <PopoverPrimitive.Content
-        side="bottom"
-        align="start"
-        sideOffset={4}
-        onOpenAutoFocus={(e) => {
-          e.preventDefault()
-          searchRef.current?.focus()
-        }}
-        style={{ width: 'var(--radix-popover-trigger-width)' }}
-        className={cn(
-          'bg-popover/80 text-popover-foreground backdrop-blur-xl backdrop-saturate-200',
-          'data-[state=open]:animate-in data-[state=closed]:animate-out',
-          'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-          'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
-          'data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2',
-          'z-50 flex max-h-[min(20rem,var(--radix-popover-content-available-height,20rem))] flex-col overflow-hidden rounded-md border shadow-md'
-        )}
-      >
-        {/* Search row */}
-        <div className="shrink-0 border-b">
-          <div className="flex items-center px-1">
-            <input
-              ref={searchRef}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              placeholder="Suchen…"
-              className="placeholder:text-muted-foreground flex-1 bg-transparent px-2 py-2 text-sm outline-none"
-            />
-            {search && (
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => {
-                  setSearch('')
-                  searchRef.current?.focus()
-                }}
-                className="hover:bg-accent rounded-sm p-1"
-              >
-                <XIcon className="text-muted-foreground size-3.5" />
-              </button>
+      {/* Portaled like shadcn's Popover: a container-query ancestor (e.g.
+          FieldGroup) would otherwise offset the fixed positioning. */}
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault()
+            searchRef.current?.focus()
+          }}
+          style={{ width: 'var(--radix-popover-trigger-width)' }}
+          className={cn(
+            'bg-popover/80 text-popover-foreground backdrop-blur-xl backdrop-saturate-200',
+            'data-[state=open]:animate-in data-[state=closed]:animate-out',
+            'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+            'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+            'data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2',
+            'z-50 flex max-h-[min(20rem,var(--radix-popover-content-available-height,20rem))] flex-col overflow-hidden rounded-md border shadow-md'
+          )}
+        >
+          {/* Search row */}
+          <div className="shrink-0 border-b">
+            <div className="flex items-center px-1">
+              <input
+                ref={searchRef}
+                type="text"
+                autoComplete="off"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder="Suchen…"
+                className="placeholder:text-muted-foreground flex-1 bg-transparent px-2 py-2 text-sm outline-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => {
+                    setSearch('')
+                    searchRef.current?.focus()
+                  }}
+                  className="hover:bg-accent rounded-sm p-1"
+                >
+                  <XIcon className="text-muted-foreground size-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Item list */}
+          <div
+            role="listbox"
+            className="min-h-0 flex-1 scroll-py-1 overflow-y-auto p-1"
+          >
+            {filteredItems.length === 0 ? (
+              <div className="text-muted-foreground py-2 text-center text-sm">
+                Keine Ergebnisse
+              </div>
+            ) : (
+              filteredItems.map((item, index) => {
+                const itemValue = getItemValue(item)
+                const isSelected = itemValue === value
+                return (
+                  <button
+                    key={itemValue}
+                    ref={(el) => {
+                      itemRefs.current[index] = el
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelect(itemValue)}
+                    onKeyDown={(e) => handleItemKeyDown(e, index)}
+                    className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex items-center w-full relative text-left cursor-default gap-2 rounded-sm py-1.5 px-2 text-sm outline-none select-none"
+                  >
+                    <span className="flex-1">{renderListItem(item)}</span>
+                    <span
+                      className={cn('pointer-events-none', {
+                        'opacity-0': !isSelected,
+                      })}
+                    >
+                      <CheckIcon className="size-4" />
+                    </span>
+                  </button>
+                )
+              })
             )}
           </div>
-        </div>
-
-        {/* Item list */}
-        <div
-          role="listbox"
-          className="min-h-0 flex-1 scroll-py-1 overflow-y-auto p-1"
-        >
-          {filteredItems.length === 0 ? (
-            <div className="text-muted-foreground py-2 text-center text-sm">
-              Keine Ergebnisse
-            </div>
-          ) : (
-            filteredItems.map((item, index) => {
-              const itemValue = getItemValue(item)
-              const isSelected = itemValue === value
-              return (
-                <button
-                  key={itemValue}
-                  ref={(el) => {
-                    itemRefs.current[index] = el
-                  }}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelect(itemValue)}
-                  onKeyDown={(e) => handleItemKeyDown(e, index)}
-                  className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex items-center w-full relative text-left cursor-default gap-2 rounded-sm py-1.5 px-2 text-sm outline-none select-none"
-                >
-                  <span className="flex-1">{renderListItem(item)}</span>
-                  <span
-                    className={cn('pointer-events-none', {
-                      'opacity-0': !isSelected,
-                    })}
-                  >
-                    <CheckIcon className="size-4" />
-                  </span>
-                </button>
-              )
-            })
-          )}
-        </div>
-      </PopoverPrimitive.Content>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
   )
 }

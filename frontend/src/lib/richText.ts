@@ -20,7 +20,7 @@ export const RICH_TEXT_HEADING_LEVELS = [2, 3] as const
 
 export const richTextFeatures = {
   contractBody: ['bold', 'italic', 'heading', 'list'],
-  groupIntro: ['bold', 'italic', 'list', 'link'],
+  fieldInfo: ['bold', 'italic', 'list', 'link'],
   animalDescription: ['bold', 'italic', 'heading', 'list', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 

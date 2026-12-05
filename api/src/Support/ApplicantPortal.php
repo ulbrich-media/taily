@@ -317,7 +317,7 @@ class ApplicantPortal
      */
     /** The keys of a presented Case File field the applicant gets. */
     private const APPLICANT_FIELD_KEYS = [
-        'key', 'label', 'help', 'type', 'options', 'built_in', 'collect_at', 'required_for',
+        'key', 'label', 'help', 'content', 'type', 'options', 'built_in', 'collect_at', 'required_for',
         'effective_required_for', 'condition', 'applies', 'value', 'status',
     ];
 
@@ -334,6 +334,8 @@ class ApplicantPortal
                     // catalogue's internal flags stay with the mediator.
                     ->map(fn (array $field) => [
                         ...collect($field)->only(self::APPLICANT_FIELD_KEYS)->all(),
+                        // An Info Block's label only names it in the catalogue.
+                        ...($field['type'] === 'info' ? ['label' => ''] : []),
                         // Read-only in the portal: it is what the login is tied to.
                         'locked' => $lockEmail && $field['built_in'] && $field['key'] === 'email',
                     ])

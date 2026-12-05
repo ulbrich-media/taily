@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * sanitized for the field; empty stays `''`. A plain string that is not a
  * document becomes paragraphs, so callers can still assign text.
  *
- * Use as `RichTextCast::for(RichTextField::AdoptionFieldGroupIntro)`.
+ * Use as `RichTextCast::for(RichTextField::AdoptionFieldInfo)`.
  *
  * @implements CastsAttributes<RichTextValue|null, mixed>
  */

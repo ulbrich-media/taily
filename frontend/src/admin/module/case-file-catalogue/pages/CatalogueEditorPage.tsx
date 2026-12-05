@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shadcn/components/ui/card'
-import { RichTextView } from '@/components/field/RichTextView'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Button } from '@/shadcn/components/ui/button'
 import { Switch } from '@/shadcn/components/ui/switch'
@@ -101,10 +100,6 @@ export function CatalogueEditorPage({
           <Card key={group.id}>
             <CardHeader>
               <CardTitle>{group.title}</CardTitle>
-              <RichTextView
-                value={group.intro}
-                className="col-start-1 text-sm text-muted-foreground"
-              />
               <CardAction className="flex flex-wrap justify-end gap-1">
                 {renderGroupActions(group)}
               </CardAction>
@@ -208,14 +203,10 @@ function FieldSummary({
     return (
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{field.label}</span>
           <Badge variant="outline">Hinweis</Badge>
-          <span className="text-xs text-muted-foreground">
-            {stepSummary(field)}
-          </span>
         </div>
-        <p className="text-sm text-muted-foreground line-clamp-2">
-          {field.label}
-        </p>
+        <p className="text-xs text-muted-foreground">{stepSummary(field)}</p>
       </div>
     )
   }

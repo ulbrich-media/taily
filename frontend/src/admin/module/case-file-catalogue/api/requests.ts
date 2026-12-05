@@ -15,7 +15,6 @@ export interface CatalogueResponse {
 
 export interface FieldGroupRequest {
   title: string
-  intro: RichTextValue
 }
 
 export interface FieldDefinitionRequest {
@@ -24,6 +23,8 @@ export interface FieldDefinitionRequest {
   type?: CaseFileFieldType
   label: string
   help: string
+  // Only for Info Blocks: the text shown; their label only names them.
+  content?: RichTextValue
   field_group_id?: string
   collect_at: AdoptionStep
   required_for: AdoptionStep | null

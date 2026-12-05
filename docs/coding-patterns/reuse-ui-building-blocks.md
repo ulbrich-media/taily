@@ -12,7 +12,9 @@ Before writing a new component or helper, search `frontend/src/components/`, `fr
 | Any input that can show an error | `FormFieldWrapper` (renders `Field`, label, description, `FieldError`); never hand-build the `Field` structure | `frontend/src/components/form/FormFieldWrapper.tsx`, `frontend/src/shadcn/components/ui/field.tsx` |
 | Text input, optionally with copy button | `TextInput` with the `copyable` prop | `frontend/src/components/field/TextInput.tsx` |
 | Copy a value to the clipboard | `CopyButton` | `frontend/src/components/field/CopyButton.tsx` |
-| Date input | `DateInput` | `frontend/src/components/field/DateInput.tsx` |
+| Date input | `DateInput`; `DatePickerControl` where the label and error come from elsewhere | `frontend/src/components/field/DateInput.tsx` |
+| Country dropdown (searchable, ISO code, clear button) | `CountryInput`; `CountrySelectControl` where the label and error come from elsewhere | `frontend/src/components/field/CountrySelect.tsx` |
+| Country names and options | `countryName`, `COUNTRY_OPTIONS` | `frontend/src/lib/countries.ts` |
 | 2-column grid of the base forms | `FormGrid` | `frontend/src/components/form/FormGrid.tsx` |
 | Reset / cancel / save of a form | `FormFloatingActions` | `frontend/src/components/form/FormFloatingActions.tsx` |
 | Filterable list page (`description` is optional) | `ListPage` | `frontend/src/components/list/ListPage.tsx` |

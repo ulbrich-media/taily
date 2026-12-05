@@ -101,7 +101,7 @@ describe('RichTextEditor', () => {
     expect(screen.queryByRole('button', { name: 'Link' })).toBeNull()
     unmount()
 
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextFeatures.fieldInfo} />)
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
@@ -190,7 +190,7 @@ describe('RichTextEditor headings', () => {
 describe('RichTextEditor links', () => {
   it('inserts an e-mail link showing the address when no text is given', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextFeatures.fieldInfo} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -226,7 +226,7 @@ describe('RichTextEditor links', () => {
 
   it('switches the kind when a full link is pasted', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextFeatures.fieldInfo} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -240,7 +240,7 @@ describe('RichTextEditor links', () => {
 
   it('warns when the link text shows another address', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextFeatures.fieldInfo} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))

@@ -50,13 +50,13 @@ describe('AnimalFormBasic', () => {
       />
     )
 
-    const country = screen.getByRole('combobox', { name: /Aufenthaltsland/ })
+    const country = screen.getByRole('button', { name: 'Aufenthaltsland' })
     expect(country).toHaveTextContent('Rumänien')
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Aufenthaltsland entfernen' })
     )
-    expect(country).toHaveTextContent('Bitte wählen...')
+    expect(country).toHaveTextContent('Land wählen …')
     expect(
       screen.getByRole('button', { name: 'Aufenthaltsland entfernen' })
     ).toBeDisabled()

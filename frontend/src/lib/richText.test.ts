@@ -40,6 +40,6 @@ describe('richText helpers', () => {
 
   it('keeps contract bodies free of links', () => {
     expect(richTextFeatures.contractBody).not.toContain('link')
-    expect(richTextFeatures.groupIntro).not.toContain('heading')
+    expect(richTextFeatures.fieldInfo).not.toContain('heading')
   })
 })
