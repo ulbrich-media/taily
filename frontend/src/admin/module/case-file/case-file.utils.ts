@@ -4,6 +4,8 @@ import type {
   CaseFileField,
 } from '@/api/types/case-file'
 import { ADOPTION_STEP_LABELS } from '@/api/types/case-file'
+import { toApiDate, toDateFieldValue } from '@/components/field/DateInput.utils'
+import { countryName } from '@/lib/countries'
 
 export type CaseFileValues = Record<string, unknown>
 
@@ -90,7 +92,7 @@ export function formatValue(field: FieldShape, value: unknown): string {
           .filter(Boolean)
           .join(', '),
         [address.postal_code, address.city].filter(Boolean).join(' '),
-        address.country_code,
+        address.country_code && countryName(address.country_code),
       ]
         .filter(Boolean)
         .join(', ')
@@ -106,11 +108,38 @@ export function formatValue(field: FieldShape, value: unknown): string {
  */
 export function toApiValue(field: FieldShape, value: unknown): unknown {
   if (value === '' || value === undefined) return null
+  // Date inputs hold dd.MM.yyyy; an unparsable entry stays as is so
+  // validation reports it.
+  if (field.type === 'date' && typeof value === 'string') {
+    return /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? value
+      : (toApiDate(value) ?? value)
+  }
   if (field.type === 'integer' || field.type === 'number') {
     const number = Number(value)
     return Number.isNaN(number) ? value : number
   }
   return value
+}
+
+/**
+ * Splits off the Info Blocks a group starts with: they are shown in the
+ * group's header, like a description, the rest below it.
+ */
+export function splitLeadingInfo<F extends { type: string }>(
+  fields: F[]
+): { lead: F[]; rest: F[] } {
+  const index = fields.findIndex((field) => field.type !== 'info')
+  const end = index === -1 ? fields.length : index
+  return { lead: fields.slice(0, end), rest: fields.slice(end) }
+}
+
+/** Turns a stored value into what the form input holds. */
+export function toFormValue(field: FieldShape, value: unknown): unknown {
+  if (field.type === 'date' && typeof value === 'string') {
+    return toDateFieldValue(value) ?? ''
+  }
+  return value ?? ''
 }
 
 export function requirementLabel(field: CaseFileField): string {

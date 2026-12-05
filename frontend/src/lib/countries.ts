@@ -22,8 +22,8 @@ const COUNTRY_CODES = `
   .trim()
   .split(/\s+/)
 
-/** Listed first: most animals live in Germany. */
-const PREFERRED_COUNTRY = 'DE'
+/** Listed first: most animals and adopters live in the DACH region. */
+const PREFERRED_COUNTRIES = ['DE', 'AT', 'CH']
 
 const displayNames = new Intl.DisplayNames(['de'], { type: 'region' })
 
@@ -32,12 +32,15 @@ export function countryName(code: string): string {
 }
 
 /**
- * Every country as a select option with its German name, Germany first and
- * the rest alphabetically.
+ * Every country as a select option with its German name, Germany, Austria
+ * and Switzerland first and the rest alphabetically.
  */
 export const COUNTRY_OPTIONS: SelectOption[] = [
-  { value: PREFERRED_COUNTRY, label: countryName(PREFERRED_COUNTRY) },
-  ...COUNTRY_CODES.filter((code) => code !== PREFERRED_COUNTRY)
+  ...PREFERRED_COUNTRIES.map((code) => ({
+    value: code,
+    label: countryName(code),
+  })),
+  ...COUNTRY_CODES.filter((code) => !PREFERRED_COUNTRIES.includes(code))
     .map((code) => ({ value: code, label: countryName(code) }))
     .sort((a, b) => a.label.localeCompare(b.label, 'de')),
 ]

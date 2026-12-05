@@ -18,15 +18,15 @@ use Tiptap\Nodes\Text;
 /**
  * The fields that hold a rich text document, and what each one may contain.
  * This is the single source of truth for the allowed feature sets; the
- * frontend mirrors it in `richTextFeatures` (`groupIntro` is
- * AdoptionFieldGroupIntro) and RichTextFeatureParityTest guards both.
+ * frontend mirrors it in `richTextFeatures` (`fieldInfo` is
+ * AdoptionFieldInfo) and RichTextFeatureParityTest guards both.
  */
 enum RichTextField: string
 {
     case ContractBody = 'contract_body';
 
-    /** The intro of a field group in the adoption (case file) fields. */
-    case AdoptionFieldGroupIntro = 'adoption_field_group_intro';
+    /** The text of an Info Block ("Hinweis") in the adoption (case file) fields. */
+    case AdoptionFieldInfo = 'adoption_field_info';
     case AnimalDescription = 'animal_description';
 
     public const BOLD = 'bold';
@@ -52,7 +52,7 @@ enum RichTextField: string
         return match ($this) {
             // No links: the contract is rendered by dompdf/FPDI (ADR-013).
             self::ContractBody => [self::BOLD, self::ITALIC, self::HEADING, self::LIST],
-            self::AdoptionFieldGroupIntro => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
+            self::AdoptionFieldInfo => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
             self::AnimalDescription => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
         };
     }

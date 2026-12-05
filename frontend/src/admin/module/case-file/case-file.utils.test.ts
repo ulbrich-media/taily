@@ -5,7 +5,9 @@ import {
   formatValue,
   isPresent,
   toApiValue,
+  toFormValue,
   requirementLabel,
+  splitLeadingInfo,
 } from './case-file.utils'
 
 function field(overrides: Partial<CaseFileField>): CaseFileField {
@@ -13,6 +15,7 @@ function field(overrides: Partial<CaseFileField>): CaseFileField {
     key: 'field',
     label: 'Feld',
     help: '',
+    content: null,
     type: 'text',
     options: null,
     built_in: false,
@@ -129,7 +132,7 @@ describe('formatValue', () => {
         city: 'Köln',
         country_code: 'DE',
       })
-    ).toBe('Hauptstr. 1, 50667 Köln, DE')
+    ).toBe('Hauptstr. 1, 50667 Köln, Deutschland')
     expect(formatValue(hasGarden, null)).toBe('')
   })
 })
@@ -139,6 +142,37 @@ describe('toApiValue', () => {
     expect(toApiValue(gardenSize, '120')).toBe(120)
     expect(toApiValue(gardenSize, '')).toBeNull()
     expect(toApiValue(field({}), 'Text')).toBe('Text')
+  })
+})
+
+describe('dates', () => {
+  const birthday = field({ key: 'date_of_birth', type: 'date' })
+
+  it('shows a stored date as dd.MM.yyyy in the input', () => {
+    expect(toFormValue(birthday, '1990-04-01')).toBe('01.04.1990')
+    expect(toFormValue(birthday, null)).toBe('')
+  })
+
+  it('sends a typed date as ISO and keeps an unreadable one for validation', () => {
+    expect(toApiValue(birthday, '01.04.1990')).toBe('1990-04-01')
+    expect(toApiValue(birthday, '1990-04-01')).toBe('1990-04-01')
+    expect(toApiValue(birthday, '31.02.1990')).toBe('31.02.1990')
+    expect(toApiValue(birthday, null)).toBeNull()
+  })
+})
+
+describe('splitLeadingInfo', () => {
+  it('splits off the Info Blocks a group starts with', () => {
+    const intro = field({ key: 'intro', type: 'info' })
+    const name = field({ key: 'name' })
+    const later = field({ key: 'later', type: 'info' })
+
+    expect(splitLeadingInfo([intro, name, later])).toEqual({
+      lead: [intro],
+      rest: [name, later],
+    })
+    expect(splitLeadingInfo([name])).toEqual({ lead: [], rest: [name] })
+    expect(splitLeadingInfo([intro])).toEqual({ lead: [intro], rest: [] })
   })
 })
 

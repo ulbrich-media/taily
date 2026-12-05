@@ -46,7 +46,6 @@ const catalogue = {
     {
       id: 'about',
       title: 'Über dich',
-      intro: '',
       fields: [
         field('name', 'Name'),
         field('old_note', 'Alte Notiz', { archived_at: '2026-01-01' }),
@@ -55,7 +54,6 @@ const catalogue = {
     {
       id: 'home',
       title: 'Wohnen',
-      intro: '',
       fields: [
         field('has_garden', 'Garten vorhanden', { type: 'boolean' }),
         field('garden_size', 'Gartengröße', {

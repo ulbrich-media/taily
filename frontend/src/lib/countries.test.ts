@@ -7,10 +7,14 @@ describe('countries', () => {
     expect(countryName('GR')).toBe('Griechenland')
   })
 
-  it('lists Germany first and the rest alphabetically', () => {
-    expect(COUNTRY_OPTIONS[0]).toEqual({ value: 'DE', label: 'Deutschland' })
+  it('lists Germany, Austria and Switzerland first and the rest alphabetically', () => {
+    expect(COUNTRY_OPTIONS.slice(0, 3).map((option) => option.value)).toEqual([
+      'DE',
+      'AT',
+      'CH',
+    ])
 
-    const rest = COUNTRY_OPTIONS.slice(1).map((option) => option.label)
+    const rest = COUNTRY_OPTIONS.slice(3).map((option) => option.label)
     expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b, 'de')))
   })
 

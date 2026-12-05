@@ -10,19 +10,34 @@ import {
 } from '@/shadcn/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/shadcn/components/ui/radio-group'
 import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '@/shadcn/components/ui/toggle-group'
+import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
 } from '@/shadcn/components/ui/field'
 import { Badge } from '@/shadcn/components/ui/badge'
 import type { CaseFileAddress, CaseFileField } from '@/api/types/case-file'
 import { isFileField } from '../case-file.utils'
+import { RichTextView } from '@/components/field/RichTextView'
+import { DatePickerControl } from '@/components/field/DateInput'
+import { CountrySelectControl } from '@/components/field/CountrySelect'
 
 // What the input needs of a field — the applicant's forms get no more.
 export type CaseFileInputField = Pick<
   CaseFileField,
-  'key' | 'label' | 'help' | 'type' | 'options' | 'effective_required_for'
+  | 'key'
+  | 'label'
+  | 'help'
+  | 'content'
+  | 'type'
+  | 'options'
+  | 'effective_required_for'
 >
 
 interface CaseFileFieldInputProps<F extends CaseFileInputField> {
@@ -32,12 +47,44 @@ interface CaseFileFieldInputProps<F extends CaseFileInputField> {
   requirementText: (field: F) => string
 }
 
-const ADDRESS_PARTS: { key: keyof CaseFileAddress; label: string }[] = [
-  { key: 'street_line', label: 'Straße und Hausnummer' },
-  { key: 'street_line_additional', label: 'Adresszusatz' },
-  { key: 'postal_code', label: 'PLZ' },
-  { key: 'city', label: 'Ort' },
-  { key: 'country_code', label: 'Land' },
+// The parts in the usual German order; `span` places them in a 4-column grid
+// (PLZ narrow beside Ort). `autoComplete` lets browsers fill them in.
+const ADDRESS_PARTS: {
+  key: keyof CaseFileAddress
+  label: string
+  autoComplete: string
+  span: string
+}[] = [
+  {
+    key: 'street_line',
+    label: 'Straße und Hausnummer',
+    autoComplete: 'address-line1',
+    span: 'col-span-4',
+  },
+  {
+    key: 'street_line_additional',
+    label: 'Adresszusatz (optional)',
+    autoComplete: 'address-line2',
+    span: 'col-span-4',
+  },
+  {
+    key: 'postal_code',
+    label: 'PLZ',
+    autoComplete: 'postal-code',
+    span: 'col-span-4 min-[360px]:col-span-1',
+  },
+  {
+    key: 'city',
+    label: 'Ort',
+    autoComplete: 'address-level2',
+    span: 'col-span-4 min-[360px]:col-span-3',
+  },
+  {
+    key: 'country_code',
+    label: 'Land',
+    autoComplete: 'country',
+    span: 'col-span-4',
+  },
 ]
 
 /**
@@ -60,9 +107,10 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
 
   if (field.type === 'info') {
     return (
-      <p className="text-sm text-muted-foreground border-l-2 pl-3">
-        {field.label}
-      </p>
+      <RichTextView
+        value={field.content}
+        className="text-sm text-muted-foreground"
+      />
     )
   }
 
@@ -91,8 +139,12 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
           case 'boolean':
             return (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel>{label}</FieldLabel>
-                <RadioGroup
+                <FieldLabel id={`${name}-label`}>{label}</FieldLabel>
+                <ToggleGroup
+                  aria-labelledby={`${name}-label`}
+                  type="single"
+                  variant="outline"
+                  aria-invalid={fieldState.invalid}
                   value={
                     input.value === true
                       ? 'yes'
@@ -100,18 +152,18 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
                         ? 'no'
                         : ''
                   }
-                  onValueChange={(value) => input.onChange(value === 'yes')}
-                  className="flex gap-4"
+                  // Clicking the chosen answer again clears it: unanswered.
+                  onValueChange={(value) =>
+                    input.onChange(value === '' ? '' : value === 'yes')
+                  }
                 >
-                  <Field orientation="horizontal">
-                    <RadioGroupItem value="yes" id={`${name}-yes`} />
-                    <FieldLabel htmlFor={`${name}-yes`}>Ja</FieldLabel>
-                  </Field>
-                  <Field orientation="horizontal">
-                    <RadioGroupItem value="no" id={`${name}-no`} />
-                    <FieldLabel htmlFor={`${name}-no`}>Nein</FieldLabel>
-                  </Field>
-                </RadioGroup>
+                  <ToggleGroupItem value="yes" className="min-w-20">
+                    Ja
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="no" className="min-w-20">
+                    Nein
+                  </ToggleGroupItem>
+                </ToggleGroup>
                 {description}
                 {error}
               </Field>
@@ -144,8 +196,9 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
           case 'radio':
             return (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel>{label}</FieldLabel>
+                <FieldLabel id={`${name}-label`}>{label}</FieldLabel>
                 <RadioGroup
+                  aria-labelledby={`${name}-label`}
                   value={(input.value as string) ?? ''}
                   onValueChange={input.onChange}
                 >
@@ -186,41 +239,81 @@ export function CaseFileFieldInput<F extends CaseFileInputField>({
           case 'address': {
             const address = (input.value ?? {}) as Partial<CaseFileAddress>
             return (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel>{label}</FieldLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <FieldSet data-invalid={fieldState.invalid} className="gap-3">
+                <FieldLegend
+                  variant="label"
+                  className="flex items-center gap-2 font-medium"
+                >
+                  {label}
+                </FieldLegend>
+                {description}
+                <div className="grid grid-cols-4 gap-3">
                   {ADDRESS_PARTS.map((part) => (
-                    <Input
-                      key={part.key}
-                      aria-label={part.label}
-                      placeholder={part.label}
-                      value={address[part.key] ?? ''}
-                      onChange={(event) =>
-                        input.onChange({
-                          ...address,
-                          [part.key]: event.target.value,
-                        })
-                      }
-                    />
+                    <Field key={part.key} className={part.span}>
+                      <FieldLabel
+                        htmlFor={`${name}-${part.key}`}
+                        className="font-normal text-muted-foreground"
+                      >
+                        {part.label}
+                      </FieldLabel>
+                      {part.key === 'country_code' ? (
+                        <CountrySelectControl
+                          id={`${name}-${part.key}`}
+                          label={part.label}
+                          invalid={fieldState.invalid}
+                          value={address.country_code ?? ''}
+                          onChange={(code) =>
+                            input.onChange({ ...address, country_code: code })
+                          }
+                        />
+                      ) : (
+                        <Input
+                          id={`${name}-${part.key}`}
+                          autoComplete={part.autoComplete}
+                          aria-invalid={fieldState.invalid}
+                          value={address[part.key] ?? ''}
+                          onChange={(event) =>
+                            input.onChange({
+                              ...address,
+                              [part.key]: event.target.value,
+                            })
+                          }
+                        />
+                      )}
+                    </Field>
                   ))}
                 </div>
+                {error}
+              </FieldSet>
+            )
+          }
+
+          case 'date':
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                <DatePickerControl
+                  field={{
+                    name,
+                    value: (input.value as string | null) || null,
+                    onChange: input.onChange,
+                  }}
+                  fieldState={fieldState}
+                />
                 {description}
                 {error}
               </Field>
             )
-          }
 
           default: {
             const type =
               field.type === 'integer' || field.type === 'number'
                 ? 'number'
-                : field.type === 'date'
-                  ? 'date'
-                  : field.type === 'email'
-                    ? 'email'
-                    : field.type === 'phone'
-                      ? 'tel'
-                      : 'text'
+                : field.type === 'email'
+                  ? 'email'
+                  : field.type === 'phone'
+                    ? 'tel'
+                    : 'text'
             return (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={name}>{label}</FieldLabel>

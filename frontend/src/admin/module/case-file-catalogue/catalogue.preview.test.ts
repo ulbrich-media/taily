@@ -17,6 +17,7 @@ function field(overrides: Partial<CatalogueField>): CatalogueField {
     key: 'key',
     label: 'Feld',
     help: '',
+    content: null,
     type: 'text',
     options: null,
     built_in: false,
@@ -36,7 +37,6 @@ describe('previewFields', () => {
     {
       id: 'g',
       title: 'G',
-      intro: null,
       fields: [
         field({ key: 'a' }),
         field({ key: 'later', collect_at: 'contract' }),
@@ -48,7 +48,6 @@ describe('previewFields', () => {
     {
       id: 'empty',
       title: 'Leer',
-      intro: null,
       fields: [field({ key: 'x', collect_at: 'handover' })],
     },
   ]

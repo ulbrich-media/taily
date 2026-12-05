@@ -28,6 +28,7 @@ import { CaseFileFieldInput } from '@/admin/module/case-file/components/CaseFile
 import {
   stepLabel,
   type CaseFileValues,
+  splitLeadingInfo,
 } from '@/admin/module/case-file/case-file.utils'
 import {
   ADOPTION_STEPS,
@@ -165,34 +166,46 @@ export function CataloguePreview({ groups }: CataloguePreviewProps) {
               Für diese Auswahl gibt es keine Felder.
             </p>
           )}
-          {visibleGroups.map((group) => (
-            <Card key={group.id}>
-              <CardHeader>
-                <CardTitle>{group.title}</CardTitle>
-                <RichTextView
-                  value={group.intro}
-                  className="col-start-1 text-sm text-muted-foreground"
-                />
-              </CardHeader>
-              <CardContent>
-                <FieldGroup>
-                  {group.fields.map((field) => (
-                    <CaseFileFieldInput
-                      key={field.key}
-                      field={{
-                        ...field,
-                        effective_required_for: requiredAt(field, step),
-                      }}
-                      control={form.control as unknown as Control<FieldValues>}
-                      requirementText={(f) =>
-                        `Pflicht ab ${stepLabel(f.effective_required_for ?? step)}`
-                      }
-                    />
-                  ))}
-                </FieldGroup>
-              </CardContent>
-            </Card>
-          ))}
+          {visibleGroups.map((group) => {
+            const { lead, rest } = splitLeadingInfo(group.fields)
+            return (
+              <Card key={group.id}>
+                <CardHeader>
+                  <CardTitle>{group.title}</CardTitle>
+                  {lead.length > 0 && (
+                    <div className="col-start-1 space-y-2">
+                      {lead.map((info) => (
+                        <RichTextView
+                          key={info.key}
+                          value={info.content}
+                          className="text-sm text-muted-foreground"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  <FieldGroup>
+                    {rest.map((field) => (
+                      <CaseFileFieldInput
+                        key={field.key}
+                        field={{
+                          ...field,
+                          effective_required_for: requiredAt(field, step),
+                        }}
+                        control={
+                          form.control as unknown as Control<FieldValues>
+                        }
+                        requirementText={(f) =>
+                          `Pflicht ab ${stepLabel(f.effective_required_for ?? step)}`
+                        }
+                      />
+                    ))}
+                  </FieldGroup>
+                </CardContent>
+              </Card>
+            )
+          })}
           {visibleGroups.length > 0 && (
             <div className="flex justify-end gap-2">
               <Button type="submit">

@@ -10,9 +10,10 @@ use Taily\Support\RichText\RichTextField;
 use Taily\Support\RichText\RichTextRenderer;
 
 /**
- * Moves the three rich text fields to the Tiptap JSON document: the
- * Markdown fields (contract body, animal description) go through Markdown →
- * HTML → document, the plain-text group intro becomes paragraphs. The result
+ * Moves the rich text fields to the Tiptap JSON document: the Markdown
+ * fields (contract body, animal description) go through Markdown → HTML →
+ * document. (The field group intro it once converted was removed before
+ * Case Files were published.) The result
  * is sanitized for the field, so whatever it does not allow (links in a
  * contract body, for example) is flattened to text. Empty stays `''`.
  * Values that already are a document are skipped, so a rerun is harmless.
@@ -25,16 +26,12 @@ return new class extends Migration
     private const FIELDS = [
         ['contract_templates', 'body', RichTextField::ContractBody, true],
         ['animals', 'publish_description', RichTextField::AnimalDescription, true],
-        ['field_groups', 'intro', RichTextField::AdoptionFieldGroupIntro, false],
     ];
 
     public function up(): void
     {
         Schema::table('animals', function (Blueprint $table) {
             $table->mediumText('publish_description')->nullable()->change();
-        });
-        Schema::table('field_groups', function (Blueprint $table) {
-            $table->mediumText('intro')->change();
         });
 
         $converter = new RichTextConverter;
@@ -49,7 +46,7 @@ return new class extends Migration
     }
 
     /**
-     * Back to Markdown (plain text for the intro). Formatting the old format
+     * Back to Markdown. Formatting the old format
      * cannot hold is lost.
      */
     public function down(): void

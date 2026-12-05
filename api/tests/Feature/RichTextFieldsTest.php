@@ -4,11 +4,13 @@ namespace Taily\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Taily\Enums\UserRole;
 use Taily\Models\Animal;
 use Taily\Models\AnimalType;
 use Taily\Models\ContractTemplate;
+use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
 use Taily\Models\User;
 use Taily\Support\RichText\RichText;
@@ -80,41 +82,44 @@ class RichTextFieldsTest extends TestCase
         $this->as($this->admin)->putJson("/internal/animals/{$animal->id}", ['publish_description' => ['type' => 'paragraph']])->assertUnprocessable();
     }
 
-    public function test_a_group_intro_is_limited_by_its_plain_text_length(): void
+    private function storeInfo(FieldGroup $group, mixed $content): TestResponse
+    {
+        return $this->as($this->admin)->postJson("/internal/field-groups/{$group->id}/fields", [
+            'type' => 'info', 'key' => 'note', 'label' => 'Hinweis', 'collect_at' => 'application', 'content' => $content,
+        ]);
+    }
+
+    public function test_an_info_block_is_limited_by_its_plain_text_length(): void
     {
         $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
         $bold = fn (int $length) => RichText::doc(RichText::paragraph([RichText::text(str_repeat('a', $length), ['bold'])]));
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft', 'intro' => $bold(2001)])
-            ->assertUnprocessable()->assertJsonValidationErrors('intro');
+        $this->storeInfo($group, $bold(2001))->assertUnprocessable()->assertJsonValidationErrors('content');
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft', 'intro' => $bold(2000)])->assertSuccessful();
-        $this->assertSame($bold(2000), $group->fresh()->intro->toArray());
+        $this->storeInfo($group, $bold(2000))->assertSuccessful();
+        $this->assertSame($bold(2000), FieldDefinition::where('key', 'note')->sole()->content->toArray());
     }
 
     public function test_spaces_around_a_marked_word_are_kept(): void
     {
         $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
-        $intro = RichText::doc(RichText::paragraph([
+        $content = RichText::doc(RichText::paragraph([
             RichText::text('ob der Hund ein '),
             RichText::text('Match', ['bold']),
             RichText::text(' für dich ist'),
         ]));
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => ' Ankunft ', 'intro' => $intro])->assertSuccessful();
+        $this->storeInfo($group, $content)->assertSuccessful();
 
-        $this->assertSame($intro, $group->fresh()->intro->toArray());
-        $this->assertSame('Ankunft', $group->fresh()->title);
+        $this->assertSame($content, FieldDefinition::where('key', 'note')->sole()->content->toArray());
     }
 
-    public function test_a_group_intro_without_text_is_empty(): void
+    public function test_an_info_block_without_text_is_rejected(): void
     {
         $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft'])->assertSuccessful();
-
-        $this->assertSame('', DB::table('field_groups')->where('id', $group->id)->value('intro'));
-        $this->assertNull($group->fresh()->intro);
+        $this->storeInfo($group, RichText::doc(RichText::paragraph(' ')))->assertUnprocessable()->assertJsonValidationErrors('content');
+        $this->storeInfo($group, '')->assertUnprocessable()->assertJsonValidationErrors('content');
     }
 
     public function test_a_contract_body_has_no_links_and_is_limited_to_fifty_thousand_characters(): void
@@ -170,13 +175,11 @@ class RichTextFieldsTest extends TestCase
         $template = ContractTemplate::create(['animal_type_id' => $this->dogs->id, 'name' => 'V', 'title' => 'V']);
         $animal = $this->animal();
         $empty = $this->animal();
-        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
 
         // The values as the old code stored them.
         DB::table('contract_templates')->where('id', $template->id)->update(['body' => "## Bedingungen\n\nDas Tier wird **artgerecht** gehalten, siehe [hier](https://example.org)."]);
         DB::table('animals')->where('id', $animal->id)->update(['publish_description' => "Ein *lieber* Hund.\n\n- eins\n- zwei"]);
         DB::table('animals')->where('id', $empty->id)->update(['publish_description' => '']);
-        DB::table('field_groups')->where('id', $group->id)->update(['intro' => "Erste Zeile\nzweite Zeile\n\nNeuer Absatz"]);
 
         $migration = require database_path('migrations/2026_11_28_000000_convert_rich_text_fields_to_json.php');
         $migration->up();
@@ -192,17 +195,9 @@ class RichTextFieldsTest extends TestCase
         $this->assertSame("Ein *lieber* Hund.\n\n- eins\n- zwei", $animal->fresh()->publish_description->toMarkdown());
         $this->assertSame('', DB::table('animals')->where('id', $empty->id)->value('publish_description'));
 
-        $this->assertSame(
-            RichText::doc(
-                RichText::paragraph([RichText::text('Erste Zeile'), ['type' => 'hardBreak'], RichText::text('zweite Zeile')]),
-                RichText::paragraph('Neuer Absatz'),
-            ),
-            $group->fresh()->intro->toArray(),
-        );
-
-        $before = DB::table('field_groups')->pluck('intro', 'id')->all() + DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
+        $before = DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
         $migration->up();
-        $after = DB::table('field_groups')->pluck('intro', 'id')->all() + DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
+        $after = DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
 
         $this->assertSame($before, $after);
     }

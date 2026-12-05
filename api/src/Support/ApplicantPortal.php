@@ -317,7 +317,7 @@ class ApplicantPortal
      */
     /** The keys of a presented Case File field the applicant gets. */
     private const APPLICANT_FIELD_KEYS = [
-        'key', 'label', 'help', 'type', 'options', 'built_in', 'collect_at', 'required_for',
+        'key', 'label', 'help', 'content', 'type', 'options', 'built_in', 'collect_at', 'required_for',
         'effective_required_for', 'condition', 'applies', 'value', 'status',
     ];
 

@@ -13,7 +13,7 @@ class RichTextFeatureParityTest extends TestCase
 {
     private const FRONTEND_KEYS = [
         'contractBody' => RichTextField::ContractBody,
-        'groupIntro' => RichTextField::AdoptionFieldGroupIntro,
+        'fieldInfo' => RichTextField::AdoptionFieldInfo,
         'animalDescription' => RichTextField::AnimalDescription,
     ];
 

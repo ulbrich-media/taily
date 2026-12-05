@@ -11,7 +11,7 @@ Organizations configure which fields exist and when they are needed. Taily's cod
 | **Field Definition** | Feld | One configurable field: type, label, when it is asked, when it is required, who sees it |
 | **Built-in Field** | Standardfeld | A field for the applicant's identity and contact (name, email, address, …). Configurable, not deletable |
 | **Field Group** | Abschnitt | A titled section that orders fields and Info Blocks |
-| **Info Block** | Hinweis | Informative text placed between fields; collects no data |
+| **Info Block** | Hinweis | Informative rich text placed anywhere in a group; at the start it reads as the group's description. Collects no data |
 | **Field Value** | Angabe | The value of one field for one adoption |
 | **Requirement Override** | Anforderung | A mediator's per-adoption change: require, waive, or move a field's due step |
 | **Checklist** | Checkliste | Derived: what is missing or awaiting review for a step |
@@ -52,7 +52,7 @@ File types (`photo`, `video`, `document`) can be configured and required, but no
 
 ### Built-in fields
 
-Every catalogue contains the applicant's built-in fields: first name, last name, email, phone, date of birth and address (street, additional line, postal code, city, country as one field). Their group, position, steps and visibility are configurable like any other field; they cannot be archived, and their type is fixed. Name and email are always collected at application, because they identify the applicant. There is one phone field, for a mobile or a landline number.
+Every catalogue contains the applicant's built-in fields: first name, last name, email, phone, date of birth and address (street, additional line, postal code, city, country as one field; the country is picked from a list and stored as its two-letter code). Their group, position, steps and visibility are configurable like any other field; they cannot be archived, and their type is fixed. Name and email are always collected at application, because they identify the applicant. There is one phone field, for a mobile or a landline number.
 
 Their values are stored on the adoption, not as Field Values, because Taily relies on them: the full name in lists, mails and the contract; the email for linking adoptions and the portal; the address for the contract and searching. A correction applies to this adoption only — never to another adoption or a Person. The email is stored trimmed and lowercased.
 
@@ -92,11 +92,11 @@ An application alone can have 30 fields, plus more for pre-inspection, contract 
 - **Groups decide *where*** a field is shown — the same for every audience and every step.
 - **Steps decide *when*** a field is shown.
 
-Every form and view is "all groups, in order, filtered to the fields relevant here"; **groups that end up empty are hidden.** An organization structures its fields once, and every form follows from it. A group has a title, an optional intro text and a position.
+Every form and view is "all groups, in order, filtered to the fields relevant here"; **groups that end up empty are hidden.** An organization structures its fields once, and every form follows from it. A group has a title and a position. Text about a group is an Info Block (rich text): Info Blocks at the start of a group are shown in its header, like a description; others sit between the fields.
 
-Info Blocks are entries inside a group, ordered like fields. They are shown wherever their group is shown, and their *asked from* step controls from which step on they appear.
+Info Blocks are entries inside a group, ordered like fields. They are shown wherever their group is shown, and their *asked from* step controls from which step on they appear. An Info Block's label (*Bezeichnung (intern)*) only names it in the catalogue; applicants see just its text.
 
-What an organization can customize: groups (title, intro, order), which group each field is in, field order inside a group, and Info Blocks anywhere. Not customizable: per-audience layouts. The applicant, mediator and inspector see the same structure, filtered differently.
+What an organization can customize: groups (title, order), which group each field is in, field order inside a group, and Info Blocks anywhere. Not customizable: per-audience layouts. The applicant, mediator and inspector see the same structure, filtered differently.
 
 ### Example catalogue (dog adoption)
 
@@ -240,7 +240,7 @@ The adoption page has three tabs: **Übersicht**, **Angaben**, **Verlauf**. The 
 
 ### Applicant — application form and portal
 
-- The **application form** shows every group with fields asked at application on one page, each group as a card with its intro and Info Blocks. See [adoption.md](./adoption.md#application).
+- The **application form** shows every group with fields asked at application on one page, each group as a card with its Info Blocks. See [adoption.md](./adoption.md#application).
 - The **portal** shows the same groups, editable, for the fields up to the current step, with the open items at the top. See [applicant-portal.md](./applicant-portal.md).
 - Fields with a condition appear and disappear while the applicant types.
 
