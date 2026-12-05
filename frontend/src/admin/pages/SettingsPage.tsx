@@ -5,6 +5,7 @@ import {
   Building2,
   ClipboardList,
   PawPrint,
+  Scale,
   Upload,
 } from 'lucide-react'
 import {
@@ -22,6 +23,7 @@ interface SettingsPageProps {
   organizationsAction: ReactNode
   formTemplatesAction: ReactNode
   exportAction: ReactNode
+  legalAction: ReactNode
   breadcrumb?: ReactNode
 }
 
@@ -31,6 +33,7 @@ export function SettingsPage({
   organizationsAction,
   formTemplatesAction,
   exportAction,
+  legalAction,
   breadcrumb,
 }: SettingsPageProps) {
   const { isAdmin } = useAuth()
@@ -94,6 +97,14 @@ export function SettingsPage({
             description:
               'Lege fest, wie Verträglichkeiten exportiert werden, und sieh dir den Status des Exports an.',
             actions: exportAction,
+          },
+          {
+            icon: Scale,
+            title: 'Rechtliches',
+            subtitle: 'Datenschutz & Impressum',
+            description:
+              'Hinterlege Datenschutzerklärung und Impressum als Text oder als Link zu einer externen Seite.',
+            actions: legalAction,
           },
         ]}
       />

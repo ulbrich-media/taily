@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   useSuspenseQuery,
   useMutation,
@@ -72,9 +72,16 @@ interface ConsentCheckboxProps {
   name: FieldPath<SignFormData>
   control: Control<SignFormData>
   label: string
+  /** Shown below the checkbox row, outside the label (e.g. a link). */
+  helper?: ReactNode
 }
 
-function ConsentCheckbox({ name, control, label }: ConsentCheckboxProps) {
+function ConsentCheckbox({
+  name,
+  control,
+  label,
+  helper,
+}: ConsentCheckboxProps) {
   return (
     <Controller
       name={name}
@@ -92,6 +99,7 @@ function ConsentCheckbox({ name, control, label }: ConsentCheckboxProps) {
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </FieldContent>
           </Field>
+          {helper && <div className="pl-7 text-sm">{helper}</div>}
         </Field>
       )}
     />
@@ -236,6 +244,17 @@ export function ContractSignPage({ token }: ContractSignPageProps) {
                   name="privacy_policy_accepted"
                   control={form.control}
                   label="Ich akzeptiere die Datenschutzerklärung."
+                  helper={
+                    <Button variant="link" asChild className="h-auto p-0">
+                      <a
+                        href="/datenschutz"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Datenschutzerklärung lesen <ExternalLink />
+                      </a>
+                    </Button>
+                  }
                 />
 
                 <ConsentCheckbox
@@ -256,6 +275,14 @@ export function ContractSignPage({ token }: ContractSignPageProps) {
               </Button>
             </CardFooter>
           </Card>
+
+          <p className="text-center text-sm">
+            <Button variant="link_subtle" asChild>
+              <a href="/impressum" target="_blank" rel="noopener noreferrer">
+                Impressum
+              </a>
+            </Button>
+          </p>
         </div>
       </form>
 

@@ -140,6 +140,10 @@ A user is anyone with credentials for logging into the admin application. Users 
 
 Applicants and inspectors have no user account. They get token-based access: the pre-inspection page, the contract signing pages, and the applicant portal (by email and magic link).
 
+## Instance settings
+
+Configuration of the Taily instance as key/value pairs with a JSON value (table `instance_settings`). Today it holds the two legal documents (`legal.privacy`, `legal.imprint`). See [features/legal-documents.md](./features/legal-documents.md).
+
 ## Under review
 
 The **form builder** (form templates, versions, submissions) has no consumer at the moment. Its future depends on how custom fields on the animal are built (see [features/form-templates.md](./features/form-templates.md#future-of-the-form-builder)).
