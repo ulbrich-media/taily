@@ -34,14 +34,12 @@ describe('DocumentList', () => {
     )
 
     expect(screen.getByText('impfpass.pdf')).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Öffnen' })).toHaveAttribute(
-      'href',
-      document.url
-    )
-    expect(screen.getByRole('link', { name: 'Herunterladen' })).toHaveAttribute(
-      'href',
-      document.download_url
-    )
+    expect(
+      screen.getByRole('link', { name: 'Öffnen: impfpass.pdf (neuer Tab)' })
+    ).toHaveAttribute('href', document.url)
+    expect(
+      screen.getByRole('link', { name: 'Herunterladen: impfpass.pdf' })
+    ).toHaveAttribute('href', document.download_url)
   })
 
   it('deletes only after confirmation', async () => {
@@ -55,7 +53,7 @@ describe('DocumentList', () => {
     )
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Dokument löschen' })
+      screen.getByRole('button', { name: 'Dokument löschen: impfpass.pdf' })
     )
     expect(onDelete).not.toHaveBeenCalled()
 
@@ -70,7 +68,10 @@ describe('DocumentList', () => {
     )
     const file = new File(['%PDF'], 'a.pdf', { type: 'application/pdf' })
 
-    await userEvent.upload(screen.getByLabelText('Dokumente auswählen'), file)
+    await userEvent.upload(
+      screen.getByLabelText('Dokumente auswählen', { selector: 'input' }),
+      file
+    )
 
     expect(onUpload).toHaveBeenCalledWith([file])
   })

@@ -23,6 +23,7 @@ import {
   Upload,
 } from 'lucide-react'
 import type { AnimalDocument } from '@/api/types/animals'
+import { formatApiDate } from '@/lib/dates.utils'
 import { formatFileSize } from './format-file-size'
 
 const DOCUMENT_ACCEPT = 'application/pdf,image/*'
@@ -69,6 +70,8 @@ export function DocumentList({
           accept={DOCUMENT_ACCEPT}
           multiple
           className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
           aria-label="Dokumente auswählen"
           onChange={handleFileChange}
           disabled={isUploading}
@@ -111,20 +114,24 @@ export function DocumentList({
                 <p className="truncate text-sm font-medium">{document.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatFileSize(document.size)} ·{' '}
-                  {new Date(document.created_at).toLocaleDateString('de-DE')}
+                  {formatApiDate(document.created_at)}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" size="icon" asChild>
                   <a href={document.url} target="_blank" rel="noreferrer">
                     <ExternalLink />
-                    <span className="sr-only">Öffnen</span>
+                    <span className="sr-only">
+                      Öffnen: {document.name} (neuer Tab)
+                    </span>
                   </a>
                 </Button>
                 <Button type="button" variant="outline" size="icon" asChild>
                   <a href={document.download_url}>
                     <Download />
-                    <span className="sr-only">Herunterladen</span>
+                    <span className="sr-only">
+                      Herunterladen: {document.name}
+                    </span>
                   </a>
                 </Button>
                 <AlertDialog>
@@ -140,7 +147,9 @@ export function DocumentList({
                       ) : (
                         <Trash2 />
                       )}
-                      <span className="sr-only">Dokument löschen</span>
+                      <span className="sr-only">
+                        Dokument löschen: {document.name}
+                      </span>
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent size="sm">

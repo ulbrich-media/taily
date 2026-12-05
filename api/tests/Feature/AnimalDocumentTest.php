@@ -5,6 +5,7 @@ namespace Taily\Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Taily\Models\Animal;
 use Taily\Models\AnimalType;
 use Taily\Models\User;
@@ -129,6 +130,42 @@ class AnimalDocumentTest extends TestCase
 
         $this->assertStringContainsString('signature=', $response->json('documents.0.url'));
         $this->assertStringContainsString('download=1', $response->json('documents.0.download_url'));
+    }
+
+    public function test_signed_urls_serve_inline_and_as_download(): void
+    {
+        Storage::fake('animal-documents');
+        $animal = $this->animal();
+        $animal->addMedia($this->pdf('Impfpaß Müller.pdf'))->toMediaCollection('documents');
+
+        $user = User::factory()->create(['name' => 'Tester', 'email' => 'tester'.uniqid().'@example.com']);
+        $detail = $this->actingAs($user)
+            ->withHeader('referer', 'http://localhost')
+            ->getJson("/internal/animals/{$animal->id}")
+            ->assertOk();
+
+        $inline = $this->actingAs($user)->get($detail->json('documents.0.url'))->assertOk();
+        $this->assertStringNotContainsString('attachment', (string) $inline->headers->get('Content-Disposition'));
+
+        $download = $this->actingAs($user)->get($detail->json('documents.0.download_url'))->assertOk();
+        $disposition = (string) $download->headers->get('Content-Disposition');
+        $this->assertStringContainsString('attachment', $disposition);
+        $this->assertStringContainsString("filename*=utf-8''Impfpa%C3%9F-M%C3%BCller.pdf", $disposition);
+
+        $tampered = str_replace('download=1', 'download=0', $detail->json('documents.0.download_url'));
+        $this->actingAs($user)->get($tampered)->assertForbidden();
+    }
+
+    public function test_documents_are_not_exposed_by_the_public_animal_api(): void
+    {
+        Storage::fake('animal-documents');
+        $animal = $this->animal(publish: true);
+        $media = $animal->addMedia($this->pdf())->toMediaCollection('documents');
+
+        Sanctum::actingAs(User::factory()->create(['name' => 'Tester', 'email' => 'tester@example.com']), ['animals:read:adoptable']);
+
+        $body = $this->getJson('/api/animals')->assertOk()->getContent();
+        $this->assertStringNotContainsString($media->uuid, $body);
     }
 
     public function test_documents_are_not_served_by_the_public_media_route(): void
