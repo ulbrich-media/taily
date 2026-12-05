@@ -18,7 +18,10 @@ class PublicMediaController extends Controller
         // Only Animal media is publicly accessible. Person media and any other
         // model's media must never be served here — return 404 for both cases
         // to avoid leaking that a UUID exists on a non-animal model.
-        if ($media->model_type !== Animal::class || ! $media->model?->do_publish) {
+        // The `documents` collection (vaccination IDs etc.) is internal only.
+        if ($media->model_type !== Animal::class
+            || $media->collection_name !== 'pictures'
+            || ! $media->model?->do_publish) {
             abort(404);
         }
 

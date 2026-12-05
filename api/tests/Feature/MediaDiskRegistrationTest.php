@@ -34,6 +34,7 @@ class MediaDiskRegistrationTest extends TestCase
         $disks = array_values(array_unique($disks));
 
         $this->assertContains('contract-signing-document', $disks);
+        $this->assertContains('animal-documents', $disks);
 
         foreach ($disks as $disk) {
             config(["filesystems.disks.{$disk}" => null]);

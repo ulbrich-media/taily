@@ -145,6 +145,7 @@ class Animal extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('pictures')->useDisk('animal-pictures');
+        $this->addMediaCollection('documents')->useDisk('animal-documents');
     }
 
     /**

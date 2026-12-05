@@ -20,6 +20,7 @@ use Taily\Http\Controllers\Internal\AdoptionController;
 use Taily\Http\Controllers\Internal\AdoptionPreInspectionController;
 use Taily\Http\Controllers\Internal\AdoptionRelatedController;
 use Taily\Http\Controllers\Internal\AnimalController;
+use Taily\Http\Controllers\Internal\AnimalDocumentController;
 use Taily\Http\Controllers\Internal\AnimalPictureController;
 use Taily\Http\Controllers\Internal\AnimalTypeController;
 use Taily\Http\Controllers\Internal\ApiTokenController;
@@ -185,6 +186,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/animals/{animal}/pictures', [AnimalPictureController::class, 'store']);
     Route::put('/animals/{animal}/pictures/reorder', [AnimalPictureController::class, 'reorder']);
     Route::delete('/animals/{animal}/pictures/{picture}', [AnimalPictureController::class, 'destroy']);
+    Route::post('/animals/{animal}/documents', [AnimalDocumentController::class, 'store']);
+    Route::delete('/animals/{animal}/documents/{document}', [AnimalDocumentController::class, 'destroy']);
 
     // Animal Types
     Route::get('/animal-types/{animalType}/trait-suggestions', [AnimalTypeController::class, 'traitSuggestions']);
