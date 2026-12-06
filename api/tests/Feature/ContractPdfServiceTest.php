@@ -308,6 +308,67 @@ class ContractPdfServiceTest extends TestCase
         $this->assertStringNotContainsString('Unterschrift', $text);
     }
 
+    public function test_render_body_includes_the_manual_signature_block_only_when_asked(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $without = $service->renderBody($adoption, $template);
+        $with = $service->renderBody($adoption, $template, true);
+
+        $this->assertStringNotContainsString('manual-signatures', $without);
+        $this->assertStringContainsString('class="manual-signatures"', $with);
+        $this->assertStringContainsString('Ort, Datum', $with);
+        $this->assertStringContainsString('Vermittler:in', $with);
+        $this->assertStringContainsString('Adoptant:in', $with);
+    }
+
+    public function test_generate_renders_the_manual_signature_block_only_when_asked(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $default = $this->extractText($service->generate($adoption, $template));
+        $manual = $this->extractText($service->generate($adoption, $template, withManualSignatures: true));
+
+        $this->assertStringNotContainsString('Ort, Datum', $default);
+        $this->assertStringContainsString('Ort, Datum', $manual);
+        $this->assertStringContainsString('Unterschrift', $manual);
+    }
+
+    public function test_the_manual_signature_block_moves_whole_onto_a_new_page_when_it_does_not_fit(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $grewByOnePage = false;
+
+        // Sweep the body length so one run ends close enough to the bottom of
+        // a page that the block cannot share it.
+        for ($paragraphs = 1; $paragraphs <= 40; $paragraphs++) {
+            $template->update([
+                'body' => RichText::doc(...array_fill(0, $paragraphs, RichText::paragraph('Das Tier wird artgerecht gehalten und gepflegt.'))),
+            ]);
+            $template = $template->fresh();
+
+            $plain = $service->generate($adoption, $template);
+            $manual = $service->generate($adoption, $template, withManualSignatures: true);
+
+            $this->assertLessThanOrEqual($this->pageCount($plain) + 1, $this->pageCount($manual));
+            // However the block is placed, each of the two fields is printed once.
+            $this->assertSame(2, substr_count($this->extractText($manual), 'Ort, Datum'));
+
+            if ($this->pageCount($manual) === $this->pageCount($plain) + 1) {
+                $grewByOnePage = true;
+            }
+        }
+
+        $this->assertTrue($grewByOnePage, 'No body length pushed the signature block onto its own page.');
+    }
+
     /**
      * @return array{0: ContractSigningProcess, 1: string}
      */

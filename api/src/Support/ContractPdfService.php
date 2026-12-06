@@ -44,9 +44,9 @@ class ContractPdfService
      * means nothing can be silently dropped between the document that was
      * signed and the document that is delivered.
      */
-    public function generate(Adoption $adoption, ContractTemplate $template): string
+    public function generate(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures = false): string
     {
-        $pdf = $this->render($this->renderBody($adoption, $template));
+        $pdf = $this->render($this->renderBody($adoption, $template, $withManualSignatures));
         $pdf->render();
         $this->stampPageNumbers($pdf->getDomPDF());
 
@@ -61,9 +61,9 @@ class ContractPdfService
      * template debugging in a browser, where the edit-reload loop is a
      * fraction of a PDF render.
      */
-    public function renderBody(Adoption $adoption, ContractTemplate $template): string
+    public function renderBody(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures = false): string
     {
-        return view('taily::contracts.configured', $this->viewData($adoption, $template))->render();
+        return view('taily::contracts.configured', $this->viewData($adoption, $template, $withManualSignatures))->render();
     }
 
     /**
@@ -198,7 +198,7 @@ class ContractPdfService
      *
      * @return array<string, mixed>
      */
-    private function viewData(Adoption $adoption, ContractTemplate $template): array
+    private function viewData(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures): array
     {
         $adoption->load(['animal.animalType', 'animal.media', 'mediator.organization']);
 
@@ -207,6 +207,7 @@ class ContractPdfService
         return [
             'template' => $template,
             'adoption' => $adoption,
+            'manualSignatures' => $withManualSignatures,
             'sections' => $printout['sections'],
             'animalPhoto' => $printout['photo'] ? $this->animalPhotoDataUri($adoption->animal) : null,
             'body' => app(ContractTemplateService::class)->bodyHtml($template),

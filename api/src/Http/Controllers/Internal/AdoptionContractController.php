@@ -136,7 +136,10 @@ class AdoptionContractController extends Controller
         // archived since, which doesn't make the link invalid.
         $template = ContractTemplate::findOrFail($request->query('template'));
 
-        $pdf = $contractPdfService->generate($adoption, $template);
+        // The download is what gets printed and signed by hand, so it ends
+        // with the signature block. The frozen PDF the digital signing flow
+        // stores is rendered without it.
+        $pdf = $contractPdfService->generate($adoption, $template, withManualSignatures: true);
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
