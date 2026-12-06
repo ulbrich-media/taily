@@ -232,7 +232,8 @@ export function AdoptionStartContractSigningPage({
                   type="button"
                   variant="outline"
                   size="icon"
-                  aria-label="Vertragsvorschau als PDF öffnen"
+                  aria-label="Vertrag zur manuellen Unterschrift herunterladen (PDF)"
+                  title="Vertrag zur manuellen Unterschrift herunterladen (PDF)"
                   disabled={!selectedTemplate || previewMutation.isPending}
                   onClick={() => previewMutation.mutate(selectedTemplate)}
                 >

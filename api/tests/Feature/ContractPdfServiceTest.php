@@ -325,6 +325,76 @@ class ContractPdfServiceTest extends TestCase
         $this->assertStringNotContainsString('Unterschrift', $text);
     }
 
+    public function test_render_body_includes_the_manual_signature_block_only_when_asked(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $without = $service->renderBody($adoption, $template);
+        $with = $service->renderBody($adoption, $template, true);
+
+        $this->assertStringNotContainsString('manual-signatures', $without);
+        $this->assertStringContainsString('class="manual-signatures"', $with);
+        $this->assertStringContainsString('Ort, Datum', $with);
+        $this->assertStringContainsString('Vermittler:in', $with);
+        $this->assertStringContainsString('Adoptant:in', $with);
+    }
+
+    public function test_generate_renders_the_manual_signature_block_only_when_asked(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $default = $this->extractText($service->generate($adoption, $template));
+        $manual = $this->extractText($service->generate($adoption, $template, withManualSignatures: true));
+
+        $this->assertStringNotContainsString('Ort, Datum', $default);
+        $this->assertStringContainsString('Ort, Datum', $manual);
+        $this->assertStringContainsString('Unterschrift', $manual);
+    }
+
+    public function test_the_manual_signature_block_moves_whole_onto_a_new_page_when_it_does_not_fit(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $grewByOnePage = false;
+
+        // Sweep the body length so one run ends close enough to the bottom of
+        // a page that the block cannot share it.
+        for ($paragraphs = 1; $paragraphs <= 40; $paragraphs++) {
+            $template->update([
+                'body' => RichText::doc(...array_fill(0, $paragraphs, RichText::paragraph('Das Tier wird artgerecht gehalten und gepflegt.'))),
+            ]);
+            $template = $template->fresh();
+
+            $plain = $service->generate($adoption, $template);
+            $manual = $service->generate($adoption, $template, withManualSignatures: true);
+
+            $this->assertLessThanOrEqual($this->pageCount($plain) + 1, $this->pageCount($manual));
+            // However the block is placed, each of the two fields is printed once.
+            $this->assertSame(2, substr_count($this->extractText($manual), 'Ort, Datum'));
+
+            // The whole block (role label, both place/date lines and both
+            // signature captions) sits on one page, never split.
+            $withDate = array_filter($this->pageTexts($manual), fn (string $t) => str_contains($t, 'Ort, Datum'));
+            $this->assertCount(1, $withDate, "The \"Ort, Datum\" lines are split across pages (body of $paragraphs paragraphs).");
+            $blockText = reset($withDate);
+            $this->assertSame(2, substr_count($blockText, 'Ort, Datum'));
+            $this->assertGreaterThanOrEqual(2, substr_count($blockText, 'Unterschrift'));
+            $this->assertStringContainsString('Vermittler:in', $blockText);
+
+            if ($this->pageCount($manual) === $this->pageCount($plain) + 1) {
+                $grewByOnePage = true;
+            }
+        }
+
+        $this->assertTrue($grewByOnePage, 'No body length pushed the signature block onto its own page.');
+    }
+
     /**
      * @return array{0: ContractSigningProcess, 1: string}
      */
@@ -342,6 +412,25 @@ class ContractPdfServiceTest extends TestCase
         $signingService->recordAdopterSignature($process, 'Anna Übernehmerin', true, true, true);
 
         return [$process->fresh(), $unsigned];
+    }
+
+    /**
+     * The extracted text of every page, in page order.
+     *
+     * @return list<string>
+     */
+    private function pageTexts(string $pdf): array
+    {
+        // generate() re-imports every page with FPDI, which writes each page
+        // as a form XObject in page order. (Importing a single page again
+        // would drag the shared resources, and so every page, along.)
+        preg_match_all('/<<(?:(?!endobj).)*?\/Subtype\s*\/Form(?:(?!endobj).)*?>>\s*stream\r?\n(.*?)\r?\nendstream/s', $pdf, $matches);
+
+        $texts = array_map(fn (string $stream) => $this->extractText("stream\n{$stream}\nendstream"), $matches[1]);
+
+        $this->assertCount($this->pageCount($pdf), $texts, 'Expected one form XObject per page.');
+
+        return $texts;
     }
 
     private function pageCount(string $pdf): int
