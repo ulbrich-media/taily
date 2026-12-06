@@ -63,6 +63,7 @@ export function DocumentList({
   )
   const slides = imageDocuments.map((d) => ({
     src: d.url,
+    alt: d.name,
     download: d.download_url,
   }))
 

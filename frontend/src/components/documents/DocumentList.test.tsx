@@ -42,6 +42,52 @@ describe('DocumentList', () => {
     ).toHaveAttribute('href', document.download_url)
   })
 
+  it('opens images in the lightbox and PDFs in a new tab', async () => {
+    const png: AnimalDocument = {
+      ...document,
+      id: 'doc-2',
+      name: 'foto.png',
+      mime_type: 'image/png',
+      url: 'https://example.test/foto.png',
+    }
+    const jpg: AnimalDocument = {
+      ...document,
+      id: 'doc-3',
+      name: 'bild.jpg',
+      mime_type: 'image/jpeg',
+      url: 'https://example.test/bild.jpg',
+    }
+    render(
+      <DocumentList
+        documents={[document, png, jpg]}
+        onUpload={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+
+    expect(
+      screen.getByRole('link', { name: 'Öffnen: impfpass.pdf (neuer Tab)' })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: 'Ansehen: impfpass.pdf' })
+    ).not.toBeInTheDocument()
+    for (const name of ['foto.png', 'bild.jpg']) {
+      expect(
+        screen.getByRole('button', { name: `Ansehen: ${name}` })
+      ).toBeVisible()
+      expect(
+        screen.queryByRole('link', { name: `Öffnen: ${name} (neuer Tab)` })
+      ).not.toBeInTheDocument()
+    }
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ansehen: bild.jpg' })
+    )
+
+    const image = await screen.findByRole('img', { name: 'bild.jpg' })
+    expect(image).toHaveAttribute('src', jpg.url)
+  })
+
   it('deletes only after confirmation', async () => {
     const onDelete = vi.fn()
     render(
