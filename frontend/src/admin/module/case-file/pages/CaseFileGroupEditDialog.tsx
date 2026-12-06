@@ -132,7 +132,7 @@ export function CaseFileGroupEditDialog({
               {isRichTextEmpty(group.intro) ? (
                 'Angaben ergänzen oder korrigieren, z. B. nach einem Telefonat oder der Vorkontrolle.'
               ) : (
-                <RichTextView value={group.intro} />
+                <RichTextView value={group.intro} variant="card" />
               )}
             </div>
           </DialogDescription>

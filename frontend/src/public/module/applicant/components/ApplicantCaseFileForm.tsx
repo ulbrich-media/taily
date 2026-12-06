@@ -115,6 +115,7 @@ export function ApplicantCaseFileForm({
                 <CardTitle>{group.title}</CardTitle>
                 <RichTextView
                   value={group.intro}
+                  variant="card"
                   className="col-start-1 text-sm text-muted-foreground"
                 />
               </CardHeader>
