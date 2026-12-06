@@ -35,6 +35,7 @@ use Taily\Http\Controllers\Internal\FieldCatalogueController;
 use Taily\Http\Controllers\Internal\FormTemplateController;
 use Taily\Http\Controllers\Internal\InvitationController;
 use Taily\Http\Controllers\Internal\LegalSettingsController;
+use Taily\Http\Controllers\Internal\LetterheadSettingsController;
 use Taily\Http\Controllers\Internal\MediaController;
 use Taily\Http\Controllers\Internal\MedicalTestController;
 use Taily\Http\Controllers\Internal\OrganizationController;
@@ -64,6 +65,9 @@ use Taily\Http\Controllers\Internal\VaccinationController;
 
 // Media serve route (signed URL is the auth mechanism)
 Route::get('/media/{mediaUuid}', [MediaController::class, 'serve'])->name('media.serve');
+
+// Letterhead logo (signed URL is the auth mechanism)
+Route::get('/settings/letterhead/logo', [LetterheadSettingsController::class, 'logo'])->name('letterhead.logo');
 
 // Contract PDF download (signed URL is the auth mechanism; see AdoptionContractController::generate).
 // Rate-limited per signature (see TailyServiceProvider::registerRateLimiters)
@@ -229,6 +233,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Legal documents (data protection, imprint)
     Route::get('settings/legal', [LegalSettingsController::class, 'show']);
     Route::put('settings/legal', [LegalSettingsController::class, 'update']);
+
+    // Letterhead of the contract PDFs (POST: the logo is a multipart upload)
+    Route::get('settings/letterhead', [LetterheadSettingsController::class, 'show']);
+    Route::post('settings/letterhead', [LetterheadSettingsController::class, 'update']);
+    Route::get('settings/letterhead/preview', [LetterheadSettingsController::class, 'preview']);
 
     // People
     Route::apiResource('persons', PersonController::class);

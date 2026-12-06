@@ -4,6 +4,7 @@ namespace Taily\Support;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Taily\Models\InstanceSetting;
 use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRenderer;
@@ -92,6 +93,21 @@ class Letterhead
         InstanceSetting::updateOrCreate(['key' => self::KEY], ['value' => $value]);
 
         return $value;
+    }
+
+    /**
+     * A signed temporary URL (see docs/coding-patterns/media-urls.md) for the
+     * admin UI, or null without a stored logo file.
+     */
+    public function logoUrl(): ?string
+    {
+        $logo = $this->get()['logo'];
+
+        if ($logo === null || ! Storage::disk(self::DISK)->exists($logo)) {
+            return null;
+        }
+
+        return URL::temporarySignedRoute('letterhead.logo', now()->addHour(), ['file' => $logo]);
     }
 
     /**
