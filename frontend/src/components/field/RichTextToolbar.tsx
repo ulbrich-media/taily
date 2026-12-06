@@ -350,7 +350,7 @@ export function RichTextToolbar({
     <div
       role="toolbar"
       aria-label="Textformatierung"
-      className="sticky top-20 z-40 flex flex-wrap items-center gap-2 bg-background py-1"
+      className="flex flex-wrap items-center gap-2 bg-card py-1 md:sticky md:top-[74px] md:z-40"
     >
       {sections}
     </div>
