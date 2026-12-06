@@ -285,3 +285,116 @@ describe('RichTextEditor links', () => {
     )
   })
 })
+
+describe('RichTextEditor restricted single-block mode', () => {
+  function renderRestricted(maxLines = 3) {
+    function RestrictedHarness() {
+      const form = useForm<FormData>({ defaultValues: { text: '' } })
+      return (
+        <>
+          <RichTextEditor
+            name="text"
+            control={form.control}
+            label="Text"
+            features={richTextProfiles.letterhead_column}
+            maxLines={maxLines}
+          />
+          <Observer control={form.control} />
+        </>
+      )
+    }
+    return render(<RestrictedHarness />)
+  }
+
+  it('offers only bold, italic and link', async () => {
+    renderRestricted()
+    await screen.findByRole('toolbar')
+
+    expect(screen.getByRole('button', { name: 'Fett' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Kursiv' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Aufzählung' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
+  })
+
+  it('turns Enter into a line break and stops at the line limit', async () => {
+    const user = userEvent.setup()
+    renderRestricted(3)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.keyboard('a{Enter}b{Enter}c{Enter}d')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('line-counter')).toHaveTextContent(
+        '3 von 3 Zeilen'
+      )
+    )
+    expect(latest).toMatchObject({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'a' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'b' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'cd' },
+          ],
+        },
+      ],
+    })
+  })
+
+  it('merges pasted paragraphs into one block with line breaks', async () => {
+    const user = userEvent.setup()
+    renderRestricted(6)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.paste('eins\n\nzwei')
+
+    await waitFor(() => {
+      expect(latest).toMatchObject({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'eins' },
+              { type: 'hardBreak' },
+              { type: 'text', text: 'zwei' },
+            ],
+          },
+        ],
+      })
+    })
+  })
+
+  it('cuts a paste at the line limit', async () => {
+    const user = userEvent.setup()
+    renderRestricted(2)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.paste('1\n\n2\n\n3\n\n4')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('line-counter')).toHaveTextContent(
+        '2 von 2 Zeilen'
+      )
+    )
+    expect(latest).toMatchObject({
+      content: [
+        {
+          content: [
+            { type: 'text', text: '1' },
+            { type: 'hardBreak' },
+            { type: 'text', text: '2' },
+          ],
+        },
+      ],
+    })
+  })
+})

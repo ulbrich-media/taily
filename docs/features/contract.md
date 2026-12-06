@@ -183,8 +183,19 @@ The download button in the start-contract-signing dialog ("Vertrag zur manuellen
 
 See [ADR-020](../ADRs/ADR-020-manual-signature-block-at-render-time.md) for why the block is rendered with the contract instead of appended to the frozen PDF. The block is a render option (`withManualSignatures`) of the contract template, off by default. The frozen PDF that digital signing stores is rendered without it, so the block never ends up in the digitally signed document. An installation that overrides `contracts/configured.blade.php` ([ADR-013](../ADRs/ADR-013-contract-template-rendering.md)) includes `contracts/partials/manual-signatures.blade.php` itself to get the block.
 
+## Letterhead
+
+Admins set the letterhead of all generated contract PDFs on the settings page *Einstellungen → Briefkopf* (`LetterheadSettingsPage`, API `settings/letterhead`). It is one installation-wide setting (`InstanceSetting` key `letterhead`, read and written by `Taily\Support\Letterhead`) and is rendered by `contracts/layout.blade.php`, so the contract body and the signature appendix share it. Overriding the Blade file stays possible but is no longer the way to brand.
+
+- **Header** — an optional logo (PNG or JPG, at most 2 MB; stored on the `letterhead-logo` disk) and the organization name with an optional subtitle (slogan, group info) below it on the left, the document title and the page number on the right.
+- **Footer** — three always-present columns over the full width (left, centred, right-aligned); an unused column stays empty and keeps its slot. On desktop the settings page shows them side by side. Each column is one text block with bold, italic and links only; Enter inserts a line break, and a column has at most 6 lines (hard breaks + 1). The editor stops adding lines at the limit (`RichTextEditor` with `maxLines`), the backend rejects more (`RichTextProfile::LetterheadColumn`), and pasted paragraphs are merged into one block with line breaks. There is no cap on line length. The footer band has a fixed height for 6 lines.
+- **Empty state** — with nothing configured the letterhead is empty, with no placeholder text. The seeder sets a sample letterhead.
+- **Preview** — the *Vorschau-PDF* button renders a short sample through the real layout with the **saved** settings (unsaved form values are not used).
+- **Frozen PDFs** — already generated contracts keep their old letterhead ([ADR-013](../ADRs/ADR-013-contract-template-rendering.md)); the settings page says so. Only the signature appendix, rendered at completion, uses the current letterhead.
+- **Links** — stored and rendered in the HTML, but clickable in the PDF only once #401 lands (FPDI drops link annotations).
+- **Out of scope** — HTML letterheads, colors, more than 3 columns or 6 lines, underline, a letterhead PDF as background.
+
 ## Planned
 
-- **Header and footer settings** — logo and organization text configured once for all documents, instead of the shipped layout.
 - **Change warning** — if the applicant changes a printed field after the contract was generated, the mediator's change notification says so explicitly: the PDF keeps the old value.
 - **Contract in the portal** — a link to a pending signature, and the signed contract for download ([applicant-portal.md](./applicant-portal.md#planned)).

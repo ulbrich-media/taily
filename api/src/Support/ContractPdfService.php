@@ -301,15 +301,15 @@ class ContractPdfService
         $margin = 30.0;
         $topOffset = 31.5;
 
-        $text = 'Seite {PAGE_NUM} von {PAGE_COUNT}';
-        // {PAGE_NUM}/{PAGE_COUNT} are only substituted with the real
-        // numbers once every page exists, so the width is measured against
-        // a same-length placeholder to right-align consistently.
-        $textWidth = (float) $fontMetrics->getTextWidth('Seite 00 von 00', $font, $fontSize);
+        // A callback per page, so the width is measured against the real
+        // text and the stamp ends exactly at the right content edge (a
+        // fixed-width placeholder left a gap on pages with fewer digits).
+        $canvas->page_script(function (int $pageNumber, int $pageCount, $pageCanvas) use ($font, $fontSize, $margin, $topOffset, $fontMetrics): void {
+            $text = "Seite {$pageNumber} von {$pageCount}";
+            $textWidth = (float) $fontMetrics->getTextWidth($text, $font, $fontSize);
+            $x = (float) $pageCanvas->get_width() - $margin - $textWidth;
 
-        $x = (float) $canvas->get_width() - $margin - $textWidth;
-        $y = $topOffset;
-
-        $canvas->page_text($x, $y, $text, $font, $fontSize, [0.169, 0.165, 0.133]);
+            $pageCanvas->text($x, $topOffset, $text, $font, $fontSize, [0.169, 0.165, 0.133]);
+        });
     }
 }

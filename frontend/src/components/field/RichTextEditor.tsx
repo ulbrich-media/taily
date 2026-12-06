@@ -1,6 +1,11 @@
 import { useEffect, useMemo } from 'react'
 import type { FieldPath, FieldValues } from 'react-hook-form'
-import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import {
+  EditorContent,
+  useEditor,
+  useEditorState,
+  type Editor,
+} from '@tiptap/react'
 import Heading from '@tiptap/extension-heading'
 import StarterKit from '@tiptap/starter-kit'
 import {
@@ -18,6 +23,11 @@ import {
   type RichTextValue,
 } from '@/lib/richText.ts'
 import { RichTextToolbar } from './RichTextToolbar.tsx'
+import {
+  SingleBlockDocument,
+  countLines,
+  singleBlockBehavior,
+} from './richTextSingleBlock.ts'
 
 export interface RichTextEditorProps<
   TFieldValues extends FieldValues = FieldValues,
@@ -28,6 +38,11 @@ export interface RichTextEditorProps<
   'render'
 > {
   features: readonly RichTextFeature[]
+  /**
+   * Restricted mode (letterhead columns): one block, Enter adds a line break
+   * and no more than this many lines can be entered.
+   */
+  maxLines?: number
 }
 
 /**
@@ -36,11 +51,19 @@ export interface RichTextEditorProps<
  */
 const PlainHeading = Heading.extend({ marks: '' })
 
-function buildExtensions(features: readonly RichTextFeature[]) {
+function buildExtensions(
+  features: readonly RichTextFeature[],
+  maxLines: number | undefined
+) {
   const has = (feature: RichTextFeature) => features.includes(feature)
+  const singleBlock = maxLines !== undefined
 
   return [
+    ...(singleBlock
+      ? [SingleBlockDocument, singleBlockBehavior(maxLines)]
+      : []),
     StarterKit.configure({
+      ...(singleBlock ? { document: false as const } : {}),
       bold: has('bold') ? {} : false,
       italic: has('italic') ? {} : false,
       heading: false,
@@ -85,20 +108,48 @@ interface EditorBodyProps {
   id: string
   value: unknown
   features: readonly RichTextFeature[]
+  maxLines?: number
   invalid: boolean
   onChange: (value: RichTextValue) => void
   onBlur: () => void
+}
+
+function LineCounter({
+  editor,
+  maxLines,
+}: {
+  editor: Editor
+  maxLines: number
+}) {
+  const lines = useEditorState({
+    editor,
+    selector: ({ editor: e }) => countLines(e.state.doc),
+  })
+
+  return (
+    <p
+      className="text-xs text-muted-foreground"
+      aria-live="polite"
+      data-testid="line-counter"
+    >
+      {lines} von {maxLines} Zeilen
+    </p>
+  )
 }
 
 function EditorBody({
   id,
   value,
   features,
+  maxLines,
   invalid,
   onChange,
   onBlur,
 }: EditorBodyProps) {
-  const extensions = useMemo(() => buildExtensions(features), [features])
+  const extensions = useMemo(
+    () => buildExtensions(features, maxLines),
+    [features, maxLines]
+  )
 
   const editor = useEditor({
     extensions,
@@ -110,7 +161,8 @@ function EditorBody({
         'aria-multiline': 'true',
         'aria-invalid': String(invalid),
         class: cn(
-          'min-h-80 px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li_p]:my-0 [&_li+li]:mt-1 [&_a]:underline [&_s]:line-through [&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-foreground/30 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-foreground/30 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
+          maxLines === undefined ? 'min-h-80' : 'min-h-28',
+          'px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li_p]:my-0 [&_li+li]:mt-1 [&_a]:underline [&_s]:line-through [&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-foreground/30 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-foreground/30 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
         ),
       },
     },
@@ -146,6 +198,9 @@ function EditorBody({
       >
         <EditorContent editor={editor} />
       </div>
+      {maxLines !== undefined && (
+        <LineCounter editor={editor} maxLines={maxLines} />
+      )}
     </div>
   )
 }
@@ -161,6 +216,7 @@ export function RichTextEditor<
   TTransformedValues = TFieldValues,
 >({
   features,
+  maxLines,
   ...props
 }: RichTextEditorProps<TFieldValues, TName, TTransformedValues>) {
   return (
@@ -171,6 +227,7 @@ export function RichTextEditor<
           id={field.name}
           value={field.value}
           features={features}
+          maxLines={maxLines}
           invalid={fieldState.invalid}
           onChange={field.onChange}
           onBlur={field.onBlur}
