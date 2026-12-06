@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactElement } from 'react'
+import { cn } from '@/shadcn/lib/utils'
 import { useEditorState, type Editor } from '@tiptap/react'
 import {
   Bold,
@@ -100,7 +101,7 @@ export function RichTextToolbar({
     setLinkOpen(true)
   }
 
-  const sections: ReactNode[] = []
+  const sections: ReactElement[] = []
 
   sections.push(
     <ButtonGroup key="history" aria-label="Verlauf">
@@ -352,7 +353,19 @@ export function RichTextToolbar({
       aria-label="Textformatierung"
       className="flex flex-wrap items-center gap-2 py-1 sticky top-[5.5rem] z-40"
     >
-      {sections}
+      {sections.map((section) => (
+        // Opaque backing: translucent or disabled (opacity) controls would
+        // otherwise show the content scrolling underneath the sticky toolbar.
+        <div
+          key={section.key}
+          className={cn(
+            'rounded-md bg-background',
+            section.key === 'block' && 'w-full sm:w-auto'
+          )}
+        >
+          {section}
+        </div>
+      ))}
     </div>
   )
 }
