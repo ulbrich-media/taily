@@ -121,27 +121,7 @@ export function ContractTemplateFormPage({
             )}
           </>
         }
-        actions={
-          <>
-            {template && !readOnly && (
-              <div className="flex flex-col items-start gap-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={preview.isPending}
-                  onClick={preview.open}
-                >
-                  {preview.isPending ? <Spinner /> : <FileText />}
-                  Vorschau
-                </Button>
-                <p className="text-sm text-muted-foreground">
-                  Zeigt den gespeicherten Stand der Vorlage.
-                </p>
-              </div>
-            )}
-            {headerActions}
-          </>
-        }
+        actions={headerActions}
         description="Pflichtfelder fehlen auf der Checkliste jeder Vermittlung dieser Tierart, bis sie ausgefüllt sind – vorher kann der Vertrag nicht erzeugt werden."
       />
 
@@ -220,6 +200,24 @@ export function ContractTemplateFormPage({
               </CardContent>
             </Card>
           </fieldset>
+
+          {template && !readOnly && (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={preview.isPending}
+                onClick={preview.open}
+              >
+                {preview.isPending ? <Spinner /> : <FileText />}
+                Vorschau-PDF
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                Die Vorschau zeigt den gespeicherten Stand. Speichere zuerst, um
+                Änderungen zu sehen.
+              </p>
+            </div>
+          )}
 
           {/* Read-only has nothing to save; the back button in the header leads out. */}
           {!readOnly && (

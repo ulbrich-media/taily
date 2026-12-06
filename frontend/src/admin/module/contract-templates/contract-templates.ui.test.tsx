@@ -257,7 +257,7 @@ describe('ContractTemplateFormPage', () => {
       />
     )
 
-    await user.click(screen.getByRole('button', { name: 'Vorschau' }))
+    await user.click(screen.getByRole('button', { name: 'Vorschau-PDF' }))
     expect(previewMock).toHaveBeenCalledWith(template.id)
     unmount()
 
@@ -270,7 +270,7 @@ describe('ContractTemplateFormPage', () => {
         readOnly
       />
     )
-    expect(screen.queryByRole('button', { name: 'Vorschau' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Vorschau-PDF' })).toBeNull()
     readOnly.unmount()
 
     renderPage(
@@ -280,7 +280,7 @@ describe('ContractTemplateFormPage', () => {
         onDone={vi.fn()}
       />
     )
-    expect(screen.queryByRole('button', { name: 'Vorschau' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Vorschau-PDF' })).toBeNull()
   })
 
   it('flags an adopter field the animal type lacks and shows the server error', async () => {
