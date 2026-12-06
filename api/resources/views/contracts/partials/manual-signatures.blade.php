@@ -29,13 +29,16 @@
             border: 0;
         }
         .manual-signatures td.signature-field {
-            width: 50%;
+            width: 44%;
         }
         .manual-signatures td.signature-gap {
-            width: 32px;
+            width: 12%;
+        }
+        .manual-signatures .signature-name {
+            font-weight: bold;
+            margin: 0;
         }
         .manual-signatures .signature-role {
-            font-weight: bold;
             margin: 0 0 4px;
         }
         .manual-signatures .signature-space {
@@ -50,9 +53,6 @@
             color: #6f6f66;
             margin: 2px 0 10px;
         }
-        .manual-signatures .signature-name {
-            font-size: 11px;
-        }
 @endpush
 
 @php
@@ -61,16 +61,17 @@
 @endphp
 
 <div class="manual-signatures">
+    <h2>Unterschriften</h2>
     <table>
         <tr>
             @foreach([['Vermittler:in', $mediatorName], ['Adoptant:in', $adopterName]] as [$role, $name])
                 <td class="signature-field">
+                    <p class="signature-name">{{ $name }}&nbsp;</p>
                     <p class="signature-role">{{ $role }}</p>
                     <div class="signature-space"></div>
                     <p class="signature-caption">Unterschrift</p>
                     <div class="signature-space place-date"></div>
                     <p class="signature-caption">Ort, Datum</p>
-                    <p class="signature-name">{{ $name }}&nbsp;</p>
                 </td>
                 @if($loop->first)
                     <td class="signature-gap"></td>
