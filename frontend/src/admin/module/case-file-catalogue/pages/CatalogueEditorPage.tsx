@@ -203,7 +203,9 @@ function FieldSummary({
     return (
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{field.label}</span>
+          <span className="min-w-0 font-medium wrap-anywhere">
+            {field.label}
+          </span>
           <Badge variant="outline">Hinweis</Badge>
         </div>
         <p className="text-xs text-muted-foreground">{stepSummary(field)}</p>
@@ -214,7 +216,7 @@ function FieldSummary({
   return (
     <div className="min-w-0 flex-1 space-y-1">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{field.label}</span>
+        <span className="min-w-0 font-medium wrap-anywhere">{field.label}</span>
         <span className="text-xs text-muted-foreground">
           {FIELD_TYPE_LABELS[field.type]}
         </span>

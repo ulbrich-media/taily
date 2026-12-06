@@ -84,7 +84,8 @@ export function ApplicationPage({ animalId }: { animalId: string }) {
             const response = await submitApplication(animalId, values)
             setSent(response.message)
           } catch (exception) {
-            // Field errors are marked on the fields (and focused); anything
+            // Field errors are marked on the fields (and focused), or said by
+            // the form when it does not show the field; anything
             // else – throttling, a server error, no connection – is said here.
             const hasFieldErrors =
               exception instanceof ApiValidationError &&

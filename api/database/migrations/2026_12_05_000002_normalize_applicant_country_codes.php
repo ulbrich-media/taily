@@ -12,7 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::table('adoptions')->where('applicant_country_code', '!=', '')->orderBy('id')->each(function ($row) {
+        DB::table('adoptions')->where('applicant_country_code', '!=', '')->lazyById()->each(function ($row) {
             $code = strtoupper(trim((string) $row->applicant_country_code));
 
             DB::table('adoptions')->where('id', $row->id)->update([

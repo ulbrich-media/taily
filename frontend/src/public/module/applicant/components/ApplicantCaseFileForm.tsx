@@ -15,6 +15,7 @@ import {
 } from '@/shadcn/components/ui/card'
 import { RichTextView } from '@/components/field/RichTextView'
 import { FieldGroup } from '@/shadcn/components/ui/field'
+import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { ApiValidationError } from '@/lib/api'
 import { CaseFileFieldInput } from '@/admin/module/case-file/components/CaseFileFieldInput'
 import {
@@ -112,6 +113,19 @@ export function ApplicantCaseFileForm({
         for (const [key, messages] of Object.entries(error.errors)) {
           form.setError(key as `values.${string}`, { message: messages[0] })
         }
+        // The server checks the live catalogue: an error for a field this
+        // form does not show (it changed while the form was open) would
+        // otherwise go unnoticed.
+        const shown = (key: string) => {
+          const field = fieldsByKey.get(key.split('.')[1] ?? '')
+          return field !== undefined && isWritable(field) && applies(field)
+        }
+        if (!Object.keys(error.errors).every(shown)) {
+          form.setError('root.unshown', {
+            message:
+              'Das Formular hat sich inzwischen geändert. Bitte lade die Seite neu und versuch es noch einmal.',
+          })
+        }
       }
     }
   })
@@ -159,6 +173,13 @@ export function ApplicantCaseFileForm({
             </Card>
           )
         })}
+        {form.formState.errors.root?.unshown && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {form.formState.errors.root.unshown.message}
+            </AlertDescription>
+          </Alert>
+        )}
         {footer({
           isSubmitting: form.formState.isSubmitting,
         })}

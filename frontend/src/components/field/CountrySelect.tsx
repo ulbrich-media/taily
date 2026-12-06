@@ -40,7 +40,7 @@ export function CountrySelectControl({
         renderListItem={(option) => option.label}
         renderButtonItem={(option) => option.label}
         placeholder="Land wählen …"
-        className="flex-1"
+        className="min-w-0 flex-1"
       />
       <Button
         type="button"

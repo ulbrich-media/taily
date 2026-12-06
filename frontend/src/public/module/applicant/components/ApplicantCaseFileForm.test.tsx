@@ -162,4 +162,50 @@ describe('ApplicantCaseFileForm', () => {
       'true'
     )
   })
+
+  it('says so when the server rejects a field the form does not show', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ApiValidationError('Fehler', {
+        'values.occupation': ['Bitte ausfüllen.'],
+        'values.new_field': ['Bitte ausfüllen.'],
+      })
+    )
+    render(
+      <ApplicantCaseFileForm
+        groups={groups}
+        currentStep="application"
+        onSubmit={onSubmit}
+        footer={() => <button type="submit">Senden</button>}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Senden' }))
+
+    expect(
+      await screen.findByText(/Das Formular hat sich inzwischen geändert/)
+    ).toBeInTheDocument()
+  })
+
+  it('shows no page message when every rejected field is shown', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ApiValidationError('Fehler', {
+        'values.occupation': ['Bitte ausfüllen.'],
+      })
+    )
+    render(
+      <ApplicantCaseFileForm
+        groups={groups}
+        currentStep="application"
+        onSubmit={onSubmit}
+        footer={() => <button type="submit">Senden</button>}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Senden' }))
+
+    expect(await screen.findByText('Bitte ausfüllen.')).toBeInTheDocument()
+    expect(
+      screen.queryByText(/Das Formular hat sich inzwischen geändert/)
+    ).toBeNull()
+  })
 })

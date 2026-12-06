@@ -46,7 +46,7 @@ reviews:
 
         **Self-contained migrations** (`docs/coding-patterns/self-contained-migrations.md`):
         - Flag any new migration that uses application code: models, enums, casts, services or constants from `api/src/` (`use Taily\...`). Migrations use `Schema`, `DB::table()` and literal values; needed logic is copied into the migration.
-        - Flag any change to a migration that already exists on the base branch. Changes go into a new migration.
+        - Flag any change to a migration already released on `development`. Changes go into a new migration. Migrations that exist only on the feature branch may still be edited.
 
         **List views** (`docs/coding-patterns/list-views.md`):
         - Large lists (adoptions, animals, people) must paginate, sort, filter and search on the server via `page`, `per_page`, `sort`, `filter[...]` and `search`. Flag any such index endpoint that returns an unpaginated `->get()` or any frontend code that sorts/filters/searches the full list client-side.

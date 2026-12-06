@@ -126,6 +126,14 @@ class ApplicantDataTest extends TestCase
         $this->assertSame('', $adoption->fresh()->applicant_country_code);
     }
 
+    public function test_a_person_s_lowercase_country_is_copied_as_uppercase(): void
+    {
+        $person = Person::create(['first_name' => 'Anna', 'last_name' => 'Anders', 'country_code' => 'at']);
+
+        $this->assertSame('AT', Adoption::applicantDataFrom($person)['applicant_country_code']);
+        $this->assertSame('at', $person->fresh()->country_code);
+    }
+
     public function test_old_countries_become_codes_or_are_cleared(): void
     {
         $lower = $this->adoption(['applicant_country_code' => 'at']);
