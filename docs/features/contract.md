@@ -24,7 +24,7 @@ The fixed fields are required — except the photo, which is printed when the an
 
 **Every field a template marks as required is required for the contract step** of adoptions of its animal type — the templates of one type are expected to differ in wording, not in data. Optional fields are printed when they have a value and left out otherwise; a field the catalogue no longer defines prints nothing. A catalogue field a template prints can't be archived until it is removed from the template. Taily therefore knows what a contract needs, and the [Checklist](./case-file.md#checklist) shows it long before generation: *"Für den Vertrag fehlen: Ausweisnummer, Tasso-ID des Tieres"*.
 
-The contract body (and the header and footer) may contain links (`https://`, `mailto:`, `tel:`). They stay clickable in the generated PDF and in the final signed PDF. Contracts generated before links were supported are frozen and stay as they are.
+The contract body may contain links (`https://`, `mailto:`, `tel:`). They stay clickable in the generated PDF and in the final signed PDF. Contracts generated before links were supported are frozen and stay as they are.
 
 Data the applicant changes after the contract was generated doesn't change the contract: the generated PDF is frozen. There is no lock and no warning yet (see [ADR-016](../ADRs/ADR-016-adoption-case-file.md#lock-fields-once-they-are-in-a-generated-contract)).
 
