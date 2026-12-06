@@ -164,7 +164,7 @@ function EditorBody({
         'aria-invalid': String(invalid),
         class: cn(
           maxLines === undefined ? 'min-h-80' : 'min-h-28',
-          'px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li_p]:my-0 [&_li+li]:mt-1 [&_a]:underline [&_s]:line-through [&_mark]:bg-inherit [&_mark]:underline [&_mark]:decoration-primary [&_mark]:decoration-2 [&_mark]:decoration-solid [&_mark]:text-current/75[&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-foreground/30 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-foreground/30 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
+          'px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li_p]:my-0 [&_li+li]:mt-1 [&_a]:underline [&_s]:line-through [&_mark]:bg-inherit [&_mark]:underline [&_mark]:decoration-primary [&_mark]:decoration-2 [&_mark]:decoration-solid [&_mark]:text-current/75 [&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-foreground/30 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-foreground/30 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
         ),
       },
     },
