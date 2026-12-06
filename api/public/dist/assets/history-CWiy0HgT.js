@@ -1,2 +1,0 @@
-import{Is as e,cs as t,fs as n,is as r,ss as i,ts as a}from"./index-JtwBRA-P.js";var o=n(),s=e();function c(){let e=(0,o.c)(2),n;e[0]===Symbol.for(`react.memo_cache_sentinel`)?(n=(0,s.jsx)(i,{children:(0,s.jsx)(t,{children:`Verlauf`})}),e[0]=n):n=e[0];let c;return e[1]===Symbol.for(`react.memo_cache_sentinel`)?(c=(0,s.jsxs)(a,{children:[n,(0,s.jsx)(r,{children:(0,s.jsx)(`p`,{className:`text-muted-foreground`,children:`Dieser Bereich wird in Kürze implementiert.`})})]}),e[1]=c):c=e[1],c}var l=c;export{l as component};
-//# sourceMappingURL=history-CWiy0HgT.js.map

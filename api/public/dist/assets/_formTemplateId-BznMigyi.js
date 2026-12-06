@@ -1,0 +1,2 @@
+import{Hs as e,Js as t,ws as n}from"./index-CTxzC-21.js";var r=n(),i=t(),a=()=>{let t=(0,r.c)(1),n;return t[0]===Symbol.for(`react.memo_cache_sentinel`)?(n=(0,i.jsx)(e,{}),t[0]=n):n=t[0],n};export{a as component};
+//# sourceMappingURL=_formTemplateId-BznMigyi.js.map

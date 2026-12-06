@@ -1,0 +1,2 @@
+import{Js as e,Zo as t,ws as n}from"./index-CTxzC-21.js";import{t as r}from"./arrow-left-CySdqnoM.js";var i=n(),a=e();function o(e){let n=(0,i.c)(5),{onClick:o,label:s,disabled:c}=e,l;n[0]===Symbol.for(`react.memo_cache_sentinel`)?(l=(0,a.jsx)(r,{}),n[0]=l):l=n[0];let u;return n[1]!==c||n[2]!==s||n[3]!==o?(u=(0,a.jsx)(t,{type:`button`,variant:`outline`,size:`icon-sm`,onClick:o,disabled:c,"aria-label":s,title:s,children:l}),n[1]=c,n[2]=s,n[3]=o,n[4]=u):u=n[4],u}export{o as t};
+//# sourceMappingURL=BackButton-jyUnm9PD.js.map

@@ -1,0 +1,2 @@
+import{Js as e,m as t,u as n,ws as r}from"./index-CTxzC-21.js";import{t as i}from"./FieldGroupPage-mUtPjZ2S.js";var a=r(),o=e();function s(){let e=(0,a.c)(6),{animalTypeId:r}=n.useParams(),s=t.useNavigate(),c;e[0]!==r||e[1]!==s?(c=()=>s({params:{animalTypeId:r}}),e[0]=r,e[1]=s,e[2]=c):c=e[2];let l;return e[3]!==r||e[4]!==c?(l=(0,o.jsx)(i,{animalTypeId:r,onDone:c}),e[3]=r,e[4]=c,e[5]=l):l=e[5],l}export{s as component};
+//# sourceMappingURL=group.new-bYblFG-M.js.map

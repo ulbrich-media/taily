@@ -2,6 +2,33 @@
 
 All notable changes to Taily are documented here.
 
+# [0.20.0](https://github.com/ulbrich-media/taily/compare/v0.19.0...v0.20.0) (2026-12-06)
+
+
+### Bug Fixes
+
+* **contracts:** polish letterhead footer, header colours and signature block ([#421](https://github.com/ulbrich-media/taily/issues/421)) ([4f659e0](https://github.com/ulbrich-media/taily/commit/4f659e0add3673cb8cac4280320bf58909a0d76a)), closes [#7c7c67](https://github.com/ulbrich-media/taily/issues/7c7c67)
+* **frontend:** keep scroll position when opening or closing dialog routes ([#400](https://github.com/ulbrich-media/taily/issues/400)) ([7ea0874](https://github.com/ulbrich-media/taily/commit/7ea08743177618308ac20aca682c66a2e8a41cee))
+* **rich-text:** keep spaces around marked words on save ([#391](https://github.com/ulbrich-media/taily/issues/391)) ([444c95a](https://github.com/ulbrich-media/taily/commit/444c95aca766d6d5206e56466677f8774465a44b))
+
+
+### Features
+
+* add data protection and imprint settings and pages ([#394](https://github.com/ulbrich-media/taily/issues/394)) ([0920b80](https://github.com/ulbrich-media/taily/commit/0920b8089d1fd9fa216729152c0ce52fd023a674))
+* **adoptions:** add optional payment step before the contract ([#393](https://github.com/ulbrich-media/taily/issues/393)) ([ebbc146](https://github.com/ulbrich-media/taily/commit/ebbc1461daa420d67fd5ded62ee4552684a355bd))
+* **animals:** track animal documents (PDF and images) ([#395](https://github.com/ulbrich-media/taily/issues/395)) ([300ccdc](https://github.com/ulbrich-media/taily/commit/300ccdc0c204e2f720d4481ea5ca6f084c413e45))
+* **application-form:** rework the application form inputs and Info Blocks ([#392](https://github.com/ulbrich-media/taily/issues/392)) ([ebcff17](https://github.com/ulbrich-media/taily/commit/ebcff175b2722cfebf0d13662e7d121faca49ebe))
+* **contract:** add manual signature block to contract download ([#412](https://github.com/ulbrich-media/taily/issues/412)) ([a17ccbb](https://github.com/ulbrich-media/taily/commit/a17ccbb42bbf9c2bfffde5e802dae591cf3ef2d6))
+* **contract:** allow clickable links in contract bodies ([#404](https://github.com/ulbrich-media/taily/issues/404)) ([fe87f9c](https://github.com/ulbrich-media/taily/commit/fe87f9cdae4981ef0aed7d3c45109a3fe8d69f04))
+* **contracts:** add letterhead core and rich text column field ([#407](https://github.com/ulbrich-media/taily/issues/407)) ([2b2c1a2](https://github.com/ulbrich-media/taily/commit/2b2c1a228596d95c5d1f9047d632ec7aaf6f6c19))
+* **contracts:** add letterhead settings API and preview PDF ([#408](https://github.com/ulbrich-media/taily/issues/408)) ([e56ae8c](https://github.com/ulbrich-media/taily/commit/e56ae8cfd02b3f429619308580b360030805deed))
+* **contracts:** add letterhead settings page and restricted editor ([#409](https://github.com/ulbrich-media/taily/issues/409)) ([3539d5f](https://github.com/ulbrich-media/taily/commit/3539d5fded9eae9cbc18ea00aa2d4a131c2fba2e))
+* **rich-text:** add highlight mark to the RTE ([#419](https://github.com/ulbrich-media/taily/issues/419)) ([c11dd79](https://github.com/ulbrich-media/taily/commit/c11dd797bf1655f8d65d94205bece4669c096816))
+* **rich-text:** add strikethrough, code, quotes and rules ([#405](https://github.com/ulbrich-media/taily/issues/405)) ([0fb3a56](https://github.com/ulbrich-media/taily/commit/0fb3a56244e6abfd9782c9d9d41aba3520b1dea8))
+* **rich-text:** render editor headings as real headlines ([#411](https://github.com/ulbrich-media/taily/issues/411)) ([e200e61](https://github.com/ulbrich-media/taily/commit/e200e61d5bb768d473733d0fd1a81d29a23129f4))
+* **rte:** make rich text toolbar sticky below header ([#417](https://github.com/ulbrich-media/taily/issues/417)) ([71f26b4](https://github.com/ulbrich-media/taily/commit/71f26b406a0ad4a3bf1920c658d3925078dd0a82))
+* **seeder:** seed legal documents and rich text showcase ([#425](https://github.com/ulbrich-media/taily/issues/425)) ([1e005bc](https://github.com/ulbrich-media/taily/commit/1e005bcf4800938b47ce6f26ce18ecfd452dcfe2))
+
 # [0.19.0](https://github.com/ulbrich-media/taily/compare/v0.18.1...v0.19.0) (2026-11-29)
 
 
