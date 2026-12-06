@@ -31,7 +31,7 @@ import { BackButton } from '@/components/layout/BackButton'
 import { TextInput } from '@/components/field/TextInput'
 import { Textarea } from '@/components/field/Textarea'
 import { RichTextEditor } from '@/components/field/RichTextEditor'
-import { richTextFeatures, toRichTextValue } from '@/lib/richText'
+import { richTextProfiles, toRichTextValue } from '@/lib/richText'
 import { SelectInput } from '@/components/field/SelectInput'
 import { Switch } from '@/components/field/Switch'
 import { ApiValidationError } from '@/lib/api'
@@ -253,7 +253,7 @@ export function FieldDefinitionPage({
                     control={form.control}
                     label="Hinweistext"
                     required
-                    features={richTextFeatures.fieldInfo}
+                    features={richTextProfiles.embedded}
                   />
                 )}
 

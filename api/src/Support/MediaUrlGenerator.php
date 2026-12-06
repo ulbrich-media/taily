@@ -22,6 +22,10 @@ class MediaUrlGenerator extends BaseUrlGenerator
             $params['conversion'] = $this->conversion->getName();
         }
 
+        if (! empty($options['download'])) {
+            $params['download'] = 1;
+        }
+
         return URL::temporarySignedRoute('media.serve', $expiration, $params);
     }
 

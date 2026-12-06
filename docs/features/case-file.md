@@ -2,7 +2,7 @@
 
 The Case File (German UI: *Angaben*) is everything an adoption knows about *if and how* it can happen: the applicant's identity and living situation, their experience, documents, photos, contract data, transport details. It belongs to the **adoption** ([ADR-016](../ADRs/ADR-016-adoption-case-file.md)); the applicant's name, contact and address are part of the adoption itself ([ADR-018](../ADRs/ADR-018-applicant-data-on-the-adoption.md)).
 
-Organizations configure which fields exist and when they are needed. Taily's code owns the process — the fixed steps *Bewerbung*, *Vorkontrolle*, *Vertrag*, *Transport*, *Übergabe* (see [adoption.md](./adoption.md)). That split is the core idea: **configure fields, not the process.**
+Organizations configure which fields exist and when they are needed. Taily's code owns the process — the fixed steps *Bewerbung*, *Vorkontrolle*, *Zahlung*, *Vertrag*, *Transport*, *Übergabe* (see [adoption.md](./adoption.md)). That split is the core idea: **configure fields, not the process.**
 
 ## Concepts at a glance
 
@@ -58,7 +58,7 @@ Their values are stored on the adoption, not as Field Values, because Taily reli
 
 ### When a field is asked and required
 
-Steps have a nominal order: *Bewerbung* → *Vorkontrolle* → *Vertrag* → *Transport* → *Übergabe*. The order is only used for data requirements; the steps themselves stay optional and may happen in any order.
+Steps have a nominal order: *Bewerbung* → *Vorkontrolle* → *Zahlung* → *Vertrag* → *Transport* → *Übergabe*. The order is only used for data requirements; the steps themselves stay optional and may happen in any order.
 
 - **Asked from** — the first step whose form asks for the field.
 - **Required for** — the first step that needs it; it stays required for every later step. Must not be earlier than *asked from*. Empty means optional.

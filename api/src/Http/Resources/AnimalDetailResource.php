@@ -5,6 +5,7 @@ namespace Taily\Http\Resources;
 use Illuminate\Http\Request;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Taily\Models\TiervermittlungListing;
+use Taily\Support\DocumentPresenter;
 use Taily\Support\FrontendUriBuilder;
 use Taily\Support\Tiervermittlung\AnimalPayloadMapper;
 use Taily\Support\Tiervermittlung\TiervermittlungExport;
@@ -36,6 +37,14 @@ class AnimalDetailResource extends AnimalBaseResource
                                 : $media->getTemporaryUrl(now()->addHour(), 'full'),
                         ];
                     })
+                    ->values()
+                    ->all(),
+            ),
+            'documents' => $this->resource->when(
+                $this->resource->relationLoaded('media'),
+                fn () => $this->resource->getMedia('documents')
+                    ->sortBy('created_at')
+                    ->map(fn (Media $media) => DocumentPresenter::format($media))
                     ->values()
                     ->all(),
             ),

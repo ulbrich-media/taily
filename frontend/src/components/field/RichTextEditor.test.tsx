@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm, useWatch, type Control } from 'react-hook-form'
 import { RichTextEditor } from './RichTextEditor'
-import { richTextFeatures, type RichTextValue } from '@/lib/richText'
+import { richTextProfiles, type RichTextValue } from '@/lib/richText'
 import type { RichTextFeature } from '@/lib/richText'
 
 // jsdom lacks the layout APIs ProseMirror asks for.
@@ -79,9 +79,7 @@ function Observer({ control }: { control: Control<FormData> }) {
 
 describe('RichTextEditor', () => {
   it('shows only the toolbar buttons of the given features', async () => {
-    const { unmount } = render(
-      <Harness features={richTextFeatures.contractBody} />
-    )
+    const { unmount } = render(<Harness features={richTextProfiles.print} />)
     await screen.findByRole('toolbar')
 
     expect(screen.getByRole('button', { name: 'Fett' })).toBeInTheDocument()
@@ -98,19 +96,55 @@ describe('RichTextEditor', () => {
     expect(
       screen.getByRole('button', { name: 'Nummerierte Liste' })
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Link' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
+    for (const name of ['Durchgestrichen', 'Code', 'Zitat', 'Trennlinie']) {
+      expect(screen.queryByRole('button', { name })).toBeNull()
+    }
     unmount()
 
-    render(<Harness features={richTextFeatures.fieldInfo} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
+    for (const name of ['Durchgestrichen', 'Code', 'Zitat', 'Trennlinie']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('disables the rule button inside a quote or list', async () => {
+    const para = (text: string) => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text }],
+    })
+    const { unmount } = render(
+      <Harness
+        features={richTextProfiles.embedded}
+        initial={{
+          type: 'doc',
+          content: [{ type: 'blockquote', content: [para('Zitat')] }],
+        }}
+      />
+    )
+    await screen.findByRole('toolbar')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Trennlinie' })).toBeDisabled()
+    )
+    unmount()
+
+    render(
+      <Harness
+        features={richTextProfiles.embedded}
+        initial={{ type: 'doc', content: [para('Text')] }}
+      />
+    )
+    await screen.findByRole('toolbar')
+    expect(screen.getByRole('button', { name: 'Trennlinie' })).toBeEnabled()
   })
 
   it('renders the initial document', async () => {
     render(
       <Harness
-        features={richTextFeatures.animalDescription}
+        features={richTextProfiles.page}
         initial={{
           type: 'doc',
           content: [
@@ -128,9 +162,7 @@ describe('RichTextEditor', () => {
   })
 
   it('writes the document to the form and "" when empty', async () => {
-    const { container } = render(
-      <Harness features={richTextFeatures.animalDescription} />
-    )
+    const { container } = render(<Harness features={richTextProfiles.page} />)
     await screen.findByRole('toolbar')
     expect(latest).toBe('')
 
@@ -163,7 +195,7 @@ describe('RichTextEditor headings', () => {
   it('disables text styles and links inside a heading', async () => {
     render(
       <Harness
-        features={richTextFeatures.animalDescription}
+        features={richTextProfiles.page}
         initial={{
           type: 'doc',
           content: [
@@ -190,7 +222,7 @@ describe('RichTextEditor headings', () => {
 describe('RichTextEditor links', () => {
   it('inserts an e-mail link showing the address when no text is given', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.fieldInfo} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -226,7 +258,7 @@ describe('RichTextEditor links', () => {
 
   it('switches the kind when a full link is pasted', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.fieldInfo} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -240,7 +272,7 @@ describe('RichTextEditor links', () => {
 
   it('warns when the link text shows another address', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.fieldInfo} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -251,5 +283,118 @@ describe('RichTextEditor links', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Der Linktext zeigt eine andere Adresse'
     )
+  })
+})
+
+describe('RichTextEditor restricted single-block mode', () => {
+  function renderRestricted(maxLines = 3) {
+    function RestrictedHarness() {
+      const form = useForm<FormData>({ defaultValues: { text: '' } })
+      return (
+        <>
+          <RichTextEditor
+            name="text"
+            control={form.control}
+            label="Text"
+            features={richTextProfiles.letterhead_column}
+            maxLines={maxLines}
+          />
+          <Observer control={form.control} />
+        </>
+      )
+    }
+    return render(<RestrictedHarness />)
+  }
+
+  it('offers only bold, italic and link', async () => {
+    renderRestricted()
+    await screen.findByRole('toolbar')
+
+    expect(screen.getByRole('button', { name: 'Fett' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Kursiv' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Aufzählung' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
+  })
+
+  it('turns Enter into a line break and stops at the line limit', async () => {
+    const user = userEvent.setup()
+    renderRestricted(3)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.keyboard('a{Enter}b{Enter}c{Enter}d')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('line-counter')).toHaveTextContent(
+        '3 von 3 Zeilen'
+      )
+    )
+    expect(latest).toMatchObject({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'a' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'b' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'cd' },
+          ],
+        },
+      ],
+    })
+  })
+
+  it('merges pasted paragraphs into one block with line breaks', async () => {
+    const user = userEvent.setup()
+    renderRestricted(6)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.paste('eins\n\nzwei')
+
+    await waitFor(() => {
+      expect(latest).toMatchObject({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'eins' },
+              { type: 'hardBreak' },
+              { type: 'text', text: 'zwei' },
+            ],
+          },
+        ],
+      })
+    })
+  })
+
+  it('cuts a paste at the line limit', async () => {
+    const user = userEvent.setup()
+    renderRestricted(2)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.paste('1\n\n2\n\n3\n\n4')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('line-counter')).toHaveTextContent(
+        '2 von 2 Zeilen'
+      )
+    )
+    expect(latest).toMatchObject({
+      content: [
+        {
+          content: [
+            { type: 'text', text: '1' },
+            { type: 'hardBreak' },
+            { type: 'text', text: '2' },
+          ],
+        },
+      ],
+    })
   })
 })

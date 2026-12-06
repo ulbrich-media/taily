@@ -15,7 +15,7 @@ use Taily\Models\ContractTemplate;
 use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
 use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRenderer;
 use Taily\Support\RichText\RichTextRule;
 
@@ -308,7 +308,7 @@ class FieldCatalogue
         $rules = [
             // An Info Block's label only names it in the catalogue; its text is `content`.
             'label' => ['required', 'string', 'max:255'],
-            'content' => $type === FieldType::INFO ? ['required', new RichTextRule(RichTextField::AdoptionFieldInfo, 2000)] : ['nullable'],
+            'content' => $type === FieldType::INFO ? ['required', new RichTextRule(RichTextProfile::Embedded, 2000)] : ['nullable'],
             'help' => ['nullable', 'string', 'max:1000'],
             'field_group_id' => ['sometimes', Rule::exists('field_groups', 'id')->where('animal_type_id', $animalType->id)],
             'collect_at' => ['required', $steps],
@@ -393,7 +393,7 @@ class FieldCatalogue
         $data = $validator->validate();
 
         if ($type === FieldType::INFO) {
-            $text = trim((new RichTextRenderer)->toText(RichText::parse($data['content']) ?? RichText::doc(), RichTextField::AdoptionFieldInfo));
+            $text = trim((new RichTextRenderer)->toText(RichText::parse($data['content']) ?? RichText::doc(), RichTextProfile::Embedded));
 
             if ($text === '') {
                 throw ValidationException::withMessages(['content' => 'Das Feld Hinweistext muss ausgefüllt werden.']);

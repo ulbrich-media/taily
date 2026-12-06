@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
+use setasign\Fpdi\PdfReader\PageBoundaries;
 use Taily\Enums\ContractSignerRole;
 use Taily\Models\Adoption;
 use Taily\Models\Animal;
@@ -43,9 +44,23 @@ class ContractPdfService
      * means nothing can be silently dropped between the document that was
      * signed and the document that is delivered.
      */
-    public function generate(Adoption $adoption, ContractTemplate $template): string
+    public function generate(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures = false): string
     {
-        $pdf = $this->render($this->renderBody($adoption, $template));
+        $pdf = $this->render($this->renderBody($adoption, $template, $withManualSignatures));
+        $pdf->render();
+        $this->stampPageNumbers($pdf->getDomPDF());
+
+        return $this->assemble([$pdf->output()]);
+    }
+
+    /**
+     * A short sample document through the real layout with the saved
+     * letterhead, for the settings page's preview button. Runs the same
+     * render, page-number stamp and assemble path as generate().
+     */
+    public function generatePreview(): string
+    {
+        $pdf = $this->render(view('taily::contracts.letterhead-preview')->render());
         $pdf->render();
         $this->stampPageNumbers($pdf->getDomPDF());
 
@@ -60,9 +75,9 @@ class ContractPdfService
      * template debugging in a browser, where the edit-reload loop is a
      * fraction of a PDF render.
      */
-    public function renderBody(Adoption $adoption, ContractTemplate $template): string
+    public function renderBody(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures = false): string
     {
-        return view('taily::contracts.configured', $this->viewData($adoption, $template))->render();
+        return view('taily::contracts.configured', $this->viewData($adoption, $template, $withManualSignatures))->render();
     }
 
     /**
@@ -175,14 +190,15 @@ class ContractPdfService
      *
      * FPDI carries each page over as a form XObject, so the page's content
      * stream is embedded unchanged — the container around it differs, the
-     * rendered content does not.
+     * rendered content does not. External links (URI annotations) are
+     * imported too, so links in the contract stay clickable.
      */
     private function importAllPages(Fpdi $pdf, string $bytes): void
     {
         $pageCount = $pdf->setSourceFile(StreamReader::createByString($bytes));
 
         for ($pageNumber = 1; $pageNumber <= $pageCount; $pageNumber++) {
-            $template = $pdf->importPage($pageNumber);
+            $template = $pdf->importPage($pageNumber, PageBoundaries::CROP_BOX, true, true);
             $size = $pdf->getTemplateSize($template);
 
             $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
@@ -196,7 +212,7 @@ class ContractPdfService
      *
      * @return array<string, mixed>
      */
-    private function viewData(Adoption $adoption, ContractTemplate $template): array
+    private function viewData(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures): array
     {
         $adoption->load(['animal.animalType', 'animal.media', 'mediator.organization']);
 
@@ -205,6 +221,7 @@ class ContractPdfService
         return [
             'template' => $template,
             'adoption' => $adoption,
+            'manualSignatures' => $withManualSignatures,
             'sections' => $printout['sections'],
             'animalPhoto' => $printout['photo'] ? $this->animalPhotoDataUri($adoption->animal) : null,
             'body' => app(ContractTemplateService::class)->bodyHtml($template),
@@ -246,7 +263,7 @@ class ContractPdfService
     }
 
     /**
-     * Stamp "Seite X von Y" into the footer of every page of the body.
+     * Stamp "Seite X von Y" into the header of every page of the body.
      *
      * dompdf has no CSS-only way to know the total page count while a page
      * is being laid out (its {PAGE_NUM}/{PAGE_COUNT} placeholders only work
@@ -257,11 +274,9 @@ class ContractPdfService
      * reason to run embedded PHP: it defers drawing until every page
      * exists, then substitutes the placeholders per page.
      *
-     * Positioned to line up with the footer band rendered by the template
-     * itself (see the `.page-footer` rule in contracts/layout.blade.php) — same
-     * right margin, same type size, sitting on the band's first line to the
-     * right of the organisation's contact details — so it reads as one
-     * footer rather than two independently-placed pieces of text.
+     * Positioned in the header band rendered by the template itself (see the
+     * `.page-header` rule in contracts/layout.blade.php): right-aligned under
+     * the document title, so the footer is left to the letterhead's columns.
      */
     private function stampPageNumbers(Dompdf $dompdf): void
     {
@@ -274,26 +289,27 @@ class ContractPdfService
         // dompdf's default, which is what this text used to be set in.
         $font = $fontMetrics->getFont('Public Sans') ?? $fontMetrics->getFont('Helvetica');
 
-        // The template's own footer measurements, converted from CSS px to
+        // The template's own header measurements, converted from CSS px to
         // the points this canvas works in (dompdf converts at 0.75): the
         // 40px side margin and the 9px font size. $topOffset is measured
-        // from the sheet's top edge down to the text's top rather than its
-        // baseline, which is why it exceeds by about one ascent the 37.3pt
-        // above the bottom edge where the band's first line sits. Move the
-        // band in the template and these three have to move with it.
+        // from the sheet's top edge down to the text's top: the header band
+        // starts 24px down (80px margin - 56px offset), its title line takes
+        // 3px padding and 11px, and the stamp sits 4px under it (42px =
+        // 31.5pt). Move the band in the template and these three have to
+        // move with it.
         $fontSize = 6.75;
         $margin = 30.0;
-        $topOffset = 43.5;
+        $topOffset = 31.5;
 
-        $text = 'Seite {PAGE_NUM} von {PAGE_COUNT}';
-        // {PAGE_NUM}/{PAGE_COUNT} are only substituted with the real
-        // numbers once every page exists, so the width is measured against
-        // a same-length placeholder to right-align consistently.
-        $textWidth = (float) $fontMetrics->getTextWidth('Seite 00 von 00', $font, $fontSize);
+        // A callback per page, so the width is measured against the real
+        // text and the stamp ends exactly at the right content edge (a
+        // fixed-width placeholder left a gap on pages with fewer digits).
+        $canvas->page_script(function (int $pageNumber, int $pageCount, $pageCanvas) use ($font, $fontSize, $margin, $topOffset, $fontMetrics): void {
+            $text = "Seite {$pageNumber} von {$pageCount}";
+            $textWidth = (float) $fontMetrics->getTextWidth($text, $font, $fontSize);
+            $x = (float) $pageCanvas->get_width() - $margin - $textWidth;
 
-        $x = (float) $canvas->get_width() - $margin - $textWidth;
-        $y = (float) $canvas->get_height() - $topOffset;
-
-        $canvas->page_text($x, $y, $text, $font, $fontSize, [0.169, 0.165, 0.133]);
+            $pageCanvas->text($x, $topOffset, $text, $font, $fontSize, [0.169, 0.165, 0.133]);
+        });
     }
 }

@@ -30,11 +30,12 @@ The steps are a **fixed set, owned by code**. Organizations do not configure ste
 |---|---|---|---|
 | `application` | Bewerbung | The applicant sends in the data asked at application | [Application](#application) |
 | `pre_inspection` | Vorkontrolle | A visit, video call or home video shows whether the home suits the animal | [pre-inspection.md](./pre-inspection.md) |
+| `payment` | Zahlung | The adopter's reimbursement (*Schutzgebühr*, handled outside Taily) is tracked | [Payment](#payment) |
 | `contract` | Vertrag | The Schutzvertrag is generated and signed | [contract.md](./contract.md) |
 | `transport` | Transport | The animal travels to the adopter or a staging point | [transport.md](./transport.md) |
 | `handover` | Übergabe | The animal is physically handed over; the adoption is done | — |
 
-For data requirements the steps have a nominal order (application → pre-inspection → contract → transport → handover): a field required for the contract is still required for transport. That order exists only for data; it does not force the process.
+For data requirements the steps have a nominal order (application → pre-inspection → payment → contract → transport → handover): a field required for the contract is still required for transport. That order exists only for data; it does not force the process.
 
 ### Pre-inspection
 
@@ -45,6 +46,16 @@ The mediator closes the pre-inspection step with a **confirmation** (*"Vorkontro
 | finished | the pre-inspection is confirmed |
 | pending | not confirmed, but a pre-inspection exists or a field (e.g. the home video) was made required for this step |
 | not_started | neither |
+
+### Payment
+
+The *Schutzgebühr* is paid outside Taily; the step only records it. The mediator edits three values on the adoption: **Bezahlt** (a flag), **Betrag** (amount in EUR, optional, 0 allowed for a waived fee) and **Notizen** (payment reference or anything else). The flag and the amount are independent. The step is optional: it never blocks continuing or finishing the adoption, and the applicant portal shows only its status, not the amount or notes.
+
+| Step status | When |
+|---|---|
+| finished | the flag is set |
+| pending | flag not set, but an amount or notes exist or a field was made required for this step |
+| not_started | none of these |
 
 ### Requirements per step
 

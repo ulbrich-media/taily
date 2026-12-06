@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   useSuspenseQuery,
   useMutation,
@@ -72,9 +72,16 @@ interface ConsentCheckboxProps {
   name: FieldPath<SignFormData>
   control: Control<SignFormData>
   label: string
+  /** Shown below the checkbox row, outside the label (e.g. a link). */
+  helper?: ReactNode
 }
 
-function ConsentCheckbox({ name, control, label }: ConsentCheckboxProps) {
+function ConsentCheckbox({
+  name,
+  control,
+  label,
+  helper,
+}: ConsentCheckboxProps) {
   return (
     <Controller
       name={name}
@@ -92,6 +99,7 @@ function ConsentCheckbox({ name, control, label }: ConsentCheckboxProps) {
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </FieldContent>
           </Field>
+          {helper && <div className="pl-7 text-sm">{helper}</div>}
         </Field>
       )}
     />
@@ -100,9 +108,14 @@ function ConsentCheckbox({ name, control, label }: ConsentCheckboxProps) {
 
 interface ContractSignPageProps {
   token: string
+  /** Renders the link to the data protection page; the route owns its target. */
+  renderPrivacyLink: (children: ReactNode) => ReactNode
 }
 
-export function ContractSignPage({ token }: ContractSignPageProps) {
+export function ContractSignPage({
+  token,
+  renderPrivacyLink,
+}: ContractSignPageProps) {
   const queryClient = useQueryClient()
   const { data: contract } = useSuspenseQuery(getPublicContractQuery(token))
 
@@ -236,6 +249,11 @@ export function ContractSignPage({ token }: ContractSignPageProps) {
                   name="privacy_policy_accepted"
                   control={form.control}
                   label="Ich akzeptiere die Datenschutzerklärung."
+                  helper={renderPrivacyLink(
+                    <>
+                      Datenschutzerklärung lesen <ExternalLink />
+                    </>
+                  )}
                 />
 
                 <ConsentCheckbox

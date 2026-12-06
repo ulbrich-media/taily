@@ -45,6 +45,13 @@ return [
             'report' => false,
         ],
 
+        'animal-documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/animal-documents'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'person-pictures' => [
             'driver' => 'local',
             'root' => storage_path('app/person-pictures'),
@@ -55,6 +62,13 @@ return [
         'adoption-contract' => [
             'driver' => 'local',
             'root' => storage_path('app/adoption-contract'),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'letterhead-logo' => [
+            'driver' => 'local',
+            'root' => storage_path('app/letterhead-logo'),
             'throw' => false,
             'report' => false,
         ],

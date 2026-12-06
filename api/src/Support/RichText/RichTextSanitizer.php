@@ -5,14 +5,16 @@ namespace Taily\Support\RichText;
 use Tiptap\Editor;
 
 /**
- * Cuts a Tiptap document down to what a field allows. Each top-level block is
- * rendered to HTML and parsed back with only the field's extensions loaded
- * (`RichTextField::extensions()`): unknown nodes keep their text, unknown marks
+ * Cuts a Tiptap document down to what a profile allows. Each top-level block is
+ * rendered to HTML and parsed back with only the profile's extensions loaded
+ * (`RichTextProfile::extensions()`): unknown nodes keep their text, unknown marks
  * and links that fail `isAllowedHref()` disappear. A pass over the result then
  * tidies the structure the parser leaves loose: heading levels move into 2-3
- * (or become paragraphs in a field without headings), loose text gets a
+ * (or become paragraphs in a profile without headings), loose text gets a
  * paragraph, list items start with a paragraph, neighbouring text with the
- * same marks is merged and empty blocks vanish. A document without any text
+ * same marks is merged and empty blocks vanish. A quote holds paragraphs and
+ * lists (a nested quote is flattened), a horizontal rule is only kept at the
+ * top level, and inline code carries no other mark. A document without any text
  * gives null, which is stored as `''`.
  *
  * @psalm-type Node = array<string, mixed>
@@ -26,7 +28,7 @@ final class RichTextSanitizer
     /**
      * @return Node|null the cleaned `doc`, or null when empty, too deeply nested or not a document
      */
-    public function sanitize(mixed $value, RichTextField $field): ?array
+    public function sanitize(mixed $value, RichTextProfile $profile): ?array
     {
         $doc = RichText::parse($value);
 
@@ -35,7 +37,7 @@ final class RichTextSanitizer
         }
 
         // Headings are always loaded here; the pass below decides what becomes of them.
-        $extensions = $field->extensions(withHeadings: true);
+        $extensions = $profile->extensions(withHeadings: true);
         $blocks = [];
 
         // One block at a time, so text of unrelated unknown nodes is not glued together.
@@ -49,13 +51,87 @@ final class RichTextSanitizer
             $parsed = (new Editor(['extensions' => $extensions, 'content' => $html]))->getDocument();
 
             if (is_array($parsed)) {
-                array_push($blocks, ...$this->blocks($this->children($parsed), $field));
+                array_push($blocks, ...$this->blocks($this->children($parsed), $profile));
             }
+        }
+
+        if ($profile->singleBlock()) {
+            $blocks = $this->singleBlock($blocks);
         }
 
         $clean = ['type' => 'doc', 'content' => $blocks];
 
         return $this->hasText($clean) ? $clean : null;
+    }
+
+    /**
+     * The number of lines of a single-block document (hard breaks + 1); 0 for
+     * a document without a block.
+     *
+     * @param  Node|null  $doc  a sanitized document
+     */
+    public static function lineCount(?array $doc): int
+    {
+        $content = $doc['content'][0]['content'] ?? null;
+
+        if (! is_array($content)) {
+            return 0;
+        }
+
+        $breaks = count(array_filter($content, fn ($node) => is_array($node) && ($node['type'] ?? null) === 'hardBreak'));
+
+        return $breaks + 1;
+    }
+
+    /**
+     * Merges the blocks into one paragraph with a hard break between them.
+     *
+     * @param  list<Node>  $blocks
+     * @return list<Node>
+     */
+    private function singleBlock(array $blocks): array
+    {
+        $inline = [];
+
+        foreach ($blocks as $block) {
+            if ($inline !== []) {
+                $inline[] = ['type' => 'hardBreak'];
+            }
+
+            array_push($inline, ...$this->inlineOf($block));
+        }
+
+        $content = $this->tidy($inline);
+
+        return $content === [] ? [] : [['type' => 'paragraph', 'content' => $content]];
+    }
+
+    /**
+     * The inline content of a block; the items of a list are separated by hard breaks.
+     *
+     * @param  Node  $block
+     * @return list<Node>
+     */
+    private function inlineOf(array $block): array
+    {
+        $type = $block['type'] ?? null;
+
+        if ($type === 'text' || $type === 'hardBreak') {
+            return [$block];
+        }
+
+        $inline = [];
+        $isContainer = in_array($type, ['bulletList', 'orderedList', 'listItem'], true);
+
+        foreach ($this->children($block) as $child) {
+            if ($isContainer && $inline !== []) {
+                $inline[] = ['type' => 'hardBreak'];
+            }
+
+            array_push($inline, ...$this->inlineOf($child));
+        }
+
+        return $inline;
     }
 
     public static function isAllowedHref(mixed $href): bool
@@ -67,9 +143,10 @@ final class RichTextSanitizer
 
     /**
      * @param  list<Node>  $nodes
+     * @param  bool  $nested  inside a list or a quote: a rule is dropped and a quote is flattened into its parent
      * @return list<Node>
      */
-    private function blocks(array $nodes, RichTextField $field): array
+    private function blocks(array $nodes, RichTextProfile $profile, bool $nested = false): array
     {
         $blocks = [];
         $inline = [];
@@ -93,10 +170,29 @@ final class RichTextSanitizer
                 case 'bulletList':
                 case 'orderedList':
                     $flush();
-                    $items = $this->listItems($this->children($node), $field);
+                    $items = $this->listItems($this->children($node), $profile);
 
                     if ($items !== []) {
                         $blocks[] = ['type' => $node['type'], 'content' => $items];
+                    }
+                    break;
+
+                case 'blockquote':
+                    $flush();
+                    $inner = $this->blocks($this->children($node), $profile, nested: true);
+
+                    if ($nested) {
+                        array_push($blocks, ...$inner);
+                    } elseif ($this->hasText(['content' => $inner])) {
+                        $blocks[] = ['type' => 'blockquote', 'content' => $inner];
+                    }
+                    break;
+
+                case 'horizontalRule':
+                    $flush();
+
+                    if (! $nested && $profile->allows(RichTextProfile::HORIZONTAL_RULE)) {
+                        $blocks[] = ['type' => 'horizontalRule'];
                     }
                     break;
 
@@ -108,7 +204,7 @@ final class RichTextSanitizer
                         break;
                     }
 
-                    $blocks[] = $this->textBlock($node, $content, $field);
+                    $blocks[] = $this->textBlock($node, $content, $profile);
             }
         }
 
@@ -124,18 +220,18 @@ final class RichTextSanitizer
      * @param  list<Node>  $content
      * @return Node
      */
-    private function textBlock(array $node, array $content, RichTextField $field): array
+    private function textBlock(array $node, array $content, RichTextProfile $profile): array
     {
-        if (($node['type'] ?? null) !== 'heading' || ! $field->allows(RichTextField::HEADING)) {
+        if (($node['type'] ?? null) !== 'heading' || ! $profile->allows(RichTextProfile::HEADING)) {
             return ['type' => 'paragraph', 'content' => $content];
         }
 
-        $level = $node['attrs']['level'] ?? RichTextField::HEADING_LEVELS[0];
-        $level = is_numeric($level) ? (int) $level : RichTextField::HEADING_LEVELS[0];
+        $level = $node['attrs']['level'] ?? RichTextProfile::HEADING_LEVELS[0];
+        $level = is_numeric($level) ? (int) $level : RichTextProfile::HEADING_LEVELS[0];
 
         return [
             'type' => 'heading',
-            'attrs' => ['level' => max(RichTextField::HEADING_LEVELS[0], min(RichTextField::HEADING_LEVELS[1], $level))],
+            'attrs' => ['level' => max(RichTextProfile::HEADING_LEVELS[0], min(RichTextProfile::HEADING_LEVELS[1], $level))],
             'content' => $content,
         ];
     }
@@ -144,12 +240,12 @@ final class RichTextSanitizer
      * @param  list<Node>  $nodes
      * @return list<Node>
      */
-    private function listItems(array $nodes, RichTextField $field): array
+    private function listItems(array $nodes, RichTextProfile $profile): array
     {
         $items = [];
 
         foreach ($nodes as $node) {
-            $content = $this->blocks(($node['type'] ?? null) === 'listItem' ? $this->children($node) : [$node], $field);
+            $content = $this->blocks(($node['type'] ?? null) === 'listItem' ? $this->children($node) : [$node], $profile, nested: true);
 
             if (! $this->hasText(['content' => $content])) {
                 continue;
@@ -236,6 +332,11 @@ final class RichTextSanitizer
                 $mark = ['type' => 'link', 'attrs' => ['href' => $mark['attrs']['href'] ?? '']];
             } else {
                 $mark = ['type' => $mark['type'] ?? ''];
+            }
+
+            // Like in Tiptap, inline code excludes every other mark.
+            if ($mark['type'] === 'code') {
+                return [$mark];
             }
 
             $clean[] = $mark;

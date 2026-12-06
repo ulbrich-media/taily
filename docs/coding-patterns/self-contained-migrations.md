@@ -17,4 +17,4 @@ A migration that is on `development` is never changed, not even to fix a referen
 
 ## Older migrations that use application code
 
-Some released migrations predate this rule. For example, [`2026_11_28_000000_convert_rich_text_fields_to_json.php`](../../api/database/migrations/2026_11_28_000000_convert_rich_text_fields_to_json.php) uses `RichTextField` and the rich text converter. Keep what they reference resolvable. When `RichTextField::AdoptionFieldGroupIntro` was renamed, it stayed as an alias constant of the new case. Once every installation has run them, such migrations can be squashed with `php artisan schema:dump --prune`.
+Some released migrations predate this rule. For example, [`2026_11_28_000000_convert_rich_text_fields_to_json.php`](../../api/database/migrations/2026_11_28_000000_convert_rich_text_fields_to_json.php) uses `RichTextProfile` and the rich text converter. Keep what they reference resolvable: renaming or removing a referenced class, case or method breaks a fresh install. Once every installation has run them, such migrations can be squashed with `php artisan schema:dump --prune`.

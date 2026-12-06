@@ -11,6 +11,7 @@ enum AdoptionStep: string
 {
     case APPLICATION = 'application';
     case PRE_INSPECTION = 'pre_inspection';
+    case PAYMENT = 'payment';
     case CONTRACT = 'contract';
     case TRANSPORT = 'transport';
     case HANDOVER = 'handover';
@@ -20,9 +21,10 @@ enum AdoptionStep: string
         return match ($this) {
             self::APPLICATION => 0,
             self::PRE_INSPECTION => 1,
-            self::CONTRACT => 2,
-            self::TRANSPORT => 3,
-            self::HANDOVER => 4,
+            self::PAYMENT => 2,
+            self::CONTRACT => 3,
+            self::TRANSPORT => 4,
+            self::HANDOVER => 5,
         };
     }
 
@@ -52,6 +54,7 @@ enum AdoptionStep: string
         return match ($this) {
             self::APPLICATION => 'Bewerbung',
             self::PRE_INSPECTION => 'Vorkontrolle',
+            self::PAYMENT => 'Zahlung',
             self::CONTRACT => 'Vertrag',
             self::TRANSPORT => 'Transport',
             self::HANDOVER => 'Übergabe',

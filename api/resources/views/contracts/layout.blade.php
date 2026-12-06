@@ -12,12 +12,16 @@
     header band's right-hand corner, and the document's opening <h1> — so a
     document names itself once.
 
-    This is also the one file an installation edits to brand its documents:
-    the logo in the header and the organisation details in the footer are
-    written here and every document rendered through the layout picks them
-    up, the contract body and the signature appendix included. Override it
-    by placing a copy at resources/views/vendor/taily/contracts/layout.blade.php
-    (see ADR-013); Laravel resolves that path ahead of the package's own.
+    The letterhead (logo, organisation name and the footer columns) is not
+    written here: admins set it on the letterhead settings page, a view
+    composer in TailyServiceProvider passes it in as $letterhead (see
+    Taily\Support\Letterhead), and every document rendered through the
+    layout picks it up, the contract body and the signature appendix
+    included. With nothing configured the header and footer stay empty.
+    Overriding this file by placing a copy at
+    resources/views/vendor/taily/contracts/layout.blade.php (see ADR-013)
+    remains possible for changes to the frame itself, but is no longer the
+    way to brand the documents.
 --}}
 @use('Taily\Support\ContractFonts')
 <!DOCTYPE html>
@@ -78,8 +82,10 @@
         @page {
             /* Deep enough top and bottom margins for the fixed header and
                footer bands to sit inside them with ~5mm of clearance to the
-               sheet edge, which is more than any common printer trims. */
-            margin: 80px 40px;
+               sheet edge, which is more than any common printer trims. The
+               bottom margin is sized for the footer band, which is fixed at
+               the height of six lines (see `.page-footer`). */
+            margin: 80px 40px 108px;
         }
         body {
             font-family: 'Public Sans', Helvetica, Arial, sans-serif;
@@ -205,10 +211,10 @@
            content edges, which is why neither band carries a side padding. */
         .page-header {
             position: fixed;
-            top: -48px;
+            top: -56px;
             left: 0;
             right: 0;
-            height: 20px;
+            height: 34px;
             padding-bottom: 8px;
             border-bottom: 1px solid #e8e8e3;
         }
@@ -217,10 +223,23 @@
             font-weight: bold;
             line-height: 14px;
         }
+        .page-header .brand-text {
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .page-header .brand-subtitle {
+            font-size: 9px;
+            line-height: 11px;
+            color: #7c7c67;
+        }
         .page-header .brand-logo {
             max-height: 28px;
-            margin-top: 6px;
+            vertical-align: middle;
+            margin-right: 8px;
         }
+        /* The page number is stamped below the title by
+           ContractPdfService::stampPageNumbers(), in the header's right-hand
+           corner; the band is tall enough for the logo and for that line. */
         .page-header .doc-title {
             float: right;
             padding-top: 3px;
@@ -228,50 +247,93 @@
             line-height: 11px;
             color: #7c7c67;
         }
+        /* The band is as high as six lines of the footer's type (9px at a
+           line height of 1.3 = 11.7px each, 72px with a little room), so
+           every column fits whatever the letterhead says. It is lifted into
+           the bottom @page margin by the negative offset: the band's top
+           edge ends up a few pixels below the content area, its bottom edge
+           ~5mm above the sheet's. Change the height and the @page margin
+           and this offset have to change together. */
         .page-footer {
             position: fixed;
-            bottom: -62px;
+            bottom: -90px;
             left: 0;
             right: 0;
-            height: 42px;
+            height: 72px;
             padding-top: 8px;
+            overflow: hidden;
             border-top: 1px solid #e8e8e3;
             color: #7c7c67;
             font-size: 9px;
             line-height: 1.3;
         }
-        .page-footer .org-info {
-            /* Leaves room on the right for the page number stamped by
-               ContractPdfService::stampPageNumbers() so the two never overlap. */
-            max-width: 380px;
+        /* Full width, three equal slots. The content of every column stays
+           left aligned; it is the column itself (a shrink-wrapped block)
+           that sits at the left, in the centre and at the right edge. */
+        .page-footer table.footer-columns {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+        .page-footer td.footer-column {
+            width: 33.33%;
+            padding: 0;
+            vertical-align: top;
+            text-align: left;
+        }
+        .page-footer div.footer-column-content {
+            display: inline-block;
+            text-align: left;
+        }
+        .page-footer td.footer-column-2 {
+            text-align: center;
+        }
+        .page-footer td.footer-column-3 {
+            text-align: right;
+        }
+        .page-footer p {
+            margin: 0;
+            line-height: 1.3;
+        }
+        .page-footer a {
+            color: inherit;
         }
         @stack('styles')
     </style>
 </head>
 <body>
     <div class="page-header">
-        {{--
-            Replace the word mark with the installation's own logo, e.g.
-            <img class="brand-logo" src="{{ public_path('images/contract-logo.png') }}" alt="…">
-            dompdf reads local files below base_path(), so a file anywhere in
-            the app — public/, storage/ — works; remote URLs do not.
-        --}}
-        <span class="brand">Taily</span>
+        {{-- The logo is a local path; dompdf reads no remote files. --}}
+        @if (! empty($letterhead['logoSrc']))
+            <img class="brand-logo" src="{{ $letterhead['logoSrc'] }}" alt="">
+        @endif
+        @if (($letterhead['name'] ?? '') !== '' || ($letterhead['subtitle'] ?? '') !== '')
+            <div class="brand-text">
+                @if (($letterhead['name'] ?? '') !== '')
+                    <div class="brand">{{ $letterhead['name'] }}</div>
+                @endif
+                @if (($letterhead['subtitle'] ?? '') !== '')
+                    <div class="brand-subtitle">{{ $letterhead['subtitle'] }}</div>
+                @endif
+            </div>
+        @endif
         <span class="doc-title">@yield('title')</span>
     </div>
 
     {{--
-        Static on purpose: the frame has to render identically for every
-        document, including the signature appendix, which knows nothing
-        about an adoption's organisation. Write the operating organisation's
-        details here once.
+        The columns are sanitized rich text (bold, italic, link), rendered
+        by RichTextRenderer, so they are printed unescaped.
     --}}
     <div class="page-footer">
-        <div class="org-info">
-            Taily Tierschutz<br>
-            Musterstraße 1, 12345 Musterstadt<br>
-            kontakt@taily.example · +49 30 1234567
-        </div>
+        @if (! empty($letterhead['columns']))
+            <table class="footer-columns">
+                <tr>
+                    @foreach ($letterhead['columns'] as $column)
+                        <td class="footer-column footer-column-{{ $loop->iteration }}"><div class="footer-column-content">{!! $column !!}</div></td>
+                    @endforeach
+                </tr>
+            </table>
+        @endif
     </div>
 
     <h1>@yield('title')</h1>

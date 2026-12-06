@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Export-related configuration as key/value pairs with a JSON value, one
- * row per setting. Shared by all export targets (key prefix = target).
+ * Configuration of the Taily instance as key/value pairs with a JSON value,
+ * one row per setting (e.g. the legal documents, the export mapping).
  */
-class ExportSetting extends Model
+class InstanceSetting extends Model
 {
     use HasUuids;
 

@@ -6,7 +6,7 @@ use Illuminate\Contracts\Support\Arrayable;
 use JsonSerializable;
 
 /**
- * A sanitized, non-empty Tiptap document of one rich text field, with the
+ * A sanitized, non-empty Tiptap document of one rich text profile, with the
  * renderings consumers need. Serializes as the plain document, so JSON output
  * of models carrying it is unchanged.
  *
@@ -19,7 +19,7 @@ final readonly class RichTextValue implements Arrayable, JsonSerializable
      */
     public function __construct(
         private array $document,
-        private RichTextField $field,
+        private RichTextProfile $profile,
     ) {}
 
     /**
@@ -40,16 +40,16 @@ final readonly class RichTextValue implements Arrayable, JsonSerializable
 
     public function toHtml(): string
     {
-        return (new RichTextRenderer)->toHtml($this->document, $this->field);
+        return (new RichTextRenderer)->toHtml($this->document, $this->profile);
     }
 
     public function toText(): string
     {
-        return (new RichTextRenderer)->toText($this->document, $this->field);
+        return (new RichTextRenderer)->toText($this->document, $this->profile);
     }
 
     public function toMarkdown(): string
     {
-        return (new RichTextRenderer)->toMarkdown($this->document, $this->field);
+        return (new RichTextRenderer)->toMarkdown($this->document, $this->profile);
     }
 }

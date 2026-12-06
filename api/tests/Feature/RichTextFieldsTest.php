@@ -124,7 +124,7 @@ class RichTextFieldsTest extends TestCase
         $this->storeInfo($group, '')->assertUnprocessable()->assertJsonValidationErrors('content');
     }
 
-    public function test_a_contract_body_has_no_links_and_is_limited_to_fifty_thousand_characters(): void
+    public function test_a_contract_body_keeps_links_and_is_limited_to_fifty_thousand_characters(): void
     {
         $template = ContractTemplate::create(['animal_type_id' => $this->dogs->id, 'name' => 'V', 'title' => 'V']);
         $payload = fn ($body) => [
@@ -134,7 +134,7 @@ class RichTextFieldsTest extends TestCase
         $linked = RichText::doc(RichText::paragraph([['type' => 'text', 'text' => 'Siehe hier', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]]]));
 
         $this->as($this->admin)->putJson("/internal/contract-templates/{$template->id}", $payload($linked))->assertSuccessful();
-        $this->assertSame(RichText::doc(RichText::paragraph('Siehe hier')), $template->fresh()->body->toArray());
+        $this->assertSame($linked, $template->fresh()->body->toArray());
 
         $this->as($this->admin)->putJson("/internal/contract-templates/{$template->id}", $payload(RichText::doc(RichText::paragraph(str_repeat('a', 50001)))))
             ->assertUnprocessable()->assertJsonValidationErrors('body');
@@ -194,9 +194,9 @@ class RichTextFieldsTest extends TestCase
 
         $body = $template->fresh()->body;
         $this->assertSame(RichText::heading('Bedingungen'), $body->toArray()['content'][0]);
-        // The contract body has no links: the text stays.
+        // The contract body allows links: the link stays.
         $this->assertSame(
-            '<h2>Bedingungen</h2><p>Das Tier wird <strong>artgerecht</strong> gehalten, siehe hier.</p>',
+            '<h2>Bedingungen</h2><p>Das Tier wird <strong>artgerecht</strong> gehalten, siehe <a target="_blank" rel="noopener noreferrer nofollow" href="https://example.org">hier</a>.</p>',
             $body->toHtml(),
         );
 

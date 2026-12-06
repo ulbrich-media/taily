@@ -31,11 +31,11 @@ $media->getTemporaryUrl(now()->addHour());              // original file
 
 **Use when** the file is intentionally public and needs to be embeddable in external websites or cached by browsers and CDNs (e.g. published animal pictures on adoption pages).
 
-[`PublicMediaController`](../../api/src/Http/Controllers/Api/PublicMediaController.php) requires no signature. Authorization is enforced at the model level: only `Animal` media where `do_publish === true` is served; all other requests return 404 (deliberately identical response for non-animal and unpublished to avoid leaking UUID existence).
+[`PublicMediaController`](../../api/src/Http/Controllers/Api/PublicMediaController.php) requires no signature. Authorization is enforced at the model level: only media in the `pictures` collection of an `Animal` with `do_publish === true` is served; all other requests return 404 (deliberately identical response for non-animal, other collections and unpublished to avoid leaking UUID existence). Other collections, such as animal `documents` (vaccination IDs etc.), are internal only and are served through signed URLs.
 
 **Key properties:**
 - Responses carry `Cache-Control: public, max-age=604800` (1 week). Safe because each upload gets a new UUID, making the URL→content mapping immutable.
-- Model-level gating ensures only published animals are served (`do_publish === true`); UUID v4 entropy then prevents enumeration of valid UUIDs.
+- Model-level gating ensures only the `pictures` collection of published animals is served (`do_publish === true`); UUID v4 entropy then prevents enumeration of valid UUIDs.
 
 **Route:** defined in `api/routes/api.php`, served at `/api/media/{uuid}`.
 

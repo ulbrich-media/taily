@@ -15,6 +15,7 @@ These patterns ensure maintainability through similar approaches and can keep co
 ## Patterns
 
 - [AlertDialog vs. Dialog vs. Page](alert-dialog-dialog-page.md) — When to confirm, when to use a dialog, when to use a page
+- [Dialog routes](dialog-routes.md) — Always-open dialog routes set `staticData.dialog: true`; route vs. component state
 - [API IDs](api-ids.md) — UUID models, `format: uuid` in OpenAPI
 - [API Type Handling](api-type-handling.md) — Resources, type safety, frontend type locations
 - [Empty Strings](empty-strings.md) — Non-nullable string columns, empty-string defaults

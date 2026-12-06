@@ -16,9 +16,11 @@ final class UploadLimits
 
     public const CONTRACT_KB = 20480;
 
+    public const DOCUMENT_KB = 20480;
+
     /** Largest validated upload, in bytes (media-library `max_file_size`). */
     public static function maxBytes(): int
     {
-        return max(self::IMAGE_KB, self::VIDEO_KB, self::CONTRACT_KB) * 1024;
+        return max(self::IMAGE_KB, self::VIDEO_KB, self::CONTRACT_KB, self::DOCUMENT_KB) * 1024;
     }
 }

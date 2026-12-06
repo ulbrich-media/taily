@@ -10,7 +10,7 @@ use Taily\Enums\AdoptionStep;
 use Taily\Enums\FieldType;
 use Taily\Support\CaseFile\FieldSpec;
 use Taily\Support\RichText\RichTextCast;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 
 /**
  * One field of an animal type's Case File catalogue; keys are unique per
@@ -54,7 +54,7 @@ class FieldDefinition extends Model
             'collect_at' => AdoptionStep::class,
             'required_for' => AdoptionStep::class,
             // The text of an Info Block; empty for every other type.
-            'content' => RichTextCast::for(RichTextField::AdoptionFieldInfo),
+            'content' => RichTextCast::for(RichTextProfile::Embedded),
             'options' => 'array',
             'condition' => 'array',
             'requires_review' => 'boolean',

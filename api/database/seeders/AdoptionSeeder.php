@@ -234,6 +234,7 @@ class AdoptionSeeder extends Seeder
             // approved. A rejected one ends in a cancellation instead.
             'pre_inspection_confirmed_at' => $stage->preInspectionVerdict() === 'approved' ? $timeline->inspectionSubmittedAt : null,
             'pre_inspection_confirmed_by' => $stage->preInspectionVerdict() === 'approved' ? $this->confirmingUser?->id : null,
+            ...$this->paymentFor($stage),
             'contract_signed' => $stage->hasContract(),
             'contract_signed_at' => $timeline->contractSignedAt,
             'transport_id' => $transport?->id,
@@ -255,6 +256,35 @@ class AdoptionSeeder extends Seeder
         $this->applyPlacementState($animal, $applicant, $stage, $timeline);
 
         return $stage;
+    }
+
+    /**
+     * The optional payment step: most adoptions past the contract have the
+     * fee recorded, a few have an amount or note without the flag.
+     *
+     * @return array<string, mixed>
+     */
+    private function paymentFor(AdoptionStage $stage): array
+    {
+        if (! $stage->hasContract()) {
+            return [];
+        }
+
+        $roll = $this->faker->numberBetween(1, 10);
+
+        if ($roll <= 6) {
+            return [
+                'payment_received' => true,
+                'payment_amount' => $this->faker->randomElement([80, 100, 120, 150]),
+                'payment_notes' => $this->faker->boolean(50) ? 'Überweisung '.$this->faker->bothify('RE-####') : '',
+            ];
+        }
+
+        if ($roll <= 8) {
+            return ['payment_amount' => $this->faker->randomElement([100, 120]), 'payment_notes' => 'Zahlung angekündigt'];
+        }
+
+        return [];
     }
 
     /**
