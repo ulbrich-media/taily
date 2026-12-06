@@ -96,7 +96,7 @@ export function RichTextView({ value, className }: RichTextViewProps) {
     <div
       data-slot="rich-text-view"
       className={cn(
-        'space-y-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_s]:line-through [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_blockquote]:space-y-2 [&_hr]:my-4 [&_hr]:border-border',
+        'space-y-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:space-y-0 [&_li+li]:mt-1 [&_s]:line-through [&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:border-l-4 [&_blockquote]:border-foreground/30 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_blockquote]:space-y-2 [&_hr]:my-4 [&_hr]:border-foreground/30',
         className
       )}
     >
