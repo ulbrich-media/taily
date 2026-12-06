@@ -36,11 +36,10 @@ const oldNote = field('old_note', { archived_at: '2026-01-01' })
 const catalogue = {
   animal_type: { id: 'dog', title: 'Hund' },
   groups: [
-    { id: 'about', title: 'Über dich', intro: '', fields: [name, oldNote] },
+    { id: 'about', title: 'Über dich', fields: [name, oldNote] },
     {
       id: 'home',
       title: 'Wohnen',
-      intro: '',
       fields: [hasGarden, gardenSize],
     },
   ],

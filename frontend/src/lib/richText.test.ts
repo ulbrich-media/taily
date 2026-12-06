@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   isRichTextEmpty,
-  richTextFeatures,
+  richTextProfiles,
   safeHref,
   toRichTextValue,
 } from './richText'
@@ -38,8 +38,8 @@ describe('richText helpers', () => {
     expect(safeHref('/relative')).toBeNull()
   })
 
-  it('keeps contract bodies free of links', () => {
-    expect(richTextFeatures.contractBody).not.toContain('link')
-    expect(richTextFeatures.groupIntro).not.toContain('heading')
+  it('allows links in contract bodies but no headings in Info Blocks', () => {
+    expect(richTextProfiles.print).toContain('link')
+    expect(richTextProfiles.embedded).not.toContain('heading')
   })
 })

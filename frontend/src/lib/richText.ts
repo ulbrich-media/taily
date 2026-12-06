@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Mirrors: api/src/Support/RichText/RichTextField.php (features()).
+// Mirrors: api/src/Support/RichText/RichTextProfile.php (features()).
 // Guarded by api/tests/Unit/RichText/RichTextFeatureParityTest.php: keep the
 // lists below in single-line, single-quoted form so the test can read them.
 // The stored format is a Tiptap/ProseMirror JSON document; see
@@ -8,20 +8,55 @@ import { z } from 'zod'
 
 export const RICH_TEXT_FEATURES = [
   'bold',
+  'highlight',
   'italic',
+  'strike',
+  'code',
   'heading',
   'list',
   'link',
+  'blockquote',
+  'horizontalRule',
 ] as const
 export type RichTextFeature = (typeof RICH_TEXT_FEATURES)[number]
 
 /** The heading levels the editor offers (and the backend allows). */
 export const RICH_TEXT_HEADING_LEVELS = [2, 3] as const
 
-export const richTextFeatures = {
-  contractBody: ['bold', 'italic', 'heading', 'list'],
-  groupIntro: ['bold', 'italic', 'list', 'link'],
-  animalDescription: ['bold', 'italic', 'heading', 'list', 'link'],
+/**
+ * The most lines a letterhead column may have (hard breaks + 1). Mirrors
+ * RichTextProfile::LETTERHEAD_MAX_LINES; guarded by RichTextFeatureParityTest.
+ */
+export const LETTERHEAD_MAX_LINES = 6
+
+/** Profiles describe where a text is shown; a field picks one. */
+export const richTextProfiles = {
+  page: ['bold', 'highlight', 'italic', 'heading', 'list', 'link'],
+  document: [
+    'bold',
+    'highlight',
+    'italic',
+    'strike',
+    'code',
+    'heading',
+    'list',
+    'link',
+    'blockquote',
+    'horizontalRule',
+  ],
+  embedded: [
+    'bold',
+    'highlight',
+    'italic',
+    'strike',
+    'code',
+    'list',
+    'link',
+    'blockquote',
+    'horizontalRule',
+  ],
+  print: ['bold', 'highlight', 'italic', 'heading', 'list', 'link'],
+  letterhead_column: ['bold', 'highlight', 'italic', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 
 export interface RichTextMark {

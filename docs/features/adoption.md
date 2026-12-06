@@ -30,11 +30,12 @@ The steps are a **fixed set, owned by code**. Organizations do not configure ste
 |---|---|---|---|
 | `application` | Bewerbung | The applicant sends in the data asked at application | [Application](#application) |
 | `pre_inspection` | Vorkontrolle | A visit, video call or home video shows whether the home suits the animal | [pre-inspection.md](./pre-inspection.md) |
+| `payment` | Zahlung | The adopter's reimbursement (*Schutzgebühr*, handled outside Taily) is tracked | [Payment](#payment) |
 | `contract` | Vertrag | The Schutzvertrag is generated and signed | [contract.md](./contract.md) |
 | `transport` | Transport | The animal travels to the adopter or a staging point | [transport.md](./transport.md) |
 | `handover` | Übergabe | The animal is physically handed over; the adoption is done | — |
 
-For data requirements the steps have a nominal order (application → pre-inspection → contract → transport → handover): a field required for the contract is still required for transport. That order exists only for data; it does not force the process.
+For data requirements the steps have a nominal order (application → pre-inspection → payment → contract → transport → handover): a field required for the contract is still required for transport. That order exists only for data; it does not force the process.
 
 ### Pre-inspection
 
@@ -45,6 +46,16 @@ The mediator closes the pre-inspection step with a **confirmation** (*"Vorkontro
 | finished | the pre-inspection is confirmed |
 | pending | not confirmed, but a pre-inspection exists or a field (e.g. the home video) was made required for this step |
 | not_started | neither |
+
+### Payment
+
+The *Schutzgebühr* is paid outside Taily; the step only records it. The mediator edits three values on the adoption: **Bezahlt** (a flag), **Betrag** (amount in EUR, optional, 0 allowed for a waived fee) and **Notizen** (payment reference or anything else). The flag and the amount are independent. The step is optional: it never blocks continuing or finishing the adoption, and the applicant portal shows only its status, not the amount or notes.
+
+| Step status | When |
+|---|---|
+| finished | the flag is set |
+| pending | flag not set, but an amount or notes exist or a field was made required for this step |
+| not_started | none of these |
 
 ### Requirements per step
 
@@ -59,7 +70,7 @@ An adoption starts in one of two ways.
 A public application creates an adoption for **one animal**.
 
 1. **The link.** The mediator copies the application link from the animal's menu (*Bewerbungslink kopieren*) and shares it, e.g. on the website. It opens `/apply/{animal}`. There is no public list of animals in Taily.
-2. **The form.** The form shows the catalogue fields of the animal's type that are visible to applicants and asked at application, in the catalogue's groups, with their Info Blocks and [conditions](./case-file.md#conditional-fields). Each field says whether it is needed now (*Pflicht*) or only later (*Nötig für: Vertrag*). Submitting reports every missing required field at once.
+2. **The form.** The form shows the catalogue fields of the animal's type that are visible to applicants and asked at application, in the catalogue's groups, with their Info Blocks and [conditions](./case-file.md#conditional-fields). Each field says whether it is needed now (*Pflicht*) or only later (*Nötig für: Vertrag*). Nothing is preselected – a yes/no question, for example, stays unanswered until the applicant picks *Ja* or *Nein*. Submitting reports every missing required field at once and takes the applicant to the first one.
 3. **Unconfirmed.** The adoption is stored with status `unconfirmed`, with the applicant's data and Case File values on the adoption as usual. Mediators already see it, marked *"E-Mail nicht bestätigt"*.
 4. **Double opt-in.** Taily emails a confirmation link (an [Applicant Link](./applicant-portal.md#access-email-plus-magic-link)). Confirming sets the adoption to `pending` and opens the applicant's first [portal](./applicant-portal.md) session. From then on the confirmed email links the adoption to the applicant's other adoptions. Until then it links nothing: anyone can type someone else's address into the form, so an unconfirmed application is neither listed under that applicant's earlier adoptions nor on a Person's page, and its data can't be taken over.
 

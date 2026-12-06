@@ -47,4 +47,14 @@ final class PlainTextWriter implements RichTextWriter
     {
         return $inline;
     }
+
+    public function blockquote(string $body): string
+    {
+        return $body;
+    }
+
+    public function horizontalRule(): string
+    {
+        return '';
+    }
 }

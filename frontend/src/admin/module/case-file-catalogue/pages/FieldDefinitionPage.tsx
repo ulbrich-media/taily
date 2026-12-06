@@ -30,6 +30,8 @@ import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { BackButton } from '@/components/layout/BackButton'
 import { TextInput } from '@/components/field/TextInput'
 import { Textarea } from '@/components/field/Textarea'
+import { RichTextEditor } from '@/components/field/RichTextEditor'
+import { richTextProfiles, toRichTextValue } from '@/lib/richText'
 import { SelectInput } from '@/components/field/SelectInput'
 import { Switch } from '@/components/field/Switch'
 import { ApiValidationError } from '@/lib/api'
@@ -81,6 +83,7 @@ export function FieldDefinitionPage({
       key: field?.key ?? '',
       label: field?.label ?? '',
       help: field?.help ?? '',
+      content: toRichTextValue(field?.content),
       field_group_id: groupId,
       collect_at: field?.collect_at ?? 'application',
       required_for: field?.required_for ?? OPTIONAL,
@@ -232,20 +235,25 @@ export function FieldDefinitionPage({
                   />
                 )}
 
-                {isInfo ? (
-                  <Textarea
-                    name="label"
+                <TextInput
+                  name="label"
+                  control={form.control}
+                  label={isInfo ? 'Bezeichnung (intern)' : 'Bezeichnung'}
+                  description={
+                    isInfo
+                      ? 'Wird nicht angezeigt – nur zur Unterscheidung im Katalog.'
+                      : undefined
+                  }
+                  required
+                />
+
+                {isInfo && (
+                  <RichTextEditor
+                    name="content"
                     control={form.control}
                     label="Hinweistext"
-                    rows={4}
                     required
-                  />
-                ) : (
-                  <TextInput
-                    name="label"
-                    control={form.control}
-                    label="Bezeichnung"
-                    required
+                    features={richTextProfiles.embedded}
                   />
                 )}
 

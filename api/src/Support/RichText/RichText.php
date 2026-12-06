@@ -96,7 +96,7 @@ final class RichText
     }
 
     /**
-     * @param  list<string>  $marks  `bold`, `italic`
+     * @param  list<string>  $marks  mark names such as `bold`, `italic`, `highlight`, `strike`, `code`
      * @return array<string, mixed>
      */
     public static function text(string $text, array $marks = []): array
@@ -108,6 +108,37 @@ final class RichText
         }
 
         return $node;
+    }
+
+    /**
+     * A text node with a link mark.
+     *
+     * @param  list<string>  $marks  further marks on the same text
+     * @return array<string, mixed>
+     */
+    public static function link(string $text, string $href, array $marks = []): array
+    {
+        $node = self::text($text, $marks);
+        $node['marks'][] = ['type' => 'link', 'attrs' => ['href' => $href]];
+
+        return $node;
+    }
+
+    /**
+     * @param  array<string, mixed>  ...$blocks
+     * @return array<string, mixed>
+     */
+    public static function blockquote(array ...$blocks): array
+    {
+        return ['type' => 'blockquote', 'content' => array_values($blocks)];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function horizontalRule(): array
+    {
+        return ['type' => 'horizontalRule'];
     }
 
     /**

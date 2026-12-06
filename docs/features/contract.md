@@ -24,6 +24,8 @@ The fixed fields are required — except the photo, which is printed when the an
 
 **Every field a template marks as required is required for the contract step** of adoptions of its animal type — the templates of one type are expected to differ in wording, not in data. Optional fields are printed when they have a value and left out otherwise; a field the catalogue no longer defines prints nothing. A catalogue field a template prints can't be archived until it is removed from the template. Taily therefore knows what a contract needs, and the [Checklist](./case-file.md#checklist) shows it long before generation: *"Für den Vertrag fehlen: Ausweisnummer, Tasso-ID des Tieres"*.
 
+The contract body may contain links (`https://`, `mailto:`, `tel:`). They stay clickable in the generated PDF and in the final signed PDF. Contracts generated before links were supported are frozen and stay as they are.
+
 Data the applicant changes after the contract was generated doesn't change the contract: the generated PDF is frozen. There is no lock and no warning yet (see [ADR-016](../ADRs/ADR-016-adoption-case-file.md#lock-fields-once-they-are-in-a-generated-contract)).
 
 Anything the configuration can't do — inline placeholders, a different layout — is possible by overriding the generic contract view through the package-view convention ([ADR-013](../ADRs/ADR-013-contract-template-rendering.md)).
@@ -58,7 +60,7 @@ The Advanced Version does not replace the Simple Version — both exist side by 
 4. **Adopter signs.** Once the mediator has signed, the adopter receives the equivalent email and link. Their review page shows the same frozen PDF from step 1, plus the audit information recorded for the mediator's signature (who signed, when, and that they did). The adopter goes through the identical typed-name-and-checkboxes flow.
 5. **Completion.** Once the adopter submits, Taily takes the frozen PDF from step 1 — the exact document both parties reviewed — and appends a signature-and-audit-trail appendix to it: both typed signatures with their timestamps and consent boxes, the hash of the contract document itself, and a certificate-of-completion-style audit trail (see [Audit trail](#audit-trail)). The contract body is never re-rendered; its pages are carried over unchanged, so neither a template edit nor a change to the adoption's data between generation and signing can alter what was agreed to. Before the appendix is attached, the frozen document is re-hashed and checked against the value recorded at generation — a mismatch aborts completion rather than producing a contract Taily can't vouch for. The result is a single PDF, not the original plus a separate file, and it is stored as the adoption's signed contract. All participants (mediator and adopter) are notified by email with a link to download it. The contract step is marked done — same end state as the Simple Version reaching "signed", just reached automatically.
 
-   Because the contract body is generated before anyone has signed, the default template carries no signature line at all — the signatures only ever appear on the appended page, never inline beneath the contract text. That is a deliberate trade — a document with no visual place to sign by hand, in exchange for being able to prove the pages that were signed are the pages that were delivered — and it is the same shape DocuSign, Yousign and DocuSeal produce. A print-and-manually-sign download with signature lines is [planned](#planned). See [ADR-013](../ADRs/ADR-013-contract-template-rendering.md).
+   Because the contract body is generated before anyone has signed, the default template carries no signature line at all — the signatures only ever appear on the appended page, never inline beneath the contract text. That is a deliberate trade — a document with no visual place to sign by hand, in exchange for being able to prove the pages that were signed are the pages that were delivered — and it is the same shape DocuSign, Yousign and DocuSeal produce. The download button instead renders the contract with a [manual signature block](#manual-signing). See [ADR-013](../ADRs/ADR-013-contract-template-rendering.md).
 
 At any point before step 5, the mediator can cancel — see [Cancellation](#cancellation).
 
@@ -175,9 +177,25 @@ The endpoint renders an adoption's full personal data, so it sits behind three i
 - **No withdrawal-right (Widerrufsrecht) handling.** Same as the status quo — not implemented, on the basis that there is no indicator this organization needs to support it. See [ADR-012](../ADRs/ADR-012-contract-generation-and-signing.md#legal-questions-and-accepted-risk) for the accepted risk this carries.
 - **GDPR deletion/retention** is out of scope of the application for now, though the feature will integrate with a future deletion workflow once one exists — see [ADR-012](../ADRs/ADR-012-contract-generation-and-signing.md#legal-questions-and-accepted-risk).
 
+## Manual signing
+
+The download button in the start-contract-signing dialog ("Vertrag zur manuellen Unterschrift herunterladen") returns the contract for printing and signing by hand. It is the same document, ending with a signature block: two fields side by side, "Vermittler:in" on the left and "Adoptant:in" on the right, each with a tall blank area for the signature, the signer's name (bold) and role printed under the signature line, e.g. "**Herta Bischoff** (Vermittler:in)", and a labeled "Ort, Datum" line below. Without a name on file the caption shows the role alone. The block never splits across pages; it sits on the last page of the body if it fits, otherwise it moves whole onto a page of its own. Page numbers count the whole document.
+
+See [ADR-020](../ADRs/ADR-020-manual-signature-block-at-render-time.md) for why the block is rendered with the contract instead of appended to the frozen PDF. The block is a render option (`withManualSignatures`) of the contract template, off by default. The frozen PDF that digital signing stores is rendered without it, so the block never ends up in the digitally signed document. An installation that overrides `contracts/configured.blade.php` ([ADR-013](../ADRs/ADR-013-contract-template-rendering.md)) includes `contracts/partials/manual-signatures.blade.php` itself to get the block.
+
+## Letterhead
+
+Admins set the letterhead of all generated contract PDFs on the settings page *Einstellungen → Briefkopf* (`LetterheadSettingsPage`, API `settings/letterhead`). It is one installation-wide setting (`InstanceSetting` key `letterhead`, read and written by `Taily\Support\Letterhead`) and is rendered by `contracts/layout.blade.php`, so the contract body and the signature appendix share it. Overriding the Blade file stays possible but is no longer the way to brand.
+
+- **Header** — an optional logo (PNG or JPG, at most 2 MB; stored on the `letterhead-logo` disk) and the organization name with an optional subtitle (slogan, group info) below it on the left, the document title and the page number on the right.
+- **Footer** — three always-present columns over the full width (left, centred, right-aligned); an unused column stays empty and keeps its slot. On desktop the settings page shows them side by side. Each column is one text block with bold, highlight, italic and links only; Enter inserts a line break, and a column has at most 6 lines (hard breaks + 1). The editor stops adding lines at the limit (`RichTextEditor` with `maxLines`), the backend rejects more (`RichTextProfile::LetterheadColumn`), and pasted paragraphs are merged into one block with line breaks. There is no cap on line length. The footer band has a fixed height for 6 lines.
+- **Empty state** — with nothing configured the letterhead is empty, with no placeholder text. The seeder sets a sample letterhead.
+- **Preview** — the *Vorschau-PDF* button renders a short sample through the real layout with the **saved** settings (unsaved form values are not used).
+- **Frozen PDFs** — already generated contracts keep their old letterhead ([ADR-013](../ADRs/ADR-013-contract-template-rendering.md)); the settings page says so. Only the signature appendix, rendered at completion, uses the current letterhead.
+- **Links** — stored and rendered in the HTML, but clickable in the PDF only once #401 lands (FPDI drops link annotations).
+- **Out of scope** — HTML letterheads, colors, more than 3 columns or 6 lines, underline, a letterhead PDF as background.
+
 ## Planned
 
-- **Header and footer settings** — logo and organization text configured once for all documents, instead of the shipped layout.
-- **Manual signing** — any generated contract downloadable *"zur manuellen Unterschrift"*: Taily appends a page with signature lines to the frozen PDF, leaving the frozen document itself untouched.
 - **Change warning** — if the applicant changes a printed field after the contract was generated, the mediator's change notification says so explicitly: the PDF keeps the old value.
 - **Contract in the portal** — a link to a pending signature, and the signed contract for download ([applicant-portal.md](./applicant-portal.md#planned)).

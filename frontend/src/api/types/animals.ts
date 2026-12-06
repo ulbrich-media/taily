@@ -17,6 +17,16 @@ export interface AnimalPicture {
   full: string
 }
 
+export interface AnimalDocument {
+  id: string
+  name: string
+  mime_type: string
+  size: number
+  created_at: string
+  url: string
+  download_url: string
+}
+
 // Scalar fields shared by list and detail resources.
 // Use this when an Animal is nested inside another resource (e.g. AdoptionBaseResource).
 // For endpoint responses use AnimalListResource or AnimalDetailResource.
@@ -97,6 +107,7 @@ export interface AnimalDetailResource extends AnimalBaseResource {
   vaccinations: AnimalVaccinationResource[]
   medical_tests: AnimalMedicalTestResource[]
   pictures: AnimalPicture[]
+  documents: AnimalDocument[]
   // Absent while the Tiervermittlung.de export is disabled.
   tiervermittlung?: AnimalTiervermittlungState
 }

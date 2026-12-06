@@ -36,7 +36,7 @@
         "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^11.5.3",
         "psalm/plugin-laravel": "^4.0@RC",
-        "vimeo/psalm": "^7.0@beta"
+        "vimeo/psalm": "7.24.1"
     },
     "autoload": {
         "psr-4": {

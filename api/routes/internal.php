@@ -20,6 +20,7 @@ use Taily\Http\Controllers\Internal\AdoptionController;
 use Taily\Http\Controllers\Internal\AdoptionPreInspectionController;
 use Taily\Http\Controllers\Internal\AdoptionRelatedController;
 use Taily\Http\Controllers\Internal\AnimalController;
+use Taily\Http\Controllers\Internal\AnimalDocumentController;
 use Taily\Http\Controllers\Internal\AnimalPictureController;
 use Taily\Http\Controllers\Internal\AnimalTypeController;
 use Taily\Http\Controllers\Internal\ApiTokenController;
@@ -33,6 +34,8 @@ use Taily\Http\Controllers\Internal\ExportSettingsController;
 use Taily\Http\Controllers\Internal\FieldCatalogueController;
 use Taily\Http\Controllers\Internal\FormTemplateController;
 use Taily\Http\Controllers\Internal\InvitationController;
+use Taily\Http\Controllers\Internal\LegalSettingsController;
+use Taily\Http\Controllers\Internal\LetterheadSettingsController;
 use Taily\Http\Controllers\Internal\MediaController;
 use Taily\Http\Controllers\Internal\MedicalTestController;
 use Taily\Http\Controllers\Internal\OrganizationController;
@@ -43,6 +46,7 @@ use Taily\Http\Controllers\Internal\PreInspectionController;
 use Taily\Http\Controllers\Internal\PreInspectionSubmissionController;
 use Taily\Http\Controllers\Internal\ProfileController;
 use Taily\Http\Controllers\Internal\PublicApplicationController;
+use Taily\Http\Controllers\Internal\PublicLegalController;
 use Taily\Http\Controllers\Internal\SessionController;
 use Taily\Http\Controllers\Internal\TransportController;
 use Taily\Http\Controllers\Internal\UserController;
@@ -61,6 +65,9 @@ use Taily\Http\Controllers\Internal\VaccinationController;
 
 // Media serve route (signed URL is the auth mechanism)
 Route::get('/media/{mediaUuid}', [MediaController::class, 'serve'])->name('media.serve');
+
+// Letterhead logo (signed URL is the auth mechanism)
+Route::get('/settings/letterhead/logo', [LetterheadSettingsController::class, 'logo'])->name('letterhead.logo');
 
 // Contract PDF download (signed URL is the auth mechanism; see AdoptionContractController::generate).
 // Rate-limited per signature (see TailyServiceProvider::registerRateLimiters)
@@ -96,6 +103,11 @@ Route::post('/passkeys/login', [PasskeyLoginController::class, 'store'])->middle
 // Runtime configuration for the frontend (e.g. its Sentry DSN). Holds only
 // values that are public by design, so it needs no authentication.
 Route::get('/client-config', ClientConfigController::class);
+
+// The public data protection statement and imprint (docs/features/legal-documents.md).
+Route::get('/legal/{document}', [PublicLegalController::class, 'show'])
+    ->where('document', 'privacy|imprint')
+    ->middleware('throttle:60,1,legal');
 
 // Public invitation routes. The 64-character token is the credential; the
 // throttle is defense in depth against token guessing, matching the other
@@ -185,6 +197,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/animals/{animal}/pictures', [AnimalPictureController::class, 'store']);
     Route::put('/animals/{animal}/pictures/reorder', [AnimalPictureController::class, 'reorder']);
     Route::delete('/animals/{animal}/pictures/{picture}', [AnimalPictureController::class, 'destroy']);
+    Route::post('/animals/{animal}/documents', [AnimalDocumentController::class, 'store']);
+    Route::delete('/animals/{animal}/documents/{document}', [AnimalDocumentController::class, 'destroy']);
 
     // Animal Types
     Route::get('/animal-types/{animalType}/trait-suggestions', [AnimalTypeController::class, 'traitSuggestions']);
@@ -215,6 +229,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Export settings
     Route::get('export-settings/tiervermittlung', [ExportSettingsController::class, 'show']);
     Route::put('export-settings/tiervermittlung', [ExportSettingsController::class, 'update']);
+
+    // Legal documents (data protection, imprint)
+    Route::get('settings/legal', [LegalSettingsController::class, 'show']);
+    Route::put('settings/legal', [LegalSettingsController::class, 'update']);
+
+    // Letterhead of the contract PDFs (POST: the logo is a multipart upload)
+    Route::get('settings/letterhead', [LetterheadSettingsController::class, 'show']);
+    Route::post('settings/letterhead', [LetterheadSettingsController::class, 'update']);
+    Route::get('settings/letterhead/preview', [LetterheadSettingsController::class, 'preview']);
 
     // People
     Route::apiResource('persons', PersonController::class);

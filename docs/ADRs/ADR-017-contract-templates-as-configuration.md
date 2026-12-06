@@ -77,6 +77,8 @@ Templates are archived, not deleted: signing processes keep the id of the templa
 
 ### Manual signing
 
+> Superseded by [ADR-020](ADR-020-manual-signature-block-at-render-time.md): the block is rendered with the contract, not appended to the frozen PDF.
+
 Natively signed contracts carry no signature lines; signatures are appended as a separate page (see ADR-013). A mediator who wants to handle signing on paper — without going through the native process — downloads the generated contract **"zur manuellen Unterschrift"**: Taily appends a page with signature lines (place, date, signature for both parties) to the frozen PDF with FPDI, the same mechanism as the signature appendix. The frozen document itself stays unchanged, so the mediator can still start the native process afterwards. This replaces "copy the Blade template and add signature lines" from ADR-013, which configured templates can no longer do.
 
 ### No versioning

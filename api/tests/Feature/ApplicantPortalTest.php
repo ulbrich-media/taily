@@ -215,7 +215,7 @@ class ApplicantPortalTest extends TestCase
 
         $session = ApplicantSession::open('anna@example.com')[1];
         $field = $this->portal('get', "adoptions/{$adoption->id}", $session)->json('groups.0.fields.0');
-        $this->assertSame(['key', 'label', 'help', 'type', 'options', 'built_in', 'collect_at', 'required_for', 'effective_required_for', 'condition', 'applies', 'value', 'status', 'locked'], array_keys($field));
+        $this->assertSame(['key', 'label', 'help', 'content', 'type', 'options', 'built_in', 'collect_at', 'required_for', 'effective_required_for', 'condition', 'applies', 'value', 'status', 'locked'], array_keys($field));
     }
 
     /**

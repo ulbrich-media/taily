@@ -1,13 +1,18 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactElement } from 'react'
+import { cn } from '@/shadcn/lib/utils'
 import { useEditorState, type Editor } from '@tiptap/react'
 import {
   Bold,
   ChevronDown,
+  Code,
+  Highlighter,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
+  Minus,
   Redo2,
+  Strikethrough,
   Undo2,
 } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button.tsx'
@@ -46,7 +51,11 @@ export function RichTextToolbar({
     editor,
     selector: ({ editor: e }) => ({
       bold: e.isActive('bold'),
+      highlight: e.isActive('highlight'),
       italic: e.isActive('italic'),
+      strike: e.isActive('strike'),
+      code: e.isActive('code'),
+      blockquote: e.isActive('blockquote'),
       h2: e.isActive('heading', { level: 2 }),
       h3: e.isActive('heading', { level: 3 }),
       bulletList: e.isActive('bulletList'),
@@ -59,21 +68,33 @@ export function RichTextToolbar({
   })
   const has = (feature: RichTextFeature) => features.includes(feature)
 
-  const textStyles = [has('bold'), has('italic')].some(Boolean)
+  const textStyles = [
+    has('bold'),
+    has('italic'),
+    has('highlight'),
+    has('strike'),
+    has('code'),
+  ].some(Boolean)
 
-  const marks = [active.bold && 'bold', active.italic && 'italic'].filter(
-    (m): m is string => typeof m === 'string'
-  )
+  const marks = [
+    active.bold && 'bold',
+    active.italic && 'italic',
+    active.highlight && 'highlight',
+    active.strike && 'strike',
+    active.code && 'code',
+  ].filter((m): m is string => typeof m === 'string')
   const list = active.bulletList
     ? 'bulletList'
     : active.orderedList
       ? 'orderedList'
       : ''
-  const blockLabel = active.h2
-    ? 'Überschrift'
-    : active.h3
-      ? 'Zwischenüberschrift'
-      : 'Absatz'
+  const blockLabel = active.blockquote
+    ? 'Zitat'
+    : active.h2
+      ? 'Überschrift'
+      : active.h3
+        ? 'Zwischenüberschrift'
+        : 'Absatz'
 
   const closeLinkPopover = () => {
     setLinkOpen(false)
@@ -85,7 +106,7 @@ export function RichTextToolbar({
     setLinkOpen(true)
   }
 
-  const sections: ReactNode[] = []
+  const sections: ReactElement[] = []
 
   sections.push(
     <ButtonGroup key="history" aria-label="Verlauf">
@@ -114,7 +135,13 @@ export function RichTextToolbar({
     </ButtonGroup>
   )
 
-  if (has('heading')) {
+  if (has('heading') || has('blockquote')) {
+    // One choice per block: a paragraph or heading leaves a quote, and the
+    // quote wraps the current block.
+    const toTextBlock = () => {
+      const chain = editor.chain().focus()
+      return active.blockquote ? chain.lift('blockquote') : chain
+    }
     sections.push(
       <DropdownMenu key="block">
         <DropdownMenuTrigger asChild>
@@ -124,34 +151,39 @@ export function RichTextToolbar({
             size="sm"
             aria-label="Absatzformat"
             title="Absatzformat"
-            className="w-48 justify-between"
+            className="w-full justify-between sm:w-48"
           >
             {blockLabel}
             <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuItem
-            onSelect={() => editor.chain().focus().setParagraph().run()}
-          >
+          <DropdownMenuItem onSelect={() => toTextBlock().setParagraph().run()}>
             Absatz
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className="text-xl font-semibold"
-            onSelect={() =>
-              editor.chain().focus().setHeading({ level: 2 }).run()
-            }
-          >
-            Überschrift
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="text-lg font-semibold"
-            onSelect={() =>
-              editor.chain().focus().setHeading({ level: 3 }).run()
-            }
-          >
-            Zwischenüberschrift
-          </DropdownMenuItem>
+          {has('heading') && (
+            <DropdownMenuItem
+              className="text-xl font-semibold"
+              onSelect={() => toTextBlock().setHeading({ level: 2 }).run()}
+            >
+              Überschrift
+            </DropdownMenuItem>
+          )}
+          {has('heading') && (
+            <DropdownMenuItem
+              className="text-lg font-semibold"
+              onSelect={() => toTextBlock().setHeading({ level: 3 }).run()}
+            >
+              Zwischenüberschrift
+            </DropdownMenuItem>
+          )}
+          {has('blockquote') && (
+            <DropdownMenuItem
+              onSelect={() => editor.chain().focus().setBlockquote().run()}
+            >
+              Zitat
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     )
@@ -165,7 +197,6 @@ export function RichTextToolbar({
         role="group"
         variant="outline"
         size="sm"
-        spacing={1}
         value={marks}
         aria-label="Textstil"
       >
@@ -189,6 +220,39 @@ export function RichTextToolbar({
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
             <Italic />
+          </ToggleGroupItem>
+        )}
+        {has('highlight') && (
+          <ToggleGroupItem
+            value="highlight"
+            aria-label="Markieren"
+            title="Markieren"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleHighlight().run()}
+          >
+            <Highlighter />
+          </ToggleGroupItem>
+        )}
+        {has('strike') && (
+          <ToggleGroupItem
+            value="strike"
+            aria-label="Durchgestrichen"
+            title="Durchgestrichen"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleStrike().run()}
+          >
+            <Strikethrough />
+          </ToggleGroupItem>
+        )}
+        {has('code') && (
+          <ToggleGroupItem
+            value="code"
+            aria-label="Code"
+            title="Code"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleCode().run()}
+          >
+            <Code />
           </ToggleGroupItem>
         )}
       </ToggleGroup>
@@ -271,13 +335,48 @@ export function RichTextToolbar({
     )
   }
 
+  if (has('horizontalRule')) {
+    sections.push(
+      <ButtonGroup key="blocks" aria-label="Blöcke">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label="Trennlinie"
+          title="Trennlinie"
+          // The sanitizer drops a rule nested in a quote or list item.
+          disabled={
+            active.blockquote || active.bulletList || active.orderedList
+          }
+          onClick={() => editor.chain().focus().setHorizontalRule().run()}
+        >
+          <Minus />
+        </Button>
+      </ButtonGroup>
+    )
+  }
+
   return (
     <div
       role="toolbar"
       aria-label="Textformatierung"
-      className="flex flex-wrap items-center gap-2"
+      className="flex flex-wrap items-center gap-2 py-1 sticky top-[5.5rem] z-40"
     >
-      {sections}
+      {sections.map((section) => (
+        // Opaque backing in the card colour: translucent or disabled (opacity)
+        // controls would otherwise show the content scrolling underneath the
+        // sticky toolbar. Every section is an attached group, so the backing
+        // has exactly the group's shape and never shows between controls.
+        <div
+          key={section.key}
+          className={cn(
+            'rounded-md bg-card',
+            section.key === 'block' && 'w-full sm:w-auto'
+          )}
+        >
+          {section}
+        </div>
+      ))}
     </div>
   )
 }

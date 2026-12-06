@@ -3,6 +3,7 @@ import type {
   AnimalListResource,
   AnimalDetailResource,
   AnimalPicture,
+  AnimalDocument,
 } from '@/api/types/animals'
 import type { PaginatedResponse } from '@/api/types/pagination'
 import {
@@ -66,6 +67,27 @@ export async function deleteAnimalPicture(
   pictureId: string
 ): Promise<{ message: string }> {
   return apiRequest(`animals/${animalId}/pictures/${pictureId}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function uploadAnimalDocument(
+  animalId: string,
+  file: File
+): Promise<{ message: string; data: AnimalDocument }> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiRequest(`animals/${animalId}/documents`, {
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export async function deleteAnimalDocument(
+  animalId: string,
+  documentId: string
+): Promise<{ message: string }> {
+  return apiRequest(`animals/${animalId}/documents/${documentId}`, {
     method: 'DELETE',
   })
 }

@@ -20,7 +20,7 @@ import { FieldGroup } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput'
 import { RichTextEditor } from '@/components/field/RichTextEditor'
-import { richTextFeatures } from '@/lib/richText'
+import { richTextProfiles } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
 import { createContractTemplate, updateContractTemplate } from '../api/requests'
 import {
@@ -183,7 +183,7 @@ export function ContractTemplateFormPage({
                   name="body"
                   control={form.control}
                   label="Text"
-                  features={richTextFeatures.contractBody}
+                  features={richTextProfiles.print}
                 />
               </CardContent>
             </Card>

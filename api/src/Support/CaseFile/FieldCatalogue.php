@@ -14,7 +14,9 @@ use Taily\Models\AnimalType;
 use Taily\Models\ContractTemplate;
 use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichText;
+use Taily\Support\RichText\RichTextProfile;
+use Taily\Support\RichText\RichTextRenderer;
 use Taily\Support\RichText\RichTextRule;
 
 /**
@@ -279,18 +281,15 @@ class FieldCatalogue
     }
 
     /**
-     * The intro is a rich text document; the group's cast sanitizes it when stored.
-     *
-     * @return array{title: string, intro: mixed}
+     * @return array{title: string}
      */
     private function validateGroup(array $input): array
     {
         $data = Validator::make($input, [
             'title' => ['required', 'string', 'max:255'],
-            'intro' => ['nullable', new RichTextRule(RichTextField::AdoptionFieldGroupIntro, 2000)],
-        ], [], ['title' => 'Titel', 'intro' => 'Einleitung'])->validate();
+        ], [], ['title' => 'Titel'])->validate();
 
-        return ['title' => $data['title'], 'intro' => $data['intro'] ?? ''];
+        return ['title' => $data['title']];
     }
 
     /**
@@ -307,7 +306,9 @@ class FieldCatalogue
         $steps = Rule::enum(AdoptionStep::class);
 
         $rules = [
-            'label' => ['required', 'string', 'max:'.($type === FieldType::INFO ? 2000 : 255)],
+            // An Info Block's label only names it in the catalogue; its text is `content`.
+            'label' => ['required', 'string', 'max:255'],
+            'content' => $type === FieldType::INFO ? ['required', new RichTextRule(RichTextProfile::Embedded, 2000)] : ['nullable'],
             'help' => ['nullable', 'string', 'max:1000'],
             'field_group_id' => ['sometimes', Rule::exists('field_groups', 'id')->where('animal_type_id', $animalType->id)],
             'collect_at' => ['required', $steps],
@@ -363,7 +364,7 @@ class FieldCatalogue
             'options.choices.*.label.required' => 'Jede Auswahlmöglichkeit braucht eine Bezeichnung.',
             'options.choices.*.label.max' => 'Eine Bezeichnung darf höchstens 255 Zeichen lang sein.',
         ], [
-            'label' => 'Bezeichnung', 'key' => 'Schlüssel', 'type' => 'Typ',
+            'label' => 'Bezeichnung', 'content' => 'Hinweistext', 'key' => 'Schlüssel', 'type' => 'Typ',
             'collect_at' => 'Erfragt ab', 'required_for' => 'Pflicht ab',
         ]);
 
@@ -391,7 +392,16 @@ class FieldCatalogue
 
         $data = $validator->validate();
 
+        if ($type === FieldType::INFO) {
+            $text = trim((new RichTextRenderer)->toText(RichText::parse($data['content']) ?? RichText::doc(), RichTextProfile::Embedded));
+
+            if ($text === '') {
+                throw ValidationException::withMessages(['content' => 'Das Feld Hinweistext muss ausgefüllt werden.']);
+            }
+        }
+
         $result = [
+            'content' => $type === FieldType::INFO ? $data['content'] : '',
             'label' => $data['label'],
             'help' => $data['help'] ?? '',
             'collect_at' => $data['collect_at'],

@@ -73,6 +73,9 @@ The adoption process is started by an application or by a mediator. The mediator
 | `notes` | text | General mediator notes |
 | `pre_inspection_notes` | text | Mediator notes on the pre-inspection step |
 | `pre_inspection_confirmed_at`, `pre_inspection_confirmed_by` | timestamp / FK → users, nullable | The mediator's confirmation that closes the pre-inspection step |
+| `payment_received` | boolean | Whether the Schutzgebühr has been paid (optional step) |
+| `payment_amount` | decimal(10,2), nullable | Amount paid in EUR; 0 means a waived fee |
+| `payment_notes` | text | Payment reference or other notes (internal) |
 | `contract_signed` | boolean | Whether the contract has been signed by both parties |
 | `contract_signed_at` | timestamp, nullable | When the contract was signed |
 | `handed_over_at` | timestamp, nullable | When the animal was handed over |
@@ -86,6 +89,7 @@ Steps are optional and can be taken in any order. Each derives its status from i
 | Step | not_started / pending | in_progress | finished |
 |---|---|---|---|
 | Pre-inspection | `not_started`: neither confirmed nor a pre-inspection nor a field made required for this step. `pending`: a pre-inspection exists or a field was made required for this step | — | `pre_inspection_confirmed_at` is set |
+| Payment | `not_started`: flag not set, no amount, no notes, no field required for this step. `pending`: flag not set, but an amount, notes or a required field exist | — | `payment_received` is true |
 | Contract | `not_started`: no signing process, or the latest is `cancelled`/`expired`. `pending`: the latest is awaiting a signature | — | `contract_signed` is true |
 | Transport | `transport_id` is null | transport assigned, not done | transport done |
 | Handover | `handed_over_at` is null | — | `handed_over_at` is set |
@@ -100,8 +104,8 @@ The adoption's configurable data. Full description in [features/case-file.md](./
 
 | Table | Content |
 |---|---|
-| `field_groups` | Titled sections with an optional intro, ordered — per animal type |
-| `field_definitions` | The catalogue: key, type, group, `collect_at`, `required_for`, `requires_review`, `visible_to_applicant`, `visible_to_inspector`, `condition`, `applicant_attribute` (built-in fields); per animal type, keys unique per type |
+| `field_groups` | Titled sections, ordered — per animal type |
+| `field_definitions` | The catalogue: key, type, group, `content` (an Info Block's rich text), `collect_at`, `required_for`, `requires_review`, `visible_to_applicant`, `visible_to_inspector`, `condition`, `applicant_attribute` (built-in fields); per animal type, keys unique per type |
 | `adoption_field_values` | One row per adoption and field: current value (JSON), review status (`null` \| `pending` \| `confirmed` \| `rejected`), review note, reviewer and time |
 | `adoption_requirements` | Per-adoption overrides: require, waive or move a field's due step |
 
@@ -139,6 +143,10 @@ A transport moves one or more animals toward their adopters. Multiple adoptions 
 A user is anyone with credentials for logging into the admin application. Users administrate Taily, manage people or animals and guide adoptions.
 
 Applicants and inspectors have no user account. They get token-based access: the pre-inspection page, the contract signing pages, and the applicant portal (by email and magic link).
+
+## Instance settings
+
+Configuration of the Taily instance as key/value pairs with a JSON value (table `instance_settings`). Today it holds the two legal documents (`legal.privacy`, `legal.imprint`) and the Tiervermittlung compatibility mapping (`tiervermittlung.compatible_with`). See [features/legal-documents.md](./features/legal-documents.md) and [features/tiervermittlung.md](./features/tiervermittlung.md).
 
 ## Under review
 

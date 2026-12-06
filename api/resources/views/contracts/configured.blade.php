@@ -60,4 +60,8 @@
     <div class="contract-body">
         {!! $body !!}
     </div>
+
+    @if($manualSignatures ?? false)
+        @include('taily::contracts.partials.manual-signatures')
+    @endif
 @endsection

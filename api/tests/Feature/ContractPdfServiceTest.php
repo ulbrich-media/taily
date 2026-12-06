@@ -16,6 +16,7 @@ use Taily\Models\Person;
 use Taily\Support\CaseFile\FieldCatalogue;
 use Taily\Support\ContractPdfService;
 use Taily\Support\ContractSigningService;
+use Taily\Support\Letterhead;
 use Taily\Support\RichText\RichText;
 use Taily\Tests\Concerns\CreatesContractTemplates;
 use Taily\Tests\TestCase;
@@ -257,10 +258,21 @@ class ContractPdfServiceTest extends TestCase
         // What the layout draws around the document rather than the
         // template: the brand, this document's own title, the installation's
         // footer, and the page number stamped into that footer's band.
-        $this->assertStringContainsString('Taily', $text);
         $this->assertStringContainsString('Schutzvertrag', $text);
-        $this->assertStringContainsString('taily.example', $text);
         $this->assertStringContainsString('Seite', $text);
+        // With nothing configured the letterhead is empty: no placeholder.
+        $this->assertStringNotContainsString('Taily', $text);
+        $this->assertStringNotContainsString('taily.example', $text);
+
+        app(Letterhead::class)->save([
+            'name' => 'Tierschutz Beispiel',
+            'columns' => [RichText::doc(RichText::paragraph('Kontakt: kontakt@taily.example'))],
+        ]);
+
+        $text = $this->extractText((new ContractPdfService)->generate($adoption, $this->contractTemplate($adoption)));
+
+        $this->assertStringContainsString('Tierschutz Beispiel', $text);
+        $this->assertStringContainsString('taily.example', $text);
     }
 
     public function test_generate_embeds_the_applications_own_typefaces(): void
@@ -283,6 +295,11 @@ class ContractPdfServiceTest extends TestCase
         [$process] = $this->completedProcessWithFrozenPdf();
         $service = new ContractPdfService;
 
+        app(Letterhead::class)->save([
+            'name' => 'Tierschutz Beispiel',
+            'columns' => [RichText::doc(RichText::paragraph('Kontakt'))],
+        ]);
+
         $body = $service->renderBody($process->adoption, $this->contractTemplate($process->adoption));
         $appendix = $service->renderAppendix($process);
 
@@ -292,7 +309,7 @@ class ContractPdfServiceTest extends TestCase
         $this->assertStringContainsString('<span class="doc-title">Schutzvertrag</span>', $body);
         $this->assertStringContainsString('<span class="doc-title">Unterschriften</span>', $appendix);
 
-        foreach (['<span class="brand">', 'class="page-footer"', 'class="org-info"'] as $frame) {
+        foreach (['<div class="brand">Tierschutz Beispiel</div>', 'class="page-footer"', 'class="footer-column footer-column-1"'] as $frame) {
             $this->assertStringContainsString($frame, $body);
             $this->assertStringContainsString($frame, $appendix);
         }
@@ -306,6 +323,85 @@ class ContractPdfServiceTest extends TestCase
         $text = $this->extractText($pdf);
 
         $this->assertStringNotContainsString('Unterschrift', $text);
+    }
+
+    public function test_render_body_includes_the_manual_signature_block_only_when_asked(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $without = $service->renderBody($adoption, $template);
+        $with = $service->renderBody($adoption, $template, true);
+
+        $this->assertStringNotContainsString('manual-signatures', $without);
+        $this->assertStringContainsString('class="manual-signatures"', $with);
+        $this->assertStringContainsString('Ort, Datum', $with);
+        // Under each signature line: the signer's name in bold, the role after it.
+        $this->assertMatchesRegularExpression(
+            '~<span class="signature-name">'.preg_quote(e($adoption->mediator->full_name), '~').'</span> \(Vermittler:in\)~',
+            $with,
+        );
+        $this->assertMatchesRegularExpression(
+            '~<span class="signature-name">'.preg_quote(e($adoption->applicant_full_name), '~').'</span> \(Adoptant:in\)~',
+            $with,
+        );
+    }
+
+    public function test_generate_renders_the_manual_signature_block_only_when_asked(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $default = $this->extractText($service->generate($adoption, $template));
+        $manual = $this->extractText($service->generate($adoption, $template, withManualSignatures: true));
+
+        $this->assertStringNotContainsString('Ort, Datum', $default);
+        $this->assertStringContainsString('Ort, Datum', $manual);
+        $this->assertStringContainsString('Unterschrift', $manual);
+    }
+
+    public function test_the_manual_signature_block_moves_whole_onto_a_new_page_when_it_does_not_fit(): void
+    {
+        [$adoption] = $this->createAdoptionWithFullDetails();
+        $template = $this->contractTemplate($adoption);
+        $service = new ContractPdfService;
+
+        $grewByOnePage = false;
+
+        // Sweep the body length so one run ends close enough to the bottom of
+        // a page that the block cannot share it.
+        for ($paragraphs = 1; $paragraphs <= 40; $paragraphs++) {
+            $template->update([
+                'body' => RichText::doc(...array_fill(0, $paragraphs, RichText::paragraph('Das Tier wird artgerecht gehalten und gepflegt.'))),
+            ]);
+            $template = $template->fresh();
+
+            $plain = $service->generate($adoption, $template);
+            $manual = $service->generate($adoption, $template, withManualSignatures: true);
+
+            $this->assertLessThanOrEqual($this->pageCount($plain) + 1, $this->pageCount($manual));
+            // However the block is placed, each of the two fields is printed once.
+            $this->assertSame(2, substr_count($this->extractText($manual), 'Ort, Datum'));
+
+            // The whole block (both signature captions and both place/date
+            // lines) sits on one page, never split. Only the mediator's name
+            // is checked: the text extraction garbles the adopter's umlaut.
+            $withDate = array_filter($this->pageTexts($manual), fn (string $t) => str_contains($t, 'Ort, Datum'));
+            $this->assertCount(1, $withDate, "The \"Ort, Datum\" lines are split across pages (body of $paragraphs paragraphs).");
+            $blockText = reset($withDate);
+            $this->assertSame(2, substr_count($blockText, 'Ort, Datum'));
+            $this->assertStringContainsString('Vermittler:in', $blockText);
+            $this->assertStringContainsString('Adoptant:in', $blockText);
+            $this->assertStringContainsString($adoption->mediator->full_name, $blockText);
+
+            if ($this->pageCount($manual) === $this->pageCount($plain) + 1) {
+                $grewByOnePage = true;
+            }
+        }
+
+        $this->assertTrue($grewByOnePage, 'No body length pushed the signature block onto its own page.');
     }
 
     /**
@@ -325,6 +421,25 @@ class ContractPdfServiceTest extends TestCase
         $signingService->recordAdopterSignature($process, 'Anna Übernehmerin', true, true, true);
 
         return [$process->fresh(), $unsigned];
+    }
+
+    /**
+     * The extracted text of every page, in page order.
+     *
+     * @return list<string>
+     */
+    private function pageTexts(string $pdf): array
+    {
+        // generate() re-imports every page with FPDI, which writes each page
+        // as a form XObject in page order. (Importing a single page again
+        // would drag the shared resources, and so every page, along.)
+        preg_match_all('/<<(?:(?!endobj).)*?\/Subtype\s*\/Form(?:(?!endobj).)*?>>\s*stream\r?\n(.*?)\r?\nendstream/s', $pdf, $matches);
+
+        $texts = array_map(fn (string $stream) => $this->extractText("stream\n{$stream}\nendstream"), $matches[1]);
+
+        $this->assertCount($this->pageCount($pdf), $texts, 'Expected one form XObject per page.');
+
+        return $texts;
     }
 
     private function pageCount(string $pdf): int
@@ -354,6 +469,41 @@ class ContractPdfServiceTest extends TestCase
         // are already the post-import rendering — see appendSignaturePages().
         $this->assertStringStartsWith('%PDF', $pdf);
         $this->assertGreaterThanOrEqual(1, $this->pageCount($pdf));
+    }
+
+    public function test_links_in_the_contract_body_survive_generate_and_append_signature_pages(): void
+    {
+        Storage::fake('contract-signing-document');
+
+        $adoption = $this->createAdoption();
+        $template = $this->contractTemplate($adoption);
+        $template->update([
+            'body' => RichText::doc(RichText::paragraph([
+                ['type' => 'text', 'text' => 'Website', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org/datenschutz']]]],
+                RichText::text(' und '),
+                ['type' => 'text', 'text' => 'E-Mail', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'mailto:team@example.org']]]],
+            ])),
+        ]);
+
+        $pdfService = new ContractPdfService;
+        $unsigned = $pdfService->generate($adoption, $template->fresh());
+
+        $this->assertLinksPresent($unsigned);
+
+        $signingService = new ContractSigningService;
+        $process = $signingService->start($adoption, 'default', $unsigned);
+        $signingService->recordMediatorSignature($process, 'Maria Vermittlerin', true, true, true);
+        $signingService->recordAdopterSignature($process, 'Anna Übernehmerin', true, true, true);
+
+        $this->assertLinksPresent($pdfService->appendSignaturePages($unsigned, $process->fresh()));
+    }
+
+    private function assertLinksPresent(string $pdf): void
+    {
+        $this->assertMatchesRegularExpression('#/Subtype\s*/Link#', $pdf);
+        $this->assertStringContainsString('https://example.org/datenschutz', $pdf);
+        $this->assertStringContainsString('mailto:team@example.org', $pdf);
+        $this->assertMatchesRegularExpression('#/URI\s*\(#', $pdf);
     }
 
     public function test_append_signature_pages_keeps_the_contract_pages_and_adds_the_appendix(): void

@@ -34,16 +34,22 @@ workspace:
     urlEnvFile: frontend/.env.local
     url: "https://${VITE_DEV_HOST}:${VITE_DEV_PORT}"
     timeoutMinutes: 60
+    # Implementers get a headless browser on this URL to check their UI work (Dispatch #388).
+    browser: true
   copy: []
   env: {}
   portEnv: {}
 
 review:
   reviewers:
-    - correctness-review
+    - skill: correctness-review
+      effort: high
     - architecture-review
+    - skill: a11y-review
+      triggers: ["frontend/src/**"]
     - skill: appsec-review
       triggers: ["api/src/**", "api/routes/**", "api/config/**", ".github/**", "composer.json", "frontend/package.json"]
+    - docs-review
 
 ci:
   ignoreChecks: []
@@ -57,8 +63,18 @@ limits:
   pushPartial: false
 
 rules: |
-  Taily is a Laravel 12 API (api/, namespace Taily\ under api/src/) plus a React SPA (frontend/). Read AGENTS.md, CONTEXT-MAP.md and the relevant CONTEXT.md / docs/ADRs before changing code, and follow docs/coding-patterns/.
+  Taily is a Laravel 12 API (api/, namespace Taily\ under api/src/) plus a React SPA (frontend/). Read AGENTS.md, CONTEXT-MAP.md and the relevant CONTEXT.md / docs/ADRs before changing code. docs/coding-patterns/ holds the project's rules and every change must follow them.
   Each workspace has its own DDEV project (started during setup, own database and hostnames). Run all PHP tooling through DDEV from the workspace root: `ddev composer test`, `ddev exec 'cd api && ./vendor/bin/pint --repair'`, `ddev artisan ...`. Never run `php` or `composer` directly. The frontend checks (lint, format, test, build) run with `npm run <script> --prefix frontend`.
   Do not add or upgrade packages (composer or npm); if the work needs one, stop and say so (see docs/agents/dependency-approval.md).
   A change to api/routes/api.php, api/src/Http/Controllers/Api/ or api/src/Http/Resources/Api/ needs a matching hand edit to api/public/openapi.yaml.
   UI copy is German; code, identifiers, comments, commits and PR texts are English. Use Conventional Commit PR titles (feat/fix/chore ...).
+  Dev login (seeded by app:seed, local only): admin@local.local (admin) or user@local.local (user), password Test!234. Check UI changes on a phone width (390 px) and a desktop width (1440 px).
+
+# Self-directed (Dispatch ADR-0017): the scout files proposal issues when the project is idle; the owner starts them.
+scout:
+  level: suggest
+
+mcp:
+  sentry-taily:
+    org: taily-m5
+    projects: [taily-frontend, taily-server]

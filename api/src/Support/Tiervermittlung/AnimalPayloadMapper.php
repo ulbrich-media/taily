@@ -7,8 +7,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Taily\Enums\TiervermittlungSpecies;
 use Taily\Models\Animal;
 use Taily\Support\AnimalNumberGenerator;
-use Taily\Support\RichText\RichTextField;
-use Taily\Support\RichText\RichTextRenderer;
 
 /**
  * Decides whether an animal goes to Tiervermittlung.de and builds the
@@ -223,7 +221,7 @@ class AnimalPayloadMapper
      */
     private function descriptionText(Animal $animal): string
     {
-        return trim((new RichTextRenderer)->toText($animal->publish_description, RichTextField::AnimalDescription));
+        return trim($animal->publish_description?->toText() ?? '');
     }
 
     /**

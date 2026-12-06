@@ -4,11 +4,17 @@
 import type { RichTextResponse } from '@/lib/richText'
 
 export type AdoptionStep =
-  'application' | 'pre_inspection' | 'contract' | 'transport' | 'handover'
+  | 'application'
+  | 'pre_inspection'
+  | 'payment'
+  | 'contract'
+  | 'transport'
+  | 'handover'
 
 export const ADOPTION_STEPS: AdoptionStep[] = [
   'application',
   'pre_inspection',
+  'payment',
   'contract',
   'transport',
   'handover',
@@ -22,6 +28,7 @@ export function stepReached(step: AdoptionStep, target: AdoptionStep): boolean {
 export const ADOPTION_STEP_LABELS: Record<AdoptionStep, string> = {
   application: 'Bewerbung',
   pre_inspection: 'Vorkontrolle',
+  payment: 'Zahlung',
   contract: 'Vertrag',
   transport: 'Transport',
   handover: 'Übergabe',
@@ -75,6 +82,8 @@ export interface CaseFileField {
   key: string
   label: string
   help: string
+  // The text of an Info Block; null for every other type.
+  content: RichTextResponse
   type: CaseFileFieldType
   options: CaseFileFieldOptions | null
   built_in: boolean
@@ -102,7 +111,6 @@ export interface CaseFileField {
 export interface CaseFileGroup {
   id: string
   title: string
-  intro: RichTextResponse
   fields: CaseFileField[]
 }
 

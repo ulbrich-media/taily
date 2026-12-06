@@ -4,7 +4,7 @@ namespace Taily\Tests\Unit\RichText;
 
 use PHPUnit\Framework\TestCase;
 use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRenderer;
 
 class RichTextRendererTest extends TestCase
@@ -38,7 +38,7 @@ class RichTextRendererTest extends TestCase
 
     public function test_html(): void
     {
-        $html = $this->renderer->toHtml($this->sample(), RichTextField::AnimalDescription);
+        $html = $this->renderer->toHtml($this->sample(), RichTextProfile::Page);
 
         $this->assertSame(
             '<h2>Über uns</h2><p>Das ist <strong>fett</strong> und <em>kursiv</em><br>Zeile zwei &amp; mehr</p>'
@@ -55,7 +55,7 @@ class RichTextRendererTest extends TestCase
             ['type' => 'text', 'text' => 'Böse', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']]]],
         ]));
 
-        $html = $this->renderer->toHtml($doc, RichTextField::AdoptionFieldGroupIntro);
+        $html = $this->renderer->toHtml($doc, RichTextProfile::Embedded);
 
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringContainsString('&lt;script&gt;', $html);
@@ -70,19 +70,35 @@ class RichTextRendererTest extends TestCase
             ['type' => 'text', 'text' => 'Link', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]],
         ]), RichText::heading('Titel'));
 
-        // The contract body has no links.
-        $this->assertSame('<p>Link</p><h2>Titel</h2>', $this->renderer->toHtml($doc, RichTextField::ContractBody));
+        $body = $this->renderer->toHtml($doc, RichTextProfile::Print);
+        $this->assertStringContainsString('<a ', $body);
+        $this->assertStringEndsWith('<h2>Titel</h2>', $body);
 
-        $intro = $this->renderer->toHtml($doc, RichTextField::AdoptionFieldGroupIntro);
+        $intro = $this->renderer->toHtml($doc, RichTextProfile::Embedded);
         $this->assertStringContainsString('<a ', $intro);
         $this->assertStringEndsWith('<p>Titel</p>', $intro);
+    }
+
+    public function test_highlight_is_a_mark_in_html_and_dropped_in_text_and_markdown(): void
+    {
+        $doc = RichText::doc(RichText::paragraph([
+            ['type' => 'text', 'text' => 'wichtig', 'marks' => [['type' => 'highlight'], ['type' => 'bold']]],
+        ]));
+
+        $html = $this->renderer->toHtml($doc, RichTextProfile::Print);
+        $this->assertStringContainsString('<mark>', $html);
+        $this->assertStringContainsString('wichtig', $html);
+        $this->assertStringContainsString('<mark>', $this->renderer->toHtml($doc, RichTextProfile::LetterheadColumn));
+
+        $this->assertSame('wichtig', trim($this->renderer->toText($doc, RichTextProfile::Print)));
+        $this->assertSame('**wichtig**', trim($this->renderer->toMarkdown($doc, RichTextProfile::Print)));
     }
 
     public function test_text(): void
     {
         $this->assertSame(
             "Über uns\n\nDas ist fett und kursiv\nZeile zwei & mehr\n\n- eins\n- zwei\n\n1. a\n2. b",
-            $this->renderer->toText($this->sample(), RichTextField::AnimalDescription),
+            $this->renderer->toText($this->sample(), RichTextProfile::Page),
         );
     }
 
@@ -94,7 +110,7 @@ class RichTextRendererTest extends TestCase
             ['type' => 'text', 'text' => 'https://example.org', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]],
         ]));
 
-        $this->assertSame('Mehr (https://example.org) https://example.org', $this->renderer->toText($doc, RichTextField::AnimalDescription));
+        $this->assertSame('Mehr (https://example.org) https://example.org', $this->renderer->toText($doc, RichTextProfile::Page));
     }
 
     public function test_text_of_a_phone_link_shows_the_number_once(): void
@@ -105,7 +121,7 @@ class RichTextRendererTest extends TestCase
             ['type' => 'text', 'text' => 'Anrufen', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'tel:+49123456']]]],
         ]));
 
-        $this->assertSame('+49 123 456 Anrufen (tel:+49123456)', $this->renderer->toText($doc, RichTextField::AnimalDescription));
+        $this->assertSame('+49 123 456 Anrufen (tel:+49123456)', $this->renderer->toText($doc, RichTextProfile::Page));
     }
 
     public function test_text_of_nested_lists_is_indented(): void
@@ -117,14 +133,14 @@ class RichTextRendererTest extends TestCase
             ],
         ]);
 
-        $this->assertSame("1. außen\n   - innen", $this->renderer->toText($doc, RichTextField::AnimalDescription));
+        $this->assertSame("1. außen\n   - innen", $this->renderer->toText($doc, RichTextProfile::Page));
     }
 
     public function test_markdown(): void
     {
         $this->assertSame(
             "## Über uns\n\nDas ist **fett** und *kursiv*\\\nZeile zwei & mehr\n\n- eins\n- zwei\n\n1. a\n2. b",
-            $this->renderer->toMarkdown($this->sample(), RichTextField::AnimalDescription),
+            $this->renderer->toMarkdown($this->sample(), RichTextProfile::Page),
         );
     }
 
@@ -136,7 +152,7 @@ class RichTextRendererTest extends TestCase
         ]));
 
         // The space stays outside the emphasis, the parentheses of the address are encoded.
-        $this->assertSame('[**Mehr**](https://example.org/a_%28b%29) Info', $this->renderer->toMarkdown($doc, RichTextField::AnimalDescription));
+        $this->assertSame('[**Mehr**](https://example.org/a_%28b%29) Info', $this->renderer->toMarkdown($doc, RichTextProfile::Page));
     }
 
     public function test_markdown_escapes_special_characters(): void
@@ -151,16 +167,47 @@ class RichTextRendererTest extends TestCase
 
         $this->assertSame(
             "\\*Stern\\* \\_unter\\_ \\[eckig\\] \\<tag\\> \\`code\\` \\\\ rück\n\n\\# keine Überschrift\n\n\\- kein Punkt\n\n1\\. keine Liste\n\n\\---",
-            $this->renderer->toMarkdown($doc, RichTextField::AnimalDescription),
+            $this->renderer->toMarkdown($doc, RichTextProfile::Page),
+        );
+    }
+
+    private function extended(): array
+    {
+        return RichText::doc(
+            RichText::paragraph([RichText::text('alt', ['strike']), RichText::text(' '), RichText::text('a`b', ['code'])]),
+            ['type' => 'blockquote', 'content' => [RichText::paragraph('Zitat'), RichText::paragraph('Zwei')]],
+            ['type' => 'horizontalRule'],
+            RichText::paragraph('Ende ~'),
+        );
+    }
+
+    public function test_html_of_the_new_marks_and_nodes(): void
+    {
+        $this->assertSame(
+            '<p><s>alt</s> <code>a`b</code></p><blockquote><p>Zitat</p><p>Zwei</p></blockquote><hr><p>Ende ~</p>',
+            $this->renderer->toHtml($this->extended(), RichTextProfile::Document),
+        );
+    }
+
+    public function test_text_of_the_new_marks_and_nodes(): void
+    {
+        $this->assertSame("alt a`b\n\nZitat\n\nZwei\n\nEnde ~", $this->renderer->toText($this->extended(), RichTextProfile::Document));
+    }
+
+    public function test_markdown_of_the_new_marks_and_nodes(): void
+    {
+        $this->assertSame(
+            "~~alt~~ ``a`b``\n\n> Zitat\n>\n> Zwei\n\n---\n\nEnde \\~",
+            $this->renderer->toMarkdown($this->extended(), RichTextProfile::Document),
         );
     }
 
     public function test_empty_values_render_as_empty_strings(): void
     {
         foreach ([null, '', RichText::doc()] as $value) {
-            $this->assertSame('', $this->renderer->toHtml($value, RichTextField::AdoptionFieldGroupIntro));
-            $this->assertSame('', $this->renderer->toText($value, RichTextField::AdoptionFieldGroupIntro));
-            $this->assertSame('', $this->renderer->toMarkdown($value, RichTextField::AdoptionFieldGroupIntro));
+            $this->assertSame('', $this->renderer->toHtml($value, RichTextProfile::Embedded));
+            $this->assertSame('', $this->renderer->toText($value, RichTextProfile::Embedded));
+            $this->assertSame('', $this->renderer->toMarkdown($value, RichTextProfile::Embedded));
         }
     }
 }

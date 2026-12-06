@@ -46,6 +46,7 @@ class Adoption extends Model implements HasMedia
         'notes' => '',
         'canceled_reason' => '',
         'pre_inspection_notes' => '',
+        'payment_notes' => '',
     ];
 
     protected $fillable = [
@@ -69,6 +70,9 @@ class Adoption extends Model implements HasMedia
         'pre_inspection_notes',
         'pre_inspection_confirmed_at',
         'pre_inspection_confirmed_by',
+        'payment_received',
+        'payment_amount',
+        'payment_notes',
         'contract_signed',
         'contract_signed_at',
         'transport_id',
@@ -78,6 +82,8 @@ class Adoption extends Model implements HasMedia
     protected function casts(): array
     {
         return [
+            'payment_received' => 'boolean',
+            'payment_amount' => 'decimal:2',
             'contract_signed' => 'boolean',
             'contract_signed_at' => 'datetime',
             'canceled_at' => 'datetime',
@@ -143,6 +149,9 @@ class Adoption extends Model implements HasMedia
         if ($data['applicant_phone'] === '') {
             $data['applicant_phone'] = (string) $person->mobile;
         }
+
+        // The applicant's country is an uppercase ISO 3166-1 alpha-2 code; a Person's may be lowercase.
+        $data['applicant_country_code'] = strtoupper($data['applicant_country_code']);
 
         return $data;
     }
@@ -250,6 +259,7 @@ class Adoption extends Model implements HasMedia
                 'applicant_person_id' => ($person = Person::find($value)) ? $query->ofApplicant($person) : $query->whereRaw('1 = 0'),
                 'animal_type_id' => $query->whereHas('animal', fn (Builder $animal) => $animal->where('animal_type_id', $value)),
                 'pre_inspection_status' => $query->wherePreInspectionStatus($value),
+                'payment_status' => $query->wherePaymentStatus($value),
                 'contract_status' => $query->whereContractStatus($value),
                 'transport_status' => $query->whereTransportStatus($value),
                 'handover_status' => $query->whereHandoverStatus($value),
@@ -308,6 +318,28 @@ class Adoption extends Model implements HasMedia
             'finished' => $q->whereNotNull('pre_inspection_confirmed_at'),
             'pending' => $q->whereNull('pre_inspection_confirmed_at')->where($started),
             'not_started' => $q->whereNull('pre_inspection_confirmed_at')->whereNot($started),
+        });
+    }
+
+    /**
+     * Mirrors getPaymentStatusAttribute().
+     *
+     * @param  list<string>  $statuses
+     */
+    public function scopeWherePaymentStatus(Builder $query, array $statuses): void
+    {
+        $started = function (Builder $q) {
+            $q->whereNotNull('payment_amount')
+                ->orWhere('payment_notes', '!=', '')
+                ->orWhereHas('requirements', fn (Builder $requirement) => $requirement
+                    ->where('waived', false)
+                    ->where('required_for', AdoptionStep::PAYMENT->value));
+        };
+
+        self::whereAnyStatus($query, $statuses, fn (Builder $q, string $status) => match ($status) {
+            'finished' => $q->where('payment_received', true),
+            'pending' => $q->where('payment_received', false)->where($started),
+            'not_started' => $q->where('payment_received', false)->whereNot($started),
         });
     }
 
@@ -400,6 +432,24 @@ class Adoption extends Model implements HasMedia
                 $any->orWhere(fn (Builder $one) => $condition($one, $status));
             }
         });
+    }
+
+    /**
+     * Optional step: the flag marks it done. Until then it is under way once
+     * an amount or notes exist or a field was made required for it
+     * (docs/features/adoption.md#payment).
+     */
+    public function getPaymentStatusAttribute(): string
+    {
+        if ($this->payment_received) {
+            return 'finished';
+        }
+
+        $requested = $this->relationLoaded('requirements')
+            ? $this->requirements->contains(fn (AdoptionRequirement $r) => ! $r->waived && $r->required_for === AdoptionStep::PAYMENT)
+            : $this->requirements()->where('waived', false)->where('required_for', AdoptionStep::PAYMENT->value)->exists();
+
+        return $this->payment_amount !== null || $this->payment_notes !== '' || $requested ? 'pending' : 'not_started';
     }
 
     public function getContractStatusAttribute(): string

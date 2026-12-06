@@ -4,11 +4,14 @@ namespace Database\Seeders;
 
 use Database\Seeders\Support\SeedMail;
 use Database\Seeders\Support\SeedProfile;
+use Database\Seeders\Support\SeedRichText;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Taily\Enums\UserRole;
 use Taily\Models\User;
+use Taily\Support\Letterhead;
+use Taily\Support\RichText\RichText;
 
 class DatabaseSeeder extends Seeder
 {
@@ -91,5 +94,32 @@ class DatabaseSeeder extends Seeder
         $this->call(ContractTemplateSeeder::class);
 
         $this->call(FormTemplateSeeder::class);
+
+        $this->seedLetterhead();
+        $this->call(LegalDocumentSeeder::class);
+    }
+
+    /**
+     * A sample letterhead so generated contracts look finished (no logo).
+     */
+    private function seedLetterhead(): void
+    {
+        $column = fn (string ...$lines) => RichText::doc(RichText::paragraph(
+            collect($lines)
+                ->flatMap(fn (string $line, int $i) => $i === 0
+                    ? [RichText::text($line, ['bold'])]
+                    : [['type' => 'hardBreak'], RichText::text($line)])
+                ->all()
+        ));
+
+        app(Letterhead::class)->save([
+            'name' => 'Taily Tierschutz e. V.',
+            'subtitle' => 'Gemeinsam für Tiere in Not',
+            'columns' => [
+                $column('Vereinssitz', 'Taily Tierschutz e. V.', 'Musterstraße 1', '12345 Musterstadt'),
+                SeedRichText::letterheadColumn(),
+                $column('Bankverbindung', 'Musterbank', 'IBAN DE00 0000 0000 0000 0000 00', 'BIC MUSTDE00XXX'),
+            ],
+        ]);
     }
 }

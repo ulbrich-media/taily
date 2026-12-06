@@ -17,6 +17,10 @@ reviews:
         - Use `Dialog` for short forms or compact content that fits on screen without scrolling. Flag any `Dialog` whose content is likely to require scrolling — it should be a page instead.
         - Use a full page for interactions where the content is too long to fit in a dialog without scrolling. Flag any page-level form that is trivially short and would be better served by a `Dialog`.
 
+        **Dialog routes** (`docs/coding-patterns/dialog-routes.md`):
+        - A route that renders an always-open `Dialog` or `AlertDialog` must set `staticData.dialog: true` so the page behind it keeps its scroll position. Flag any such route without it.
+        - Transient UI (menus, small confirmations opened from a button) stays component state and is not a route.
+
         **Token patterns** (`docs/coding-patterns/tokens.md`):
         - Use the `HasAccessToken` trait when a token gates access to an existing record (e.g. a temporary link to a pre-existing model). Tokens are stored in the shared `access_tokens` table.
         - Use a self-contained model with its own `token` and `expires_at` columns when the token record IS the business object (e.g. an invitation). There is no pre-existing record being gated.
@@ -40,6 +44,10 @@ reviews:
         - Empty-string defaults must be set in the model via `protected $attributes`, not via `->default('')` in the migration.
         - Flag any seeder or factory that sets a string field to `null` where the column is non-nullable.
 
+        **Self-contained migrations** (`docs/coding-patterns/self-contained-migrations.md`):
+        - Flag any new migration that uses application code: models, enums, casts, services or constants from `api/src/` (`use Taily\...`). Migrations use `Schema`, `DB::table()` and literal values; needed logic is copied into the migration.
+        - Flag any change to a migration already released on `development`. Changes go into a new migration. Migrations that exist only on the feature branch may still be edited.
+
         **List views** (`docs/coding-patterns/list-views.md`):
         - Large lists (adoptions, animals, people) must paginate, sort, filter and search on the server via `page`, `per_page`, `sort`, `filter[...]` and `search`. Flag any such index endpoint that returns an unpaginated `->get()` or any frontend code that sorts/filters/searches the full list client-side.
         - Sort keys and filter names must be whitelisted in a FormRequest. Flag any `orderBy($request->input(...))` or `where($request->input(...))` that uses client input as a column name.
@@ -53,6 +61,30 @@ reviews:
         **Media URLs** (`docs/coding-patterns/media-urls.md`):
         - Private/internal media must be served via signed temporary URLs through `MediaController` (`media.serve` route). Flag any new internal media-serving route that does not call `$request->hasValidSignature()`.
         - Public media must be served via direct UUID access through `PublicMediaController` with a `do_publish`-style model-level gate. Flag any public media endpoint that skips the model-level authorization check.
+
+        **API IDs** (`docs/coding-patterns/api-ids.md`):
+        - Models use UUID primary keys with `HasUuids`; flag any exposed auto-increment id.
+        - In `api/public/openapi.yaml`, path parameters and id properties are `type: string` with `format: uuid`. Frontend id types are `string`.
+
+        **Frontend and backend agree** (`docs/coding-patterns/frontend-backend-agreement.md`):
+        - Every value the frontend can produce must be accepted by the backend and vice versa (link schemes, enum values, max lengths, validation rules).
+        - Flag a new FormRequest rule without the matching zod rule (or the reverse), and mirrored lists (enums, allowed schemes) not guarded by a PHPUnit or Vitest test.
+
+        **Phone widths** (`docs/coding-patterns/phone-widths.md`):
+        - UI must be usable at 320–390 px. Flag action rows without `flex-wrap`, primary actions that can be pushed out of the viewport, tables without a cards alternative, and actions hidden on small screens.
+
+        **Prefer the library** (`docs/coding-patterns/prefer-the-library.md`):
+        - Flag hand-built walkers, parsers or sanitizers where a library in use already does the job (e.g. Tiptap round trip and `isAllowedUri` for rich text), and shared config (e.g. extension lists) repeated per consumer.
+        - Form validation belongs in the zod schema, not in ad-hoc submit-handler checks. Backend: use Laravel validation, Resources, policies and `HasUuids` instead of hand-written equivalents.
+
+        **Remove what a change replaces** (`docs/coding-patterns/remove-what-a-change-replaces.md`):
+        - Flag old routes, components, props, helpers, types, translations, tests and API endpoints/openapi entries that the change made unused but left in place, and compatibility shims for the old behaviour.
+
+        **Reuse UI building blocks** (`docs/coding-patterns/reuse-ui-building-blocks.md`):
+        - Flag new components or helpers that duplicate an existing one (`InfoRow`, `FormFieldWrapper`, `TextInput`, `CopyButton`, `DateInput`, `FormGrid`, `FormFloatingActions`, `ListPage`, `BackButton`, date helpers in `frontend/src/lib/dates.utils.ts`), hand-built `Field` structures, and hand-styled links instead of `<Button asChild variant="link">` / `link_subtle`.
+
+        **shadcn as is** (`docs/coding-patterns/shadcn-as-is.md`):
+        - Flag custom hover, opacity or colour classes on shadcn toggles, toggle groups and buttons; a missing look should become a variant. Flag copies of shadcn components in feature folders, and override classes that do not take effect (e.g. `h-4` on a vertical `Separator` instead of `data-[orientation=vertical]:h-4`).
   path_filters:
     - "!**/vendor/**"
     - "!**/node_modules/**"

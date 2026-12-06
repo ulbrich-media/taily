@@ -8,6 +8,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,6 +16,7 @@ use Illuminate\Mail\Markdown;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
@@ -33,6 +35,7 @@ use Taily\Http\Middleware\ForceJsonResponse;
 use Taily\Http\Middleware\PublicApiCors;
 use Taily\Http\Middleware\SetReferrerPolicyHeader;
 use Taily\Models\User;
+use Taily\Support\Letterhead;
 use Taily\Support\MediaUrlGenerator;
 use Taily\Support\SentryScrubber;
 use Taily\Support\Tiervermittlung\TiervermittlungClient;
@@ -79,6 +82,11 @@ class TailyServiceProvider extends ServiceProvider
 
         $this->registerFilesystemDisks();
         $this->configureMediaLibrary();
+
+        // Every document extending the contract layout gets the letterhead.
+        View::composer('taily::contracts.layout', function ($view): void {
+            $view->with('letterhead', app(Letterhead::class)->forLayout());
+        });
 
         JsonResource::withoutWrapping();
 
@@ -259,6 +267,11 @@ class TailyServiceProvider extends ServiceProvider
         // empty strings as they are.
         ConvertEmptyStringsToNull::skipWhen(fn () => true);
 
+        // Rich text documents (Tiptap JSON) split text into nodes at every
+        // mark, so the spaces around a bold word sit at the edges of its
+        // neighbouring text nodes. Trimming them glues the words together.
+        TrimStrings::except(['*content.*.text']);
+
         // invitations/*/accept has no prior GET on the same session to
         // anchor a CSRF token to. The public signing/inspection submissions
         // do have one (via EnsureFrontendRequestsAreStateful on their GET
@@ -374,7 +387,7 @@ class TailyServiceProvider extends ServiceProvider
 
     protected function registerFilesystemDisks(): void
     {
-        $disks = ['animal-pictures', 'person-pictures', 'adoption-contract', 'contract-signing-document'];
+        $disks = ['animal-pictures', 'animal-documents', 'person-pictures', 'adoption-contract', 'contract-signing-document', 'letterhead-logo'];
 
         foreach ($disks as $disk) {
             if (! config("filesystems.disks.{$disk}")) {

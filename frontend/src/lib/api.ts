@@ -62,14 +62,15 @@ function getCSRFToken(): string {
   return token ? decodeURIComponent(token) : ''
 }
 
-export async function apiRequest<T = unknown>(
+async function apiFetch(
   endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
+  options: RequestInit,
+  accept: string
+): Promise<Response> {
   const isFormData = options.body instanceof FormData
   const headers: HeadersInit = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    Accept: 'application/json',
+    Accept: accept,
     ...options.headers,
   }
 
@@ -111,9 +112,28 @@ export async function apiRequest<T = unknown>(
     )
   }
 
+  return response
+}
+
+export async function apiRequest<T = unknown>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const response = await apiFetch(endpoint, options, 'application/json')
+
   // Some endpoints (e.g. Fortify's logout) answer 204 or an empty body.
   const body = await response.text()
   return body ? (JSON.parse(body) as T) : (undefined as T)
+}
+
+/** Like `apiRequest`, for binary answers (e.g. a PDF); errors are still JSON. */
+export async function apiBlobRequest(
+  endpoint: string,
+  accept: string,
+  options: RequestInit = {}
+): Promise<Blob> {
+  const response = await apiFetch(endpoint, options, accept)
+  return response.blob()
 }
 
 export { API_URL }

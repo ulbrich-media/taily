@@ -21,8 +21,6 @@ import {
 import { Button } from '@/shadcn/components/ui/button'
 import { FieldGroup } from '@/shadcn/components/ui/field'
 import { FormBlocker } from '@/components/form/FormBlocker'
-import { RichTextView } from '@/components/field/RichTextView'
-import { isRichTextEmpty } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
 import { adoptionQueryKeys } from '@/admin/module/adoptions/api/queries'
 import { caseFileQueryKeys } from '../api/queries'
@@ -34,6 +32,7 @@ import {
   isEditable,
   requirementLabel,
   toApiValue,
+  toFormValue,
   type CaseFileValues,
 } from '../case-file.utils'
 
@@ -76,7 +75,7 @@ export function CaseFileGroupEditDialog({
       values: Object.fromEntries(
         group.fields
           .filter(isEditable)
-          .map((field) => [field.key, field.value ?? ''])
+          .map((field) => [field.key, toFormValue(field, field.value)])
       ),
     },
   })
@@ -127,14 +126,9 @@ export function CaseFileGroupEditDialog({
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{group.title}</DialogTitle>
-          <DialogDescription asChild>
-            <div>
-              {isRichTextEmpty(group.intro) ? (
-                'Angaben ergänzen oder korrigieren, z. B. nach einem Telefonat oder der Vorkontrolle.'
-              ) : (
-                <RichTextView value={group.intro} />
-              )}
-            </div>
+          <DialogDescription>
+            Angaben ergänzen oder korrigieren, z. B. nach einem Telefonat oder
+            der Vorkontrolle.
           </DialogDescription>
         </DialogHeader>
         <FormProvider {...form}>

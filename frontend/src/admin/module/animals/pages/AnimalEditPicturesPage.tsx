@@ -4,6 +4,8 @@ import {
   uploadAnimalPicture,
   deleteAnimalPicture,
   reorderAnimalPictures,
+  uploadAnimalDocument,
+  deleteAnimalDocument,
 } from '@/admin/module/animals/api/requests.ts'
 import {
   Card,
@@ -12,6 +14,8 @@ import {
   CardTitle,
 } from '@/shadcn/components/ui/card.tsx'
 import { PictureGallery } from '@/components/pictures/PictureGallery.tsx'
+import { DocumentList } from '@/components/documents/DocumentList.tsx'
+import { ApiValidationError } from '@/lib/api'
 import { toast } from 'sonner'
 import type { AnimalDetailResource } from '@/api/types/animals'
 
@@ -67,22 +71,72 @@ export function AnimalEditPicturesPage({
     },
   })
 
+  const uploadDocumentMutation = useMutation({
+    mutationFn: (files: File[]) =>
+      Promise.all(files.map((file) => uploadAnimalDocument(animal.id, file))),
+    onSuccess: async (responses) => {
+      await invalidate()
+      const count = responses.length
+      toast.success(
+        count === 1
+          ? 'Dokument erfolgreich hochgeladen.'
+          : `${count} Dokumente erfolgreich hochgeladen.`
+      )
+    },
+    onError: async (error) => {
+      await invalidate()
+      toast.error(
+        error instanceof ApiValidationError && error.status === 422
+          ? 'Ungültige Datei: erlaubt sind PDF und Bilder bis 20 MB.'
+          : 'Fehler beim Hochladen der Dokumente.'
+      )
+    },
+  })
+
+  const deleteDocumentMutation = useMutation({
+    mutationFn: (documentId: string) =>
+      deleteAnimalDocument(animal.id, documentId),
+    onSuccess: async (response) => {
+      await invalidate()
+      toast.success(response.message || 'Dokument erfolgreich gelöscht.')
+    },
+    onError: () => {
+      toast.error('Fehler beim Löschen des Dokuments.')
+    },
+  })
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Medien</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <PictureGallery
-          pictures={animal.pictures ?? []}
-          onUpload={(files) => uploadMutation.mutate(files)}
-          onDelete={(id) => deleteMutation.mutate(id)}
-          onReorder={(ids) => reorderMutation.mutate(ids)}
-          isUploading={uploadMutation.isPending}
-          isDeleting={deleteMutation.isPending}
-          acceptVideo
-        />
-      </CardContent>
-    </Card>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Medien</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PictureGallery
+            pictures={animal.pictures ?? []}
+            onUpload={(files) => uploadMutation.mutate(files)}
+            onDelete={(id) => deleteMutation.mutate(id)}
+            onReorder={(ids) => reorderMutation.mutate(ids)}
+            isUploading={uploadMutation.isPending}
+            isDeleting={deleteMutation.isPending}
+            acceptVideo
+          />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Dokumente</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DocumentList
+            documents={animal.documents ?? []}
+            onUpload={(files) => uploadDocumentMutation.mutate(files)}
+            onDelete={(id) => deleteDocumentMutation.mutate(id)}
+            isUploading={uploadDocumentMutation.isPending}
+            isDeleting={deleteDocumentMutation.isPending}
+          />
+        </CardContent>
+      </Card>
+    </div>
   )
 }

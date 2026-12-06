@@ -28,6 +28,7 @@ function field(overrides: Partial<CatalogueField>): CatalogueField {
     key: 'key',
     label: 'Feld',
     help: '',
+    content: null,
     type: 'text',
     options: null,
     built_in: false,
@@ -46,7 +47,6 @@ const groups: CatalogueGroup[] = [
   {
     id: 'g',
     title: 'Wohnen',
-    intro: null,
     fields: [
       field({ key: 'name', label: 'Name', required_for: 'application' }),
       field({

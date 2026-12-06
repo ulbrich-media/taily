@@ -276,6 +276,9 @@ class ApplicantPortal
                 // Under review until the mediator starts working on it.
                 ['step' => 'application', 'status' => $adoption->status === 'pending' ? 'pending' : 'finished'],
                 ['step' => 'pre_inspection', 'status' => $adoption->pre_inspection_status],
+                // Only the status: amount and notes stay internal. The step is
+                // optional, so it never sets the current step.
+                ['step' => 'payment', 'status' => $adoption->payment_status],
                 ['step' => 'contract', 'status' => $adoption->contract_status],
                 ['step' => 'transport', 'status' => $adoption->transport_status, 'planned_at' => $adoption->transport?->planned_at],
                 ['step' => 'handover', 'status' => $adoption->handover_status],
@@ -317,7 +320,7 @@ class ApplicantPortal
      */
     /** The keys of a presented Case File field the applicant gets. */
     private const APPLICANT_FIELD_KEYS = [
-        'key', 'label', 'help', 'type', 'options', 'built_in', 'collect_at', 'required_for',
+        'key', 'label', 'help', 'content', 'type', 'options', 'built_in', 'collect_at', 'required_for',
         'effective_required_for', 'condition', 'applies', 'value', 'status',
     ];
 
@@ -334,6 +337,8 @@ class ApplicantPortal
                     // catalogue's internal flags stay with the mediator.
                     ->map(fn (array $field) => [
                         ...collect($field)->only(self::APPLICANT_FIELD_KEYS)->all(),
+                        // An Info Block's label only names it in the catalogue.
+                        ...($field['type'] === 'info' ? ['label' => ''] : []),
                         // Read-only in the portal: it is what the login is tied to.
                         'locked' => $lockEmail && $field['built_in'] && $field['key'] === 'email',
                     ])

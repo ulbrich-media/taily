@@ -78,6 +78,24 @@ npm run format
 
 ## Coding Patterns
 
+**Read `docs/coding-patterns/` (start with its [README](docs/coding-patterns/README.md)) before any frontend or API work.** Reviewers check changes against these pages.
+
+**Read [`docs/README.md`](docs/README.md) for what is documented where; update the docs a change makes wrong in the same PR.**
+
+- **Reuse UI building blocks** — Look for an existing component or helper before writing one. → [reuse-ui-building-blocks](docs/coding-patterns/reuse-ui-building-blocks.md)
+- **shadcn as is** — No custom hover/opacity styles on shadcn components; check overriding classes apply. → [shadcn-as-is](docs/coding-patterns/shadcn-as-is.md)
+- **Remove what a change replaces** — Delete what the change made unused in the same PR. → [remove-what-a-change-replaces](docs/coding-patterns/remove-what-a-change-replaces.md)
+- **Prefer the library** — Use what a library already does before hand-building. → [prefer-the-library](docs/coding-patterns/prefer-the-library.md)
+- **Frontend and backend agree** — Mirrored values are accepted on both sides and guarded by a test. → [frontend-backend-agreement](docs/coding-patterns/frontend-backend-agreement.md)
+- **Phone widths** — Usable at 320–390 px. → [phone-widths](docs/coding-patterns/phone-widths.md)
+- **Self-contained migrations** — Migrations use only `Schema`, `DB::table()` and literal values, no app classes; released migrations are never edited. → [self-contained-migrations](docs/coding-patterns/self-contained-migrations.md)
+- **API IDs** — UUID models; `string, format: uuid` in OpenAPI. → [api-ids](docs/coding-patterns/api-ids.md)
+- **Public API spec** — Hand-edit `openapi.yaml` with every API change. → [public-api-spec](docs/coding-patterns/public-api-spec.md)
+- **AlertDialog vs. Dialog vs. Page** → [alert-dialog-dialog-page](docs/coding-patterns/alert-dialog-dialog-page.md)
+- **Dialog routes** (`staticData.dialog: true`) → [dialog-routes](docs/coding-patterns/dialog-routes.md)
+- **API type handling** → [api-type-handling](docs/coding-patterns/api-type-handling.md)
+- **File storage** → [file-storage](docs/coding-patterns/file-storage.md)
+- **Media URLs** → [media-urls](docs/coding-patterns/media-urls.md)
 - **Route-specific hooks and links** — Use `Route.useParams()`, `Route.Link`, and imported `Route.useNavigate()` instead of generic router hooks. → [route-hooks-and-components](docs/coding-patterns/route-hooks-and-components.md)
 - **Decoupled routes and page components** — Route files own data fetching and navigation; page components own UI and mutations, communicating via callback props. → [decoupled-route-and-page](docs/coding-patterns/decoupled-route-and-page.md)
 - **Frontend links via callback** — All backend-generated frontend URLs must go through `FrontendUriBuilder`; never build callback URLs inline. → [frontend-links](docs/coding-patterns/frontend-links.md)

@@ -2,18 +2,20 @@
 
 namespace Taily\Tests\Feature;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Taily\Enums\UserRole;
 use Taily\Models\Animal;
 use Taily\Models\AnimalType;
 use Taily\Models\ContractTemplate;
+use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
 use Taily\Models\User;
 use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextField;
-use Taily\Support\RichText\RichTextRenderer;
 use Taily\Tests\TestCase;
 
 class RichTextFieldsTest extends TestCase
@@ -30,6 +32,28 @@ class RichTextFieldsTest extends TestCase
 
         $this->admin = User::factory()->create(['name' => 'Ada Admin', 'email' => 'ada@example.com', 'role' => UserRole::ADMIN]);
         $this->dogs = AnimalType::create(['title' => 'Hund']);
+    }
+
+    protected function tearDown(): void
+    {
+        // MySQL does not roll back schema changes: leave the schema as the
+        // other tests expect it.
+        if (Schema::hasColumn('field_groups', 'intro')) {
+            Schema::table('field_groups', fn (Blueprint $table) => $table->dropColumn('intro'));
+        }
+
+        parent::tearDown();
+    }
+
+    /**
+     * The released conversion migration reads field_groups.intro, which a
+     * later migration drops; recreate it as it was when the migration ran.
+     */
+    private function recreateDroppedIntro(): void
+    {
+        // MySQL allows no default on a text column, hence nullable.
+        Schema::table('field_groups', fn (Blueprint $table) => $table->text('intro')->nullable());
+        DB::table('field_groups')->whereNull('intro')->update(['intro' => '']);
     }
 
     private function as(User $user): self
@@ -82,29 +106,47 @@ class RichTextFieldsTest extends TestCase
         $this->as($this->admin)->putJson("/internal/animals/{$animal->id}", ['publish_description' => ['type' => 'paragraph']])->assertUnprocessable();
     }
 
-    public function test_a_group_intro_is_limited_by_its_plain_text_length(): void
+    private function storeInfo(FieldGroup $group, mixed $content): TestResponse
+    {
+        return $this->as($this->admin)->postJson("/internal/field-groups/{$group->id}/fields", [
+            'type' => 'info', 'key' => 'note', 'label' => 'Hinweis', 'collect_at' => 'application', 'content' => $content,
+        ]);
+    }
+
+    public function test_an_info_block_is_limited_by_its_plain_text_length(): void
     {
         $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
         $bold = fn (int $length) => RichText::doc(RichText::paragraph([RichText::text(str_repeat('a', $length), ['bold'])]));
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft', 'intro' => $bold(2001)])
-            ->assertUnprocessable()->assertJsonValidationErrors('intro');
+        $this->storeInfo($group, $bold(2001))->assertUnprocessable()->assertJsonValidationErrors('content');
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft', 'intro' => $bold(2000)])->assertSuccessful();
-        $this->assertSame($bold(2000), $group->fresh()->intro);
+        $this->storeInfo($group, $bold(2000))->assertSuccessful();
+        $this->assertSame($bold(2000), FieldDefinition::where('key', 'note')->sole()->content->toArray());
     }
 
-    public function test_a_group_intro_without_text_is_empty(): void
+    public function test_spaces_around_a_marked_word_are_kept(): void
+    {
+        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
+        $content = RichText::doc(RichText::paragraph([
+            RichText::text('ob der Hund ein '),
+            RichText::text('Match', ['bold']),
+            RichText::text(' für dich ist'),
+        ]));
+
+        $this->storeInfo($group, $content)->assertSuccessful();
+
+        $this->assertSame($content, FieldDefinition::where('key', 'note')->sole()->content->toArray());
+    }
+
+    public function test_an_info_block_without_text_is_rejected(): void
     {
         $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Ankunft', 'position' => 1]);
 
-        $this->as($this->admin)->putJson("/internal/field-groups/{$group->id}", ['title' => 'Ankunft'])->assertSuccessful();
-
-        $this->assertSame('', DB::table('field_groups')->where('id', $group->id)->value('intro'));
-        $this->assertNull($group->fresh()->intro);
+        $this->storeInfo($group, RichText::doc(RichText::paragraph(' ')))->assertUnprocessable()->assertJsonValidationErrors('content');
+        $this->storeInfo($group, '')->assertUnprocessable()->assertJsonValidationErrors('content');
     }
 
-    public function test_a_contract_body_has_no_links_and_is_limited_to_fifty_thousand_characters(): void
+    public function test_a_contract_body_keeps_links_and_is_limited_to_fifty_thousand_characters(): void
     {
         $template = ContractTemplate::create(['animal_type_id' => $this->dogs->id, 'name' => 'V', 'title' => 'V']);
         $payload = fn ($body) => [
@@ -114,7 +156,7 @@ class RichTextFieldsTest extends TestCase
         $linked = RichText::doc(RichText::paragraph([['type' => 'text', 'text' => 'Siehe hier', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]]]));
 
         $this->as($this->admin)->putJson("/internal/contract-templates/{$template->id}", $payload($linked))->assertSuccessful();
-        $this->assertSame(RichText::doc(RichText::paragraph('Siehe hier')), $template->fresh()->body);
+        $this->assertSame($linked, $template->fresh()->body->toArray());
 
         $this->as($this->admin)->putJson("/internal/contract-templates/{$template->id}", $payload(RichText::doc(RichText::paragraph(str_repeat('a', 50001)))))
             ->assertUnprocessable()->assertJsonValidationErrors('body');
@@ -154,6 +196,8 @@ class RichTextFieldsTest extends TestCase
 
     public function test_the_migration_converts_markdown_and_plain_text_and_can_run_again(): void
     {
+        $this->recreateDroppedIntro();
+
         $template = ContractTemplate::create(['animal_type_id' => $this->dogs->id, 'name' => 'V', 'title' => 'V']);
         $animal = $this->animal();
         $empty = $this->animal();
@@ -169,14 +213,14 @@ class RichTextFieldsTest extends TestCase
         $migration->up();
 
         $body = $template->fresh()->body;
-        $this->assertSame(RichText::heading('Bedingungen'), $body['content'][0]);
-        // The contract body has no links: the text stays.
+        $this->assertSame(RichText::heading('Bedingungen'), $body->toArray()['content'][0]);
+        // The contract body allows links: the link stays.
         $this->assertSame(
-            '<h2>Bedingungen</h2><p>Das Tier wird <strong>artgerecht</strong> gehalten, siehe hier.</p>',
-            (new RichTextRenderer)->toHtml($body, RichTextField::ContractBody),
+            '<h2>Bedingungen</h2><p>Das Tier wird <strong>artgerecht</strong> gehalten, siehe <a target="_blank" rel="noopener noreferrer nofollow" href="https://example.org">hier</a>.</p>',
+            $body->toHtml(),
         );
 
-        $this->assertSame("Ein *lieber* Hund.\n\n- eins\n- zwei", (new RichTextRenderer)->toMarkdown($animal->fresh()->publish_description, RichTextField::AnimalDescription));
+        $this->assertSame("Ein *lieber* Hund.\n\n- eins\n- zwei", $animal->fresh()->publish_description->toMarkdown());
         $this->assertSame('', DB::table('animals')->where('id', $empty->id)->value('publish_description'));
 
         $this->assertSame(
@@ -184,7 +228,7 @@ class RichTextFieldsTest extends TestCase
                 RichText::paragraph([RichText::text('Erste Zeile'), ['type' => 'hardBreak'], RichText::text('zweite Zeile')]),
                 RichText::paragraph('Neuer Absatz'),
             ),
-            $group->fresh()->intro,
+            RichText::parse(DB::table('field_groups')->where('id', $group->id)->value('intro')),
         );
 
         $before = DB::table('field_groups')->pluck('intro', 'id')->all() + DB::table('animals')->pluck('publish_description', 'id')->all() + DB::table('contract_templates')->pluck('body', 'id')->all();
@@ -196,12 +240,14 @@ class RichTextFieldsTest extends TestCase
 
     public function test_the_migrated_description_keeps_its_public_markdown(): void
     {
+        $this->recreateDroppedIntro();
+
         $animal = $this->animal();
         $markdown = "Ein **lieber** Hund mit [Webseite](https://example.org).\n\n- eins\n- zwei";
         DB::table('animals')->where('id', $animal->id)->update(['publish_description' => $markdown]);
 
         (require database_path('migrations/2026_11_28_000000_convert_rich_text_fields_to_json.php'))->up();
 
-        $this->assertSame($markdown, (new RichTextRenderer)->toMarkdown($animal->fresh()->publish_description, RichTextField::AnimalDescription));
+        $this->assertSame($markdown, $animal->fresh()->publish_description->toMarkdown());
     }
 }

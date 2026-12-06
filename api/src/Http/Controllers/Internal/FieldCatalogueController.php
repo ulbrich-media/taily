@@ -120,12 +120,12 @@ class FieldCatalogueController extends Controller
             'groups' => $groups->map(fn (FieldGroup $group) => [
                 'id' => $group->id,
                 'title' => $group->title,
-                'intro' => $group->intro,
                 'fields' => $group->fieldDefinitions->map(fn (FieldDefinition $field) => [
                     'id' => $field->id,
                     'key' => $field->key,
                     'label' => $field->label,
                     'help' => $field->help,
+                    'content' => $field->content,
                     'type' => $field->type->value,
                     'options' => $field->options,
                     'built_in' => $field->isBuiltIn(),
