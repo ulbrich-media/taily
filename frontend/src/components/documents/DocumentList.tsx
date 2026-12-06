@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Button } from '@/shadcn/components/ui/button.tsx'
 import {
   AlertDialog,
@@ -13,15 +13,21 @@ import {
   AlertDialogTrigger,
 } from '@/shadcn/components/ui/alert-dialog.tsx'
 import {
+  ChevronLeft,
+  ChevronRight,
   Download,
   ExternalLink,
   File,
   FileText,
   Image,
   Loader2,
+  Maximize2,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react'
+import Lightbox from 'yet-another-react-lightbox'
+import 'yet-another-react-lightbox/styles.css'
 import type { AnimalDocument } from '@/api/types/animals'
 import { formatApiDate } from '@/lib/dates.utils'
 import { formatFileSize } from './format-file-size'
@@ -50,6 +56,15 @@ export function DocumentList({
   isDeleting = false,
 }: DocumentListProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [lightboxIndex, setLightboxIndex] = useState(-1)
+
+  const imageDocuments = documents.filter((d) =>
+    d.mime_type.startsWith('image/')
+  )
+  const slides = imageDocuments.map((d) => ({
+    src: d.url,
+    download: d.download_url,
+  }))
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -84,12 +99,12 @@ export function DocumentList({
         >
           {isUploading ? (
             <>
-              <Loader2 className="mr-2 size-4 animate-spin" />
+              <Loader2 className="animate-spin" />
               Wird hochgeladen...
             </>
           ) : (
             <>
-              <Upload className="mr-2 size-4" />
+              <Upload />
               Dokumente hochladen
             </>
           )}
@@ -118,20 +133,38 @@ export function DocumentList({
                 </p>
               </div>
               <div className="flex gap-2">
+                {document.mime_type.startsWith('image/') ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={`Ansehen: ${document.name}`}
+                    onClick={() =>
+                      setLightboxIndex(
+                        imageDocuments.findIndex((d) => d.id === document.id)
+                      )
+                    }
+                  >
+                    <Maximize2 />
+                  </Button>
+                ) : (
+                  <Button type="button" variant="outline" size="icon" asChild>
+                    <a
+                      href={document.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Öffnen: ${document.name} (neuer Tab)`}
+                    >
+                      <ExternalLink />
+                    </a>
+                  </Button>
+                )}
                 <Button type="button" variant="outline" size="icon" asChild>
-                  <a href={document.url} target="_blank" rel="noreferrer">
-                    <ExternalLink />
-                    <span className="sr-only">
-                      Öffnen: {document.name} (neuer Tab)
-                    </span>
-                  </a>
-                </Button>
-                <Button type="button" variant="outline" size="icon" asChild>
-                  <a href={document.download_url}>
+                  <a
+                    href={document.download_url}
+                    aria-label={`Herunterladen: ${document.name}`}
+                  >
                     <Download />
-                    <span className="sr-only">
-                      Herunterladen: {document.name}
-                    </span>
                   </a>
                 </Button>
                 <AlertDialog>
@@ -140,6 +173,7 @@ export function DocumentList({
                       type="button"
                       variant="destructive"
                       size="icon"
+                      aria-label={`Dokument löschen: ${document.name}`}
                       disabled={isDeleting}
                     >
                       {isDeleting ? (
@@ -147,9 +181,6 @@ export function DocumentList({
                       ) : (
                         <Trash2 />
                       )}
-                      <span className="sr-only">
-                        Dokument löschen: {document.name}
-                      </span>
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent size="sm">
@@ -178,6 +209,20 @@ export function DocumentList({
           ))}
         </ul>
       )}
+
+      <Lightbox
+        open={lightboxIndex >= 0}
+        index={lightboxIndex}
+        close={() => setLightboxIndex(-1)}
+        slides={slides}
+        controller={{ closeOnPullDown: true, closeOnBackdropClick: true }}
+        render={{
+          iconClose: () => <X className="size-6" />,
+          iconPrev: () => <ChevronLeft className="size-6" />,
+          iconNext: () => <ChevronRight className="size-6" />,
+          iconLoading: () => <Loader2 className="size-6 animate-spin" />,
+        }}
+      />
     </div>
   )
 }
