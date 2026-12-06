@@ -54,3 +54,11 @@ Packages added:
 - **Lexical (Meta)**: headless and actively maintained, but still pre-1.0, needs considerably more setup code for basic features, and has no PHP library for its document format.
 - **MDXEditor**: built on Lexical and stores Markdown, but ships its own opinionated UI that conflicts with shadcn, and is heavier than needed for basic formatting.
 - **Plain textarea with Markdown**: simplest, but not suitable for non-technical users editing contracts and info texts.
+
+## Amendment: `letterhead_column` profile
+
+The accepted decision above stays as written. A later change added a fourth profile, `RichTextProfile::LetterheadColumn` (`letterhead_column`), mirrored in the frontend `richTextProfiles`. It is used for the columns of the letterhead footer.
+
+- **Features:** bold, italic and link only.
+- **Structure:** a single block. `singleBlock()` makes the sanitizer merge multiple blocks into one, with line breaks between them.
+- **Line limit:** at most 6 lines (`RichTextProfile::LETTERHEAD_MAX_LINES`, enforced through `maxLines()`). The frontend mirrors it as `LETTERHEAD_MAX_LINES` in `frontend/src/lib/richText.ts`, and `RichTextFeatureParityTest` keeps both values equal.
