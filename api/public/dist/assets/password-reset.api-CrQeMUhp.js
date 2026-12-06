@@ -1,0 +1,2 @@
+import{Ds as e,Os as t}from"./index-CTxzC-21.js";async function n(n){return await t(),e(`forgot-password`,{method:`POST`,body:JSON.stringify({email:n})})}async function r(n){return await t(),e(`reset-password`,{method:`POST`,body:JSON.stringify(n)})}export{r as n,n as t};
+//# sourceMappingURL=password-reset.api-CrQeMUhp.js.map

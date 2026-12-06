@@ -1,0 +1,2 @@
+import{Eo as e,Js as t,ws as n}from"./index-CTxzC-21.js";import{t as r}from"./useSuspenseQuery-DtU_c9rE.js";import{t as i}from"./LegalDocumentPage-C_ImcuqR.js";var a=n(),o=t();function s(){let t=(0,a.c)(3),n;t[0]===Symbol.for(`react.memo_cache_sentinel`)?(n=e(`imprint`),t[0]=n):n=t[0];let{data:s}=r(n),c;return t[1]===s?c=t[2]:(c=(0,o.jsx)(i,{document:`imprint`,data:s}),t[1]=s,t[2]=c),c}export{s as component};
+//# sourceMappingURL=imprint-BEvjMm6g.js.map

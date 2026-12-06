@@ -1,0 +1,2 @@
+import{Vs as e,Xn as t,Yo as n,gt as r,ws as i}from"./index-CTxzC-21.js";import{t as a}from"./useMutation-BTqmNDcT.js";var o=i();function s(i,s,l){let u=(0,o.c)(7),d=e(),f;u[0]!==i||u[1]!==l||u[2]!==d?(f=e=>{d.setQueryData(r.detail(i),e.data),d.invalidateQueries({queryKey:t.all}),n.success(e.message),l?.()},u[0]=i,u[1]=l,u[2]=d,u[3]=f):f=u[3];let p;return u[4]!==s||u[5]!==f?(p={mutationFn:s,onSuccess:f,onError:c},u[4]=s,u[5]=f,u[6]=p):p=u[6],a(p)}function c(e){return n.error(e.message)}export{s as t};
+//# sourceMappingURL=useCatalogueMutation-84rmJ-ea.js.map

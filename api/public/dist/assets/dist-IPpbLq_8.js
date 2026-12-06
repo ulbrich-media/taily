@@ -1,0 +1,2 @@
+import{Js as e,Qs as t,Xs as n}from"./index-CTxzC-21.js";import{t as r}from"./dist-CY6yUhyf.js";var i=t(n(),1),a=e(),o=Object.defineProperty,s=(e,t)=>o(e,`name`,{value:t,configurable:!0}),c=Object.freeze({position:`absolute`,border:0,width:1,height:1,padding:0,margin:-1,overflow:`hidden`,clip:`rect(0, 0, 0, 0)`,whiteSpace:`nowrap`,wordWrap:`normal`}),l=i.forwardRef(s(function(e,t){return(0,a.jsx)(r.span,{...e,ref:t,style:{...c,...e.style}})},`VisuallyHidden`));export{l as n,c as t};
+//# sourceMappingURL=dist-IPpbLq_8.js.map

@@ -1,2 +1,0 @@
-import{Is as e,fs as t,zo as n}from"./index-JtwBRA-P.js";import{t as r}from"./arrow-left-DjVMUQbg.js";var i=t(),a=e();function o(e){let t=(0,i.c)(5),{onClick:o,label:s,disabled:c}=e,l;t[0]===Symbol.for(`react.memo_cache_sentinel`)?(l=(0,a.jsx)(r,{}),t[0]=l):l=t[0];let u;return t[1]!==c||t[2]!==s||t[3]!==o?(u=(0,a.jsx)(n,{type:`button`,variant:`outline`,size:`icon-sm`,onClick:o,disabled:c,"aria-label":s,title:s,children:l}),t[1]=c,t[2]=s,t[3]=o,t[4]=u):u=t[4],u}export{o as t};
-//# sourceMappingURL=BackButton-iD8XL6hY.js.map

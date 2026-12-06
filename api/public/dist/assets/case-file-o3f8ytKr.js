@@ -1,0 +1,2 @@
+var e=[`application`,`pre_inspection`,`payment`,`contract`,`transport`,`handover`];function t(t,n){return e.indexOf(n)<=e.indexOf(t)}var n={application:`Bewerbung`,pre_inspection:`Vorkontrolle`,payment:`Zahlung`,contract:`Vertrag`,transport:`Transport`,handover:`Übergabe`};export{n,t as r,e as t};
+//# sourceMappingURL=case-file-o3f8ytKr.js.map
