@@ -11,7 +11,7 @@ Several long-form text fields need basic formatting (#332): contract templates, 
 The requirements are deliberately small:
 
 - Basic formatting only: bold/italic, links, headings, paragraphs (and lists).
-- The allowed formatting must be configurable per field (e.g. no headings in a short info text).
+- The allowed formatting must be configurable per usage, through reusable profiles (e.g. no headings in a short info text).
 - The output format per field is not known yet. Contracts are rendered to PDF from HTML via dompdf, the public website consumes Markdown, emails or exports may need plain text, and other formats may follow.
 - A well-maintained, simple package that fits the shadcn/Tailwind UI (ADR-003) rather than shipping its own look.
 
@@ -21,7 +21,8 @@ Use **Tiptap 3** (ProseMirror-based, headless, MIT) as the rich text editor in t
 
 - **Storage format is Tiptap/ProseMirror JSON.** The structured document is the canonical value of a rich text field. It does not lose information, and every output format is a renderer over the same tree.
 - **Outputs are rendered in the backend.** HTML via `tiptap-php` (`getHTML()`), plain text via `getText()`. Markdown and any future format are produced by small renderers that walk the JSON. With the restricted node set this is a few dozen lines per format.
-- **Per-field configuration via extensions.** A shared `RichTextEditor` component receives the allowed features and builds the Tiptap extension list from them. The toolbar is built with our shadcn components. Headings carry no marks (no bold, italic or links), enforced by the editor schema via `@tiptap/extension-heading`; the backend does not enforce this, as it only affects appearance. The backend uses the same allowed set when sanitizing with `tiptap-php`, so nodes and marks a field does not allow are dropped on save, regardless of what the client sends.
+- **Configuration via reusable profiles.** A profile describes where a text is shown, and each field picks one. The backend enum `RichTextProfile` is the source of truth, and the frontend mirrors it in `richTextProfiles` (`RichTextFeatureParityTest` guards both). Current profiles: `page` (standalone page content: bold, italic, heading, list, link), `embedded` (text inside a page or form that has its own headings: no heading) and `print` (PDF content rendered by dompdf; same features as `page` today, kept apart so print-only changes such as links in PDFs do not affect web texts). Adding a field means choosing a profile, not adding an enum case or frontend key; a feature added to a profile is offered by every field using it. Limits that belong to one usage (such as `max:2000`) stay on `RichTextRule`, not in the profile. A profile may later also define structure (for example a `compact` profile with a single paragraph where Enter inserts a line break, planned with #323); no structure rule exists yet. Stored documents are independent of profiles, so changing a profile needs no migration.
+- **Allowed features via extensions.** A shared `RichTextEditor` component receives the features of a profile and builds the Tiptap extension list from them. The toolbar is built with our shadcn components. Headings carry no marks (no bold, italic or links), enforced by the editor schema via `@tiptap/extension-heading`; the backend does not enforce this, as it only affects appearance. The backend uses the same allowed set when sanitizing with `tiptap-php`, so nodes and marks a profile does not allow are dropped on save, regardless of what the client sends.
 - **Markdown support in the editor.** `@tiptap/markdown` is included to import existing Markdown content (the animal description) and, if needed, to paste or export Markdown on the client.
 
 Packages added:
@@ -36,7 +37,7 @@ Packages added:
 - One editor and one storage format for all formatted text in Taily.
 - New output formats don't require migrating stored data, only a new renderer.
 - The headless editor fits the existing shadcn UI instead of adding a second design language.
-- Per-field restrictions are enforced on both sides (editor features and backend sanitizing).
+- Profile restrictions are enforced on both sides (editor features and backend sanitizing).
 - Actively maintained: Tiptap releases frequently, and `tiptap-php` is maintained by the same company.
 
 ### Negative

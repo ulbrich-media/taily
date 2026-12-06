@@ -16,21 +16,22 @@ use Tiptap\Nodes\Paragraph;
 use Tiptap\Nodes\Text;
 
 /**
- * The fields that hold a rich text document, and what each one may contain.
- * This is the single source of truth for the allowed feature sets; the
- * frontend mirrors it in `richTextFeatures` (`groupIntro` is
- * AdoptionFieldGroupIntro) and RichTextFeatureParityTest guards both.
+ * The reusable profiles of rich text, named after where the text is shown.
+ * A field picks one profile; limits that belong to one usage (such as a
+ * maximum length) stay on the RichTextRule. This is the single source of
+ * truth for the allowed feature sets; the frontend mirrors it in
+ * `richTextProfiles` and RichTextFeatureParityTest guards both.
  */
-enum RichTextField: string
+enum RichTextProfile: string
 {
-    case ContractBody = 'contract_body';
+    /** Standalone page content on the web, such as animal descriptions and legal documents. */
+    case Page = 'page';
 
-    /** The intro of a field group in the adoption (case file) fields. */
-    case AdoptionFieldGroupIntro = 'adoption_field_group_intro';
-    case AnimalDescription = 'animal_description';
+    /** Text inside a page or form that has its own headings, such as a field group intro. */
+    case Embedded = 'embedded';
 
-    /** The data protection statement or imprint of the instance. */
-    case LegalDocument = 'legal_document';
+    /** Content rendered to PDF, such as the contract body. */
+    case Print = 'print';
 
     public const BOLD = 'bold';
 
@@ -53,9 +54,8 @@ enum RichTextField: string
     public function features(): array
     {
         return match ($this) {
-            self::ContractBody => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
-            self::AdoptionFieldGroupIntro => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
-            self::AnimalDescription, self::LegalDocument => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
+            self::Page, self::Print => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
+            self::Embedded => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
         };
     }
 
@@ -65,11 +65,11 @@ enum RichTextField: string
     }
 
     /**
-     * The Tiptap extensions for this field: the one place that decides what
+     * The Tiptap extensions for this profile: the one place that decides what
      * HTML output is produced for it and what is parsed back. Headings accept
      * every level; the sanitizer moves them into HEADING_LEVELS.
      *
-     * @param  bool  $withHeadings  load headings even when the field has none, so the sanitizer can turn them into paragraphs
+     * @param  bool  $withHeadings  load headings even when the profile has none, so the sanitizer can turn them into paragraphs
      * @return list<Extension>
      */
     public function extensions(bool $withHeadings = false): array
@@ -84,8 +84,8 @@ enum RichTextField: string
     }
 
     /**
-     * Every extension of every field. Used to parse legacy HTML before the
-     * sanitizer cuts the result down to a field.
+     * Every extension of every profile. Used to parse legacy HTML before the
+     * sanitizer cuts the result down to a profile.
      *
      * @return list<Extension>
      */

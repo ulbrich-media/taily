@@ -13,7 +13,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class RichTextRule implements ValidationRule
 {
     public function __construct(
-        private RichTextField $field,
+        private RichTextProfile $profile,
         private ?int $maxLength = null,
     ) {}
 
@@ -32,7 +32,7 @@ class RichTextRule implements ValidationRule
         }
 
         if ($this->maxLength !== null
-            && mb_strlen((new RichTextRenderer)->toText($doc, $this->field)) > $this->maxLength) {
+            && mb_strlen((new RichTextRenderer)->toText($doc, $this->profile)) > $this->maxLength) {
             $fail("Das Feld :attribute darf höchstens {$this->maxLength} Zeichen lang sein.");
         }
     }

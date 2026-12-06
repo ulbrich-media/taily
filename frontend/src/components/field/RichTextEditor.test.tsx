@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm, useWatch, type Control } from 'react-hook-form'
 import { RichTextEditor } from './RichTextEditor'
-import { richTextFeatures, type RichTextValue } from '@/lib/richText'
+import { richTextProfiles, type RichTextValue } from '@/lib/richText'
 import type { RichTextFeature } from '@/lib/richText'
 
 // jsdom lacks the layout APIs ProseMirror asks for.
@@ -79,9 +79,7 @@ function Observer({ control }: { control: Control<FormData> }) {
 
 describe('RichTextEditor', () => {
   it('shows only the toolbar buttons of the given features', async () => {
-    const { unmount } = render(
-      <Harness features={richTextFeatures.contractBody} />
-    )
+    const { unmount } = render(<Harness features={richTextProfiles.print} />)
     await screen.findByRole('toolbar')
 
     expect(screen.getByRole('button', { name: 'Fett' })).toBeInTheDocument()
@@ -101,7 +99,7 @@ describe('RichTextEditor', () => {
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     unmount()
 
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
@@ -110,7 +108,7 @@ describe('RichTextEditor', () => {
   it('renders the initial document', async () => {
     render(
       <Harness
-        features={richTextFeatures.animalDescription}
+        features={richTextProfiles.page}
         initial={{
           type: 'doc',
           content: [
@@ -128,9 +126,7 @@ describe('RichTextEditor', () => {
   })
 
   it('writes the document to the form and "" when empty', async () => {
-    const { container } = render(
-      <Harness features={richTextFeatures.animalDescription} />
-    )
+    const { container } = render(<Harness features={richTextProfiles.page} />)
     await screen.findByRole('toolbar')
     expect(latest).toBe('')
 
@@ -163,7 +159,7 @@ describe('RichTextEditor headings', () => {
   it('disables text styles and links inside a heading', async () => {
     render(
       <Harness
-        features={richTextFeatures.animalDescription}
+        features={richTextProfiles.page}
         initial={{
           type: 'doc',
           content: [
@@ -190,7 +186,7 @@ describe('RichTextEditor headings', () => {
 describe('RichTextEditor links', () => {
   it('inserts an e-mail link showing the address when no text is given', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -226,7 +222,7 @@ describe('RichTextEditor links', () => {
 
   it('switches the kind when a full link is pasted', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))
@@ -240,7 +236,7 @@ describe('RichTextEditor links', () => {
 
   it('warns when the link text shows another address', async () => {
     const user = userEvent.setup()
-    render(<Harness features={richTextFeatures.groupIntro} />)
+    render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
 
     await user.click(screen.getByRole('button', { name: 'Link' }))

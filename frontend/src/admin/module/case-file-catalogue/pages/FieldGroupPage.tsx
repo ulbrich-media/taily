@@ -19,7 +19,7 @@ import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { TextInput } from '@/components/field/TextInput'
 import { RichTextEditor } from '@/components/field/RichTextEditor'
 import { zFieldString } from '@/components/field/TextInput.utils'
-import { richTextFeatures, toRichTextValue, zRichText } from '@/lib/richText'
+import { richTextProfiles, toRichTextValue, zRichText } from '@/lib/richText'
 import { createFieldGroup, updateFieldGroup } from '../api/requests'
 import { useCatalogueMutation } from '../useCatalogueMutation'
 
@@ -122,7 +122,7 @@ export function FieldGroupPage({
                   control={form.control}
                   label="Einleitung"
                   description="Optional. Wird über den Feldern des Abschnitts angezeigt."
-                  features={richTextFeatures.groupIntro}
+                  features={richTextProfiles.embedded}
                 />
               </FieldGroup>
             </CardContent>

@@ -5,7 +5,7 @@ namespace Taily\Support;
 use Illuminate\Support\Facades\DB;
 use Taily\Models\InstanceSetting;
 use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextSanitizer;
 
 /**
@@ -57,7 +57,7 @@ class LegalDocuments
         $value = [
             'mode' => (string) $input['mode'],
             'url' => $url === '' ? null : $url,
-            'content' => (new RichTextSanitizer)->sanitize($input['content'] ?? null, RichTextField::LegalDocument),
+            'content' => (new RichTextSanitizer)->sanitize($input['content'] ?? null, RichTextProfile::Page),
         ];
 
         InstanceSetting::updateOrCreate(['key' => $this->key($document)], ['value' => $value]);

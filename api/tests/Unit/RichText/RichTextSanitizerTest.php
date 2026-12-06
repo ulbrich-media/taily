@@ -4,7 +4,7 @@ namespace Taily\Tests\Unit\RichText;
 
 use PHPUnit\Framework\TestCase;
 use Taily\Support\RichText\RichText;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextSanitizer;
 
 class RichTextSanitizerTest extends TestCase
@@ -34,31 +34,44 @@ class RichTextSanitizerTest extends TestCase
             RichText::orderedList(['a']),
         );
 
-        $this->assertSame($doc, $this->sanitizer->sanitize($doc, RichTextField::AnimalDescription));
+        $this->assertSame($doc, $this->sanitizer->sanitize($doc, RichTextProfile::Page));
     }
 
     public function test_a_json_string_is_accepted(): void
     {
         $doc = RichText::doc(RichText::paragraph('Hallo'));
 
-        $this->assertSame($doc, $this->sanitizer->sanitize(RichText::encode($doc), RichTextField::AdoptionFieldGroupIntro));
+        $this->assertSame($doc, $this->sanitizer->sanitize(RichText::encode($doc), RichTextProfile::Embedded));
     }
 
     public function test_empty_or_invalid_values_give_null(): void
     {
         foreach ([null, '', 'plain', '[]', ['type' => 'paragraph'], RichText::doc(), RichText::doc(RichText::paragraph('  ')), RichText::doc(['type' => 'paragraph'])] as $value) {
-            $this->assertNull($this->sanitizer->sanitize($value, RichTextField::AnimalDescription));
+            $this->assertNull($this->sanitizer->sanitize($value, RichTextProfile::Page));
         }
     }
 
-    public function test_disallowed_marks_are_dropped_per_field(): void
+    public function test_page_and_print_profiles_sanitize_alike(): void
+    {
+        $doc = RichText::doc(
+            ['type' => 'heading', 'attrs' => ['level' => 1], 'content' => [RichText::text('Titel')]],
+            RichText::paragraph([$this->marked('x', [['type' => 'bold'], ['type' => 'strike']])]),
+        );
+
+        $this->assertSame(
+            $this->sanitizer->sanitize($doc, RichTextProfile::Page),
+            $this->sanitizer->sanitize($doc, RichTextProfile::Print)
+        );
+    }
+
+    public function test_disallowed_marks_are_dropped_per_profile(): void
     {
         $doc = RichText::doc(RichText::paragraph([
             $this->marked('x', [['type' => 'bold'], ['type' => 'strike'], ['type' => 'code'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]),
         ]));
 
-        $body = $this->sanitizer->sanitize($doc, RichTextField::ContractBody);
-        $intro = $this->sanitizer->sanitize($doc, RichTextField::AdoptionFieldGroupIntro);
+        $body = $this->sanitizer->sanitize($doc, RichTextProfile::Print);
+        $intro = $this->sanitizer->sanitize($doc, RichTextProfile::Embedded);
 
         $this->assertSame([['type' => 'bold'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]], $body['content'][0]['content'][0]['marks']);
         $this->assertSame([['type' => 'bold'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]], $intro['content'][0]['content'][0]['marks']);
@@ -68,7 +81,7 @@ class RichTextSanitizerTest extends TestCase
     {
         foreach (['javascript:alert(1)', 'data:text/html,x', 'ftp://example.org', '/relative', 'https://', ' JAVASCRIPT:x', 'https://a b'] as $href) {
             $doc = RichText::doc(RichText::paragraph([$this->marked('Link', [['type' => 'link', 'attrs' => ['href' => $href]]])]));
-            $clean = $this->sanitizer->sanitize($doc, RichTextField::AnimalDescription);
+            $clean = $this->sanitizer->sanitize($doc, RichTextProfile::Page);
 
             $this->assertArrayNotHasKey('marks', $clean['content'][0]['content'][0], $href);
             $this->assertSame('Link', $clean['content'][0]['content'][0]['text']);
@@ -76,7 +89,7 @@ class RichTextSanitizerTest extends TestCase
 
         foreach (['http://example.org/a?b=1', 'HTTPS://example.org', 'mailto:team@example.org', 'tel:+49123456'] as $href) {
             $doc = RichText::doc(RichText::paragraph([$this->marked('Link', [['type' => 'link', 'attrs' => ['href' => $href, 'target' => '_self', 'onclick' => 'x']]])]));
-            $clean = $this->sanitizer->sanitize($doc, RichTextField::AnimalDescription);
+            $clean = $this->sanitizer->sanitize($doc, RichTextProfile::Page);
 
             $this->assertSame([['type' => 'link', 'attrs' => ['href' => $href]]], $clean['content'][0]['content'][0]['marks']);
         }
@@ -92,7 +105,7 @@ class RichTextSanitizerTest extends TestCase
             ['type' => 'script', 'content' => [RichText::text('alert(1)')]],
         );
 
-        $clean = $this->sanitizer->sanitize($doc, RichTextField::AnimalDescription);
+        $clean = $this->sanitizer->sanitize($doc, RichTextProfile::Page);
 
         $this->assertSame(
             [RichText::paragraph('Zitat'), RichText::paragraph('code'), RichText::paragraph('alert(1)')],
@@ -104,7 +117,7 @@ class RichTextSanitizerTest extends TestCase
     {
         $doc = RichText::doc(RichText::heading('Titel'), RichText::bulletList(['eins']));
 
-        $clean = $this->sanitizer->sanitize($doc, RichTextField::AdoptionFieldGroupIntro);
+        $clean = $this->sanitizer->sanitize($doc, RichTextProfile::Embedded);
 
         $this->assertSame([RichText::paragraph('Titel')], [$clean['content'][0]]);
         $this->assertSame('bulletList', $clean['content'][1]['type']);
@@ -114,7 +127,7 @@ class RichTextSanitizerTest extends TestCase
     {
         $doc = RichText::doc(RichText::heading('A', 1), RichText::heading('B', 4), RichText::heading('C', 2));
 
-        $levels = array_map(fn (array $node) => $node['attrs']['level'], $this->sanitizer->sanitize($doc, RichTextField::ContractBody)['content']);
+        $levels = array_map(fn (array $node) => $node['attrs']['level'], $this->sanitizer->sanitize($doc, RichTextProfile::Print)['content']);
 
         $this->assertSame([2, 3, 2], $levels);
     }
@@ -131,7 +144,7 @@ class RichTextSanitizerTest extends TestCase
             ],
         ]);
 
-        $clean = $this->sanitizer->sanitize($doc, RichTextField::AnimalDescription);
+        $clean = $this->sanitizer->sanitize($doc, RichTextProfile::Page);
         $items = $clean['content'][0]['content'];
 
         $this->assertCount(3, $items);
@@ -144,6 +157,6 @@ class RichTextSanitizerTest extends TestCase
     {
         $doc = RichText::doc(RichText::paragraph([RichText::text('a'), RichText::text('b'), ['type' => 'hardBreak'], ['type' => 'hardBreak']]));
 
-        $this->assertSame(RichText::doc(RichText::paragraph('ab')), $this->sanitizer->sanitize($doc, RichTextField::AdoptionFieldGroupIntro));
+        $this->assertSame(RichText::doc(RichText::paragraph('ab')), $this->sanitizer->sanitize($doc, RichTextProfile::Embedded));
     }
 }

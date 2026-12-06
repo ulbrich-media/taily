@@ -24,7 +24,7 @@ import { FormFloatingActions } from '@/components/form/FormFloatingActions'
 import { FormBlocker } from '@/components/form/FormBlocker'
 import { TextInput } from '@/components/field/TextInput.tsx'
 import { RichTextEditor } from '@/components/field/RichTextEditor.tsx'
-import { richTextFeatures, toRichTextValue, zRichText } from '@/lib/richText.ts'
+import { richTextProfiles, toRichTextValue, zRichText } from '@/lib/richText.ts'
 import { Switch } from '@/components/field/Switch.tsx'
 import { DateInput } from '@/components/field/DateInput.tsx'
 import {
@@ -180,7 +180,7 @@ export function AnimalFormStatus({
                 <RichTextEditor
                   name="publish_description"
                   control={form.control}
-                  features={richTextFeatures.animalDescription}
+                  features={richTextProfiles.page}
                   label="Beschreibungstext"
                   info="Dieser Text wird als Beschreibung auf der Website oder in sozialen Medien verwendet."
                   description="Beim Export zu Tiervermittlung.de wird nur der reine Text übernommen, ohne Formatierungen wie Fett, Überschriften, Listen oder Links."

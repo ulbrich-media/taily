@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Taily\Support\RichText\RichTextCast;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 
 /**
  * A titled section of an animal type's Case File catalogue. Groups decide *where* a field
@@ -31,7 +31,7 @@ class FieldGroup extends Model
     protected function casts(): array
     {
         return [
-            'intro' => RichTextCast::for(RichTextField::AdoptionFieldGroupIntro),
+            'intro' => RichTextCast::for(RichTextProfile::Embedded),
         ];
     }
 

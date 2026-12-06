@@ -7,8 +7,8 @@ use Tiptap\Editor;
 
 /**
  * Turns the legacy formats (Markdown, plain text) into a document for a
- * field. Used by the data migration. The result always went through the
- * sanitizer, so anything the field does not allow, such as links in a
+ * profile. Used by the data migration. The result always went through the
+ * sanitizer, so anything the profile does not allow, such as links in a
  * contract body, is flattened to text.
  *
  * @psalm-type Node = array<string, mixed>
@@ -22,14 +22,14 @@ final class RichTextConverter
     /**
      * @return Node|null null when nothing is left
      */
-    public function fromMarkdown(string $markdown, RichTextField $field): ?array
+    public function fromMarkdown(string $markdown, RichTextProfile $profile): ?array
     {
         if (trim($markdown) === '') {
             return null;
         }
 
         $html = Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
-        // Images are not part of any field.
+        // Images are not part of any profile.
         $html = trim((string) preg_replace('/<img\b[^>]*>/i', '', $html));
 
         // Nothing but stripped HTML or images; the parser needs something to parse.
@@ -38,21 +38,21 @@ final class RichTextConverter
         }
 
         $editor = new Editor([
-            'extensions' => RichTextField::allExtensions(),
+            'extensions' => RichTextProfile::allExtensions(),
             'content' => $html,
         ]);
 
         $doc = $editor->getDocument();
 
-        return is_array($doc) ? $this->sanitizer->sanitize($this->softBreaksToSpaces($doc), $field) : null;
+        return is_array($doc) ? $this->sanitizer->sanitize($this->softBreaksToSpaces($doc), $profile) : null;
     }
 
     /**
      * @return Node|null
      */
-    public function fromPlainText(string $text, RichTextField $field): ?array
+    public function fromPlainText(string $text, RichTextProfile $profile): ?array
     {
-        return $this->sanitizer->sanitize(RichText::fromPlainText($text), $field);
+        return $this->sanitizer->sanitize(RichText::fromPlainText($text), $profile);
     }
 
     /**

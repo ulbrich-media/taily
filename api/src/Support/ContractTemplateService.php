@@ -15,7 +15,7 @@ use Taily\Models\FieldDefinition;
 use Taily\Support\CaseFile\CaseFileService;
 use Taily\Support\CaseFile\ContractFieldRegistry;
 use Taily\Support\CaseFile\FieldCatalogue;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRule;
 
 /**
@@ -96,7 +96,7 @@ class ContractTemplateService
         $validated = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'title' => ['required', 'string', 'max:255'],
-            'body' => ['present', 'nullable', new RichTextRule(RichTextField::ContractBody, 50000)],
+            'body' => ['present', 'nullable', new RichTextRule(RichTextProfile::Print, 50000)],
             'animal_type_id' => ['required', 'uuid', 'exists:animal_types,id'],
             ...collect(ContractTemplate::SECTIONS)->flatMap(fn (string $section) => [
                 "{$section}_fields" => ['present', 'array'],

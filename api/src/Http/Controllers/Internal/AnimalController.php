@@ -13,7 +13,7 @@ use Taily\Http\Resources\AnimalListResource;
 use Taily\Models\Animal;
 use Taily\Services\AnimalTraitService;
 use Taily\Support\AnimalNumberGenerator;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRule;
 
 class AnimalController extends Controller
@@ -170,7 +170,7 @@ class AnimalController extends Controller
             'do_publish' => 'sometimes|boolean',
             'is_reserved' => 'sometimes|boolean',
             'publish_title' => 'sometimes|nullable|string|max:60',
-            'publish_description' => ['sometimes', 'nullable', new RichTextRule(RichTextField::AnimalDescription)],
+            'publish_description' => ['sometimes', 'nullable', new RichTextRule(RichTextProfile::Page)],
             'application_url' => 'sometimes|nullable|url|max:2048',
             'is_deceased' => 'sometimes|boolean',
             'date_of_death' => 'sometimes|nullable|date_format:Y-m-d',
