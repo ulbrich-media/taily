@@ -4,12 +4,16 @@ namespace Taily\Support\RichText;
 
 use Tiptap\Core\Extension;
 use Tiptap\Marks\Bold;
+use Tiptap\Marks\Code;
 use Tiptap\Marks\Italic;
 use Tiptap\Marks\Link;
+use Tiptap\Marks\Strike;
+use Tiptap\Nodes\Blockquote;
 use Tiptap\Nodes\BulletList;
 use Tiptap\Nodes\Document;
 use Tiptap\Nodes\HardBreak;
 use Tiptap\Nodes\Heading;
+use Tiptap\Nodes\HorizontalRule;
 use Tiptap\Nodes\ListItem;
 use Tiptap\Nodes\OrderedList;
 use Tiptap\Nodes\Paragraph;
@@ -24,8 +28,11 @@ use Tiptap\Nodes\Text;
  */
 enum RichTextProfile: string
 {
-    /** Standalone page content on the web, such as animal descriptions and legal documents. */
+    /** Standalone page content on the web, such as animal descriptions. */
     case Page = 'page';
+
+    /** Long-form documents on the web with extended formatting (strikethrough, inline code, quotes, rules), such as legal documents. */
+    case Document = 'document';
 
     /** Text inside a page or form that has its own headings, such as a field group intro. */
     case Embedded = 'embedded';
@@ -43,6 +50,15 @@ enum RichTextProfile: string
 
     public const LINK = 'link';
 
+    public const STRIKE = 'strike';
+
+    /** Inline code only; there are no code blocks. */
+    public const CODE = 'code';
+
+    public const BLOCKQUOTE = 'blockquote';
+
+    public const HORIZONTAL_RULE = 'horizontalRule';
+
     /**
      * Headings are limited to these levels.
      */
@@ -55,7 +71,8 @@ enum RichTextProfile: string
     {
         return match ($this) {
             self::Page, self::Print => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
-            self::Embedded => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
+            self::Embedded => [self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
+            self::Document => [self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
         };
     }
 
@@ -91,7 +108,7 @@ enum RichTextProfile: string
      */
     public static function allExtensions(): array
     {
-        return self::extensionsFor([self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK]);
+        return self::extensionsFor([self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE]);
     }
 
     /**
@@ -108,6 +125,22 @@ enum RichTextProfile: string
 
         if (in_array(self::ITALIC, $features, true)) {
             $extensions[] = new Italic;
+        }
+
+        if (in_array(self::STRIKE, $features, true)) {
+            $extensions[] = new Strike;
+        }
+
+        if (in_array(self::CODE, $features, true)) {
+            $extensions[] = new Code;
+        }
+
+        if (in_array(self::BLOCKQUOTE, $features, true)) {
+            $extensions[] = new Blockquote;
+        }
+
+        if (in_array(self::HORIZONTAL_RULE, $features, true)) {
+            $extensions[] = new HorizontalRule;
         }
 
         if (in_array(self::HEADING, $features, true)) {

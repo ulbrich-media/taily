@@ -57,11 +57,11 @@ function buildExtensions(features: readonly RichTextFeature[]) {
             isAllowedUri: (url: string) => safeHref(url) !== null,
           }
         : false,
-      blockquote: false,
-      code: false,
+      blockquote: has('blockquote') ? {} : false,
+      code: has('code') ? {} : false,
       codeBlock: false,
-      horizontalRule: false,
-      strike: false,
+      horizontalRule: has('horizontalRule') ? {} : false,
+      strike: has('strike') ? {} : false,
       underline: false,
     }),
     ...(has('heading')
@@ -110,7 +110,7 @@ function EditorBody({
         'aria-multiline': 'true',
         'aria-invalid': String(invalid),
         class: cn(
-          'min-h-80 px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
+          'min-h-80 px-3 py-2 text-base outline-none [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li_p]:my-0 [&_li+li]:mt-1 [&_a]:underline [&_s]:line-through [&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-foreground/30 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_hr]:border-foreground/30 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'
         ),
       },
     },

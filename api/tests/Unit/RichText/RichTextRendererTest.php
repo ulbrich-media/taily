@@ -156,6 +156,37 @@ class RichTextRendererTest extends TestCase
         );
     }
 
+    private function extended(): array
+    {
+        return RichText::doc(
+            RichText::paragraph([RichText::text('alt', ['strike']), RichText::text(' '), RichText::text('a`b', ['code'])]),
+            ['type' => 'blockquote', 'content' => [RichText::paragraph('Zitat'), RichText::paragraph('Zwei')]],
+            ['type' => 'horizontalRule'],
+            RichText::paragraph('Ende ~'),
+        );
+    }
+
+    public function test_html_of_the_new_marks_and_nodes(): void
+    {
+        $this->assertSame(
+            '<p><s>alt</s> <code>a`b</code></p><blockquote><p>Zitat</p><p>Zwei</p></blockquote><hr><p>Ende ~</p>',
+            $this->renderer->toHtml($this->extended(), RichTextProfile::Document),
+        );
+    }
+
+    public function test_text_of_the_new_marks_and_nodes(): void
+    {
+        $this->assertSame("alt a`b\n\nZitat\n\nZwei\n\nEnde ~", $this->renderer->toText($this->extended(), RichTextProfile::Document));
+    }
+
+    public function test_markdown_of_the_new_marks_and_nodes(): void
+    {
+        $this->assertSame(
+            "~~alt~~ ``a`b``\n\n> Zitat\n>\n> Zwei\n\n---\n\nEnde \\~",
+            $this->renderer->toMarkdown($this->extended(), RichTextProfile::Document),
+        );
+    }
+
     public function test_empty_values_render_as_empty_strings(): void
     {
         foreach ([null, '', RichText::doc()] as $value) {

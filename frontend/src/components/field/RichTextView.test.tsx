@@ -63,6 +63,34 @@ describe('RichTextView', () => {
     expect(screen.getByRole('listitem')).toHaveTextContent('Eins')
   })
 
+  it('renders strike, code, quotes and rules', () => {
+    const { container } = render(
+      <RichTextView
+        value={doc([
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'alt', marks: [{ type: 'strike' }] },
+              { type: 'text', text: 'DE12', marks: [{ type: 'code' }] },
+            ],
+          },
+          {
+            type: 'blockquote',
+            content: [
+              { type: 'paragraph', content: [{ type: 'text', text: 'Zitat' }] },
+            ],
+          },
+          { type: 'horizontalRule' },
+        ])}
+      />
+    )
+
+    expect(screen.getByText('alt').closest('s')).not.toBeNull()
+    expect(screen.getByText('DE12').closest('code')).not.toBeNull()
+    expect(screen.getByText('Zitat').closest('blockquote')).not.toBeNull()
+    expect(container.querySelector('hr')).not.toBeNull()
+  })
+
   it('renders safe links with rel noopener noreferrer', () => {
     render(
       <RichTextView

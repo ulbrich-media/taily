@@ -57,7 +57,7 @@ class LegalDocuments
         $value = [
             'mode' => (string) $input['mode'],
             'url' => $url === '' ? null : $url,
-            'content' => (new RichTextSanitizer)->sanitize($input['content'] ?? null, RichTextProfile::Page),
+            'content' => (new RichTextSanitizer)->sanitize($input['content'] ?? null, RichTextProfile::Document),
         ];
 
         InstanceSetting::updateOrCreate(['key' => $this->key($document)], ['value' => $value]);
