@@ -16,6 +16,7 @@ use Taily\Models\Person;
 use Taily\Support\CaseFile\FieldCatalogue;
 use Taily\Support\ContractPdfService;
 use Taily\Support\ContractSigningService;
+use Taily\Support\Letterhead;
 use Taily\Support\RichText\RichText;
 use Taily\Tests\Concerns\CreatesContractTemplates;
 use Taily\Tests\TestCase;
@@ -257,10 +258,21 @@ class ContractPdfServiceTest extends TestCase
         // What the layout draws around the document rather than the
         // template: the brand, this document's own title, the installation's
         // footer, and the page number stamped into that footer's band.
-        $this->assertStringContainsString('Taily', $text);
         $this->assertStringContainsString('Schutzvertrag', $text);
-        $this->assertStringContainsString('taily.example', $text);
         $this->assertStringContainsString('Seite', $text);
+        // With nothing configured the letterhead is empty: no placeholder.
+        $this->assertStringNotContainsString('Taily', $text);
+        $this->assertStringNotContainsString('taily.example', $text);
+
+        app(Letterhead::class)->save([
+            'name' => 'Tierschutz Beispiel',
+            'columns' => [RichText::doc(RichText::paragraph('Kontakt: kontakt@taily.example'))],
+        ]);
+
+        $text = $this->extractText((new ContractPdfService)->generate($adoption, $this->contractTemplate($adoption)));
+
+        $this->assertStringContainsString('Tierschutz Beispiel', $text);
+        $this->assertStringContainsString('taily.example', $text);
     }
 
     public function test_generate_embeds_the_applications_own_typefaces(): void
@@ -283,6 +295,11 @@ class ContractPdfServiceTest extends TestCase
         [$process] = $this->completedProcessWithFrozenPdf();
         $service = new ContractPdfService;
 
+        app(Letterhead::class)->save([
+            'name' => 'Tierschutz Beispiel',
+            'columns' => [RichText::doc(RichText::paragraph('Kontakt'))],
+        ]);
+
         $body = $service->renderBody($process->adoption, $this->contractTemplate($process->adoption));
         $appendix = $service->renderAppendix($process);
 
@@ -292,7 +309,7 @@ class ContractPdfServiceTest extends TestCase
         $this->assertStringContainsString('<span class="doc-title">Schutzvertrag</span>', $body);
         $this->assertStringContainsString('<span class="doc-title">Unterschriften</span>', $appendix);
 
-        foreach (['<span class="brand">', 'class="page-footer"', 'class="org-info"'] as $frame) {
+        foreach (['<span class="brand">Tierschutz Beispiel</span>', 'class="page-footer"', 'class="footer-column"'] as $frame) {
             $this->assertStringContainsString($frame, $body);
             $this->assertStringContainsString($frame, $appendix);
         }

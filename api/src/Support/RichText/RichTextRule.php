@@ -31,6 +31,15 @@ class RichTextRule implements ValidationRule
             return;
         }
 
+        $maxLines = $this->profile->maxLines();
+
+        if ($maxLines !== null
+            && RichTextSanitizer::lineCount((new RichTextSanitizer)->sanitize($doc, $this->profile)) > $maxLines) {
+            $fail("Das Feld :attribute darf höchstens {$maxLines} Zeilen lang sein.");
+
+            return;
+        }
+
         if ($this->maxLength !== null
             && mb_strlen((new RichTextRenderer)->toText($doc, $this->profile)) > $this->maxLength) {
             $fail("Das Feld :attribute darf höchstens {$this->maxLength} Zeichen lang sein.");

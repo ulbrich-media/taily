@@ -66,6 +66,13 @@ return [
             'report' => false,
         ],
 
+        'letterhead-logo' => [
+            'driver' => 'local',
+            'root' => storage_path('app/letterhead-logo'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'contract-signing-document' => [
             'driver' => 'local',
             'root' => storage_path('app/contract-signing-document'),

@@ -55,9 +55,83 @@ final class RichTextSanitizer
             }
         }
 
+        if ($profile->singleBlock()) {
+            $blocks = $this->singleBlock($blocks);
+        }
+
         $clean = ['type' => 'doc', 'content' => $blocks];
 
         return $this->hasText($clean) ? $clean : null;
+    }
+
+    /**
+     * The number of lines of a single-block document (hard breaks + 1); 0 for
+     * a document without a block.
+     *
+     * @param  Node|null  $doc  a sanitized document
+     */
+    public static function lineCount(?array $doc): int
+    {
+        $content = $doc['content'][0]['content'] ?? null;
+
+        if (! is_array($content)) {
+            return 0;
+        }
+
+        $breaks = count(array_filter($content, fn ($node) => is_array($node) && ($node['type'] ?? null) === 'hardBreak'));
+
+        return $breaks + 1;
+    }
+
+    /**
+     * Merges the blocks into one paragraph with a hard break between them.
+     *
+     * @param  list<Node>  $blocks
+     * @return list<Node>
+     */
+    private function singleBlock(array $blocks): array
+    {
+        $inline = [];
+
+        foreach ($blocks as $block) {
+            if ($inline !== []) {
+                $inline[] = ['type' => 'hardBreak'];
+            }
+
+            array_push($inline, ...$this->inlineOf($block));
+        }
+
+        $content = $this->tidy($inline);
+
+        return $content === [] ? [] : [['type' => 'paragraph', 'content' => $content]];
+    }
+
+    /**
+     * The inline content of a block; the items of a list are separated by hard breaks.
+     *
+     * @param  Node  $block
+     * @return list<Node>
+     */
+    private function inlineOf(array $block): array
+    {
+        $type = $block['type'] ?? null;
+
+        if ($type === 'text' || $type === 'hardBreak') {
+            return [$block];
+        }
+
+        $inline = [];
+        $isContainer = in_array($type, ['bulletList', 'orderedList', 'listItem'], true);
+
+        foreach ($this->children($block) as $child) {
+            if ($isContainer && $inline !== []) {
+                $inline[] = ['type' => 'hardBreak'];
+            }
+
+            array_push($inline, ...$this->inlineOf($child));
+        }
+
+        return $inline;
     }
 
     public static function isAllowedHref(mixed $href): bool

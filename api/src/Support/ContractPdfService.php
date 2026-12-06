@@ -248,7 +248,7 @@ class ContractPdfService
     }
 
     /**
-     * Stamp "Seite X von Y" into the footer of every page of the body.
+     * Stamp "Seite X von Y" into the header of every page of the body.
      *
      * dompdf has no CSS-only way to know the total page count while a page
      * is being laid out (its {PAGE_NUM}/{PAGE_COUNT} placeholders only work
@@ -259,11 +259,9 @@ class ContractPdfService
      * reason to run embedded PHP: it defers drawing until every page
      * exists, then substitutes the placeholders per page.
      *
-     * Positioned to line up with the footer band rendered by the template
-     * itself (see the `.page-footer` rule in contracts/layout.blade.php) — same
-     * right margin, same type size, sitting on the band's first line to the
-     * right of the organisation's contact details — so it reads as one
-     * footer rather than two independently-placed pieces of text.
+     * Positioned in the header band rendered by the template itself (see the
+     * `.page-header` rule in contracts/layout.blade.php): right-aligned under
+     * the document title, so the footer is left to the letterhead's columns.
      */
     private function stampPageNumbers(Dompdf $dompdf): void
     {
@@ -276,16 +274,17 @@ class ContractPdfService
         // dompdf's default, which is what this text used to be set in.
         $font = $fontMetrics->getFont('Public Sans') ?? $fontMetrics->getFont('Helvetica');
 
-        // The template's own footer measurements, converted from CSS px to
+        // The template's own header measurements, converted from CSS px to
         // the points this canvas works in (dompdf converts at 0.75): the
         // 40px side margin and the 9px font size. $topOffset is measured
-        // from the sheet's top edge down to the text's top rather than its
-        // baseline, which is why it exceeds by about one ascent the 37.3pt
-        // above the bottom edge where the band's first line sits. Move the
-        // band in the template and these three have to move with it.
+        // from the sheet's top edge down to the text's top: the header band
+        // starts 24px down (80px margin - 56px offset), its title line takes
+        // 3px padding and 11px, and the stamp sits 4px under it (42px =
+        // 31.5pt). Move the band in the template and these three have to
+        // move with it.
         $fontSize = 6.75;
         $margin = 30.0;
-        $topOffset = 43.5;
+        $topOffset = 31.5;
 
         $text = 'Seite {PAGE_NUM} von {PAGE_COUNT}';
         // {PAGE_NUM}/{PAGE_COUNT} are only substituted with the real
@@ -294,7 +293,7 @@ class ContractPdfService
         $textWidth = (float) $fontMetrics->getTextWidth('Seite 00 von 00', $font, $fontSize);
 
         $x = (float) $canvas->get_width() - $margin - $textWidth;
-        $y = (float) $canvas->get_height() - $topOffset;
+        $y = $topOffset;
 
         $canvas->page_text($x, $y, $text, $font, $fontSize, [0.169, 0.165, 0.133]);
     }

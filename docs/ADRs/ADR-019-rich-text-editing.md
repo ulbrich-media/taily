@@ -54,3 +54,14 @@ Packages added:
 - **Lexical (Meta)**: headless and actively maintained, but still pre-1.0, needs considerably more setup code for basic features, and has no PHP library for its document format.
 - **MDXEditor**: built on Lexical and stores Markdown, but ships its own opinionated UI that conflicts with shadcn, and is heavier than needed for basic formatting.
 - **Plain textarea with Markdown**: simplest, but not suitable for non-technical users editing contracts and info texts.
+
+## Amendment: profiles can define structure
+
+The accepted decision above stays as written. The exact list of profiles and their features is not repeated here: `RichTextProfile` (backend) and `richTextProfiles` (frontend) are the source of truth, and `RichTextFeatureParityTest` keeps them in sync.
+
+Besides allowed features, a profile can also define **structure** and limits that belong to the kind of text, not to one field:
+
+- `singleBlock()`: the text is a single block. The sanitizer merges multiple blocks into one, with line breaks between them.
+- `maxLines()`: a maximum number of lines, enforced in the backend and mirrored in the frontend (parity-tested).
+
+Example: the `letterhead_column` profile, used for the columns of the letterhead footer, allows only bold, italic and links, is a single block and is limited to a few lines. A new field with the same needs picks this profile, and no new enum case or frontend key is needed.
