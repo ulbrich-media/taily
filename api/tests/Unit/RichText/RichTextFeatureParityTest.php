@@ -67,7 +67,7 @@ class RichTextFeatureParityTest extends TestCase
         $this->assertSame(1, preg_match('/RICH_TEXT_FEATURES\s*=\s*\[([^\]]*)\]/', $source, $m));
         $this->assertEqualsCanonicalizing(
             [
-                RichTextProfile::BOLD, RichTextProfile::ITALIC, RichTextProfile::STRIKE, RichTextProfile::CODE,
+                RichTextProfile::BOLD, RichTextProfile::HIGHLIGHT, RichTextProfile::ITALIC, RichTextProfile::STRIKE, RichTextProfile::CODE,
                 RichTextProfile::HEADING, RichTextProfile::LIST, RichTextProfile::LINK,
                 RichTextProfile::BLOCKQUOTE, RichTextProfile::HORIZONTAL_RULE,
             ],

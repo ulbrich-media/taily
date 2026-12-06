@@ -79,6 +79,21 @@ class RichTextRendererTest extends TestCase
         $this->assertStringEndsWith('<p>Titel</p>', $intro);
     }
 
+    public function test_highlight_is_a_mark_in_html_and_dropped_in_text_and_markdown(): void
+    {
+        $doc = RichText::doc(RichText::paragraph([
+            ['type' => 'text', 'text' => 'wichtig', 'marks' => [['type' => 'highlight'], ['type' => 'bold']]],
+        ]));
+
+        $html = $this->renderer->toHtml($doc, RichTextProfile::Print);
+        $this->assertStringContainsString('<mark>', $html);
+        $this->assertStringContainsString('wichtig', $html);
+        $this->assertStringContainsString('<mark>', $this->renderer->toHtml($doc, RichTextProfile::LetterheadColumn));
+
+        $this->assertSame('wichtig', trim($this->renderer->toText($doc, RichTextProfile::Print)));
+        $this->assertSame('**wichtig**', trim($this->renderer->toMarkdown($doc, RichTextProfile::Print)));
+    }
+
     public function test_text(): void
     {
         $this->assertSame(
