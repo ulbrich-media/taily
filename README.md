@@ -51,7 +51,7 @@ Taily is distributed as a Composer package. New installations start from the [`t
 - **Backend**: Laravel 13 (PHP 8.3), MySQL 8.4, Laravel Fortify
 - **Frontend**: React 19, TypeScript, Vite, TailwindCSS 4 with Shadcn/ui components, TanStack Query, TanStack Router, react-hook-form, zod
 
-See [docs/ADRs](docs/ADRs) for architecture decisions.
+See [docs/ADRs](docs/ADRs) for architecture decisions and [docs/coding-patterns](docs/coding-patterns/README.md) for coding patterns, e.g. [dialog routes](docs/coding-patterns/dialog-routes.md).
 
 ## License
 

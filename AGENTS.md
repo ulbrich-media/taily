@@ -91,6 +91,7 @@ npm run format
 - **API IDs** — UUID models; `string, format: uuid` in OpenAPI. → [api-ids](docs/coding-patterns/api-ids.md)
 - **Public API spec** — Hand-edit `openapi.yaml` with every API change. → [public-api-spec](docs/coding-patterns/public-api-spec.md)
 - **AlertDialog vs. Dialog vs. Page** → [alert-dialog-dialog-page](docs/coding-patterns/alert-dialog-dialog-page.md)
+- **Dialog routes** (`staticData.dialog: true`) → [dialog-routes](docs/coding-patterns/dialog-routes.md)
 - **API type handling** → [api-type-handling](docs/coding-patterns/api-type-handling.md)
 - **File storage** → [file-storage](docs/coding-patterns/file-storage.md)
 - **Media URLs** → [media-urls](docs/coding-patterns/media-urls.md)
