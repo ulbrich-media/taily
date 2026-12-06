@@ -47,6 +47,8 @@ review:
     - architecture-review
     - skill: a11y-review
       triggers: ["frontend/src/**"]
+    - skill: visual-review
+      triggers: ["frontend/src/**"]
     - skill: appsec-review
       triggers: ["api/src/**", "api/routes/**", "api/config/**", ".github/**", "composer.json", "frontend/package.json"]
     - docs-review
