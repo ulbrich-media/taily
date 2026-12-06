@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Support\SeedRichText;
 use Illuminate\Database\Seeder;
 use Taily\Models\AnimalType;
 use Taily\Models\ContractTemplate;
@@ -71,6 +72,8 @@ class ContractTemplateSeeder extends Seeder
 
     public static function createDefaultFor(AnimalType $animalType): ContractTemplate
     {
-        return ContractTemplate::create([...self::DEFAULT, 'animal_type_id' => $animalType->id]);
+        // The seeded body shows every feature of the Print profile; DEFAULT
+        // keeps the short form that tests build on.
+        return ContractTemplate::create([...self::DEFAULT, 'body' => SeedRichText::print(), 'animal_type_id' => $animalType->id]);
     }
 }

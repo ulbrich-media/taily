@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Support\SeedRichText;
 use Faker\Factory as Faker;
 use Faker\Generator;
 use Illuminate\Database\Seeder;
@@ -39,7 +40,7 @@ class CaseFileSeeder extends Seeder
         [
             'title' => 'Wohnsituation',
             'fields' => [
-                ['key' => 'housing_info', 'label' => 'Hinweis Wohnsituation', 'content' => 'Wir fragen das, um einschätzen zu können, ob das Tier zu dir passt.', 'type' => 'info', 'collect_at' => 'application'],
+                ['key' => 'housing_info', 'label' => 'Hinweis Wohnsituation', 'showcase' => true, 'type' => 'info', 'collect_at' => 'application'],
                 ['key' => 'housing_type', 'label' => 'Wohnform', 'type' => 'select', 'collect_at' => 'application', 'required_for' => 'application',
                     'options' => ['choices' => [
                         ['value' => 'apartment', 'label' => 'Wohnung'],
@@ -126,8 +127,9 @@ class CaseFileSeeder extends Seeder
                         'type' => $field['type'],
                         'label' => $field['label'],
                         'help' => $field['help'] ?? '',
-                        // The cast turns the plain text into paragraphs.
-                        'content' => $field['content'] ?? '',
+                        // The cast turns plain text into paragraphs; the
+                        // showcase marker gets the full Embedded document.
+                        'content' => ($field['showcase'] ?? false) ? SeedRichText::embedded() : ($field['content'] ?? ''),
                         'options' => $field['options'] ?? null,
                         'applicant_attribute' => $field['person'] ?? null,
                         'collect_at' => $field['collect_at'],

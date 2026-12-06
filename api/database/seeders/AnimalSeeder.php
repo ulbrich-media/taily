@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Database\Seeders\Support\SeedImages;
 use Database\Seeders\Support\SeedRandom;
+use Database\Seeders\Support\SeedRichText;
 use Database\Seeders\Support\SpeciesCatalog;
 use Faker\Factory as Faker;
 use Faker\Generator;
@@ -126,7 +127,7 @@ class AnimalSeeder extends Seeder
             'alternate_arrival_location' => $faker->boolean(10) ? $faker->randomElement(SpeciesCatalog::locations()) : '',
             'do_publish' => $faker->boolean(85),
             'publish_title' => $faker->boolean(60) ? Str::limit($faker->sentence(4), 60, '') : '',
-            'publish_description' => $faker->boolean(60) ? $this->description($faker) : '',
+            'publish_description' => $index === 1 || $faker->boolean(60) ? $this->description($faker, $index === 1) : '',
             'application_url' => $faker->boolean(50) ? $faker->url() : '',
             'is_deceased' => $isDeceased,
             'date_of_death' => $isDeceased ? $faker->dateTimeBetween($intakeDate, 'now') : null,
@@ -134,17 +135,24 @@ class AnimalSeeder extends Seeder
     }
 
     /**
-     * @param  Collection<int, Vaccination>  $vaccinations
-     * @param  Collection<int, MedicalTest>  $medicalTests
-     */
-    /**
-     * A description within the animal description's features: a bold
-     * lead-in, a paragraph and sometimes a short list.
+     * A description within the animal description's features. Some get the
+     * full showcase (every Page feature), the others a bold lead-in, a
+     * paragraph and sometimes a short list.
      *
      * @return array<string, mixed>
      */
-    private function description(Generator $faker): array
+    private function description(Generator $faker, bool $showcase = false): array
     {
+        // The first animal of each type always carries the showcase, so every
+        // seeded database shows each Page feature at least once.
+        if ($showcase) {
+            return SeedRichText::page();
+        }
+
+        if ($faker->boolean(35)) {
+            return SeedRichText::page(Str::limit($faker->sentence(4), 60, ''));
+        }
+
         $blocks = [
             RichText::paragraph([
                 RichText::text(Str::limit($faker->sentence(4), 60, ''), ['bold']),
@@ -159,6 +167,10 @@ class AnimalSeeder extends Seeder
         return RichText::doc(...$blocks);
     }
 
+    /**
+     * @param  Collection<int, Vaccination>  $vaccinations
+     * @param  Collection<int, MedicalTest>  $medicalTests
+     */
     private function attachHealthRecords(Generator $faker, Animal $animal, $vaccinations, $medicalTests): void
     {
         foreach (SeedRandom::pickMany($vaccinations, $faker->numberBetween(0, $vaccinations->count())) as $vaccination) {
