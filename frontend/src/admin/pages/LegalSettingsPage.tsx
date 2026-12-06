@@ -19,7 +19,7 @@ import { SelectInput } from '@/components/field/SelectInput'
 import { TextInput } from '@/components/field/TextInput'
 import {
   isRichTextEmpty,
-  richTextFeatures,
+  richTextProfiles,
   safeHref,
   toRichTextValue,
   zRichText,
@@ -128,7 +128,7 @@ function LegalDocumentCard({
                 name={`${name}.content`}
                 control={control}
                 label="Inhalt"
-                features={richTextFeatures.legalDocument}
+                features={richTextProfiles.page}
               />
             )}
           </FieldGroup>

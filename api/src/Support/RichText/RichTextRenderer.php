@@ -7,7 +7,7 @@ use Tiptap\Editor;
 /**
  * Renders a stored rich text document for a consumer: HTML for the contract
  * PDF, plain text for Tiervermittlung, Markdown for the public API. Every
- * method sanitizes first, so what is rendered never exceeds the field's
+ * method sanitizes first, so what is rendered never exceeds the profile's
  * features. The stored document is never changed.
  *
  * @psalm-type Node = array<string, mixed>
@@ -18,30 +18,30 @@ final class RichTextRenderer
         private RichTextSanitizer $sanitizer = new RichTextSanitizer,
     ) {}
 
-    public function toHtml(mixed $value, RichTextField $field): string
+    public function toHtml(mixed $value, RichTextProfile $profile): string
     {
-        $doc = $this->sanitizer->sanitize($value, $field);
+        $doc = $this->sanitizer->sanitize($value, $profile);
 
         if ($doc === null) {
             return '';
         }
 
-        return (new Editor(['extensions' => $field->extensions(), 'content' => $doc]))->getHTML();
+        return (new Editor(['extensions' => $profile->extensions(), 'content' => $doc]))->getHTML();
     }
 
-    public function toText(mixed $value, RichTextField $field): string
+    public function toText(mixed $value, RichTextProfile $profile): string
     {
-        return $this->render($value, $field, new PlainTextWriter);
+        return $this->render($value, $profile, new PlainTextWriter);
     }
 
-    public function toMarkdown(mixed $value, RichTextField $field): string
+    public function toMarkdown(mixed $value, RichTextProfile $profile): string
     {
-        return $this->render($value, $field, new MarkdownWriter);
+        return $this->render($value, $profile, new MarkdownWriter);
     }
 
-    private function render(mixed $value, RichTextField $field, RichTextWriter $writer): string
+    private function render(mixed $value, RichTextProfile $profile, RichTextWriter $writer): string
     {
-        $doc = $this->sanitizer->sanitize($value, $field);
+        $doc = $this->sanitizer->sanitize($value, $profile);
 
         return $doc === null ? '' : $this->blocks($doc['content'], $writer, 0);
     }

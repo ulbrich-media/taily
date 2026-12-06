@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Taily\Http\Controllers\Controller;
 use Taily\Support\LegalDocuments;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRule;
 
 /**
@@ -40,7 +40,7 @@ class LegalSettingsController extends Controller
                 'max:2048',
                 'url:http,https',
             ];
-            $rules["$document.content"] = ['nullable', new RichTextRule(RichTextField::LegalDocument)];
+            $rules["$document.content"] = ['nullable', new RichTextRule(RichTextProfile::Page)];
         }
 
         $validated = $request->validate($rules, [

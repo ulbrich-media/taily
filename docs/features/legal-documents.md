@@ -6,7 +6,7 @@ An instance publishes two legal documents: the data protection statement (Datens
 
 Each document is in one of two modes:
 
-- **Inhalt in Taily** (default): formatted text written in the rich text editor (`RichTextField::LegalDocument`).
+- **Inhalt in Taily** (default): formatted text written in the rich text editor (`RichTextProfile::Page`).
 - **Externer Link**: an `http(s)` URL. The URL is required in this mode.
 
 Both modes keep their data, so switching the mode does not lose the text or the URL. Only the active mode is served publicly.

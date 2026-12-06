@@ -5,12 +5,12 @@ namespace Taily\Support\RichText;
 use Tiptap\Editor;
 
 /**
- * Cuts a Tiptap document down to what a field allows. Each top-level block is
- * rendered to HTML and parsed back with only the field's extensions loaded
- * (`RichTextField::extensions()`): unknown nodes keep their text, unknown marks
+ * Cuts a Tiptap document down to what a profile allows. Each top-level block is
+ * rendered to HTML and parsed back with only the profile's extensions loaded
+ * (`RichTextProfile::extensions()`): unknown nodes keep their text, unknown marks
  * and links that fail `isAllowedHref()` disappear. A pass over the result then
  * tidies the structure the parser leaves loose: heading levels move into 2-3
- * (or become paragraphs in a field without headings), loose text gets a
+ * (or become paragraphs in a profile without headings), loose text gets a
  * paragraph, list items start with a paragraph, neighbouring text with the
  * same marks is merged and empty blocks vanish. A document without any text
  * gives null, which is stored as `''`.
@@ -26,7 +26,7 @@ final class RichTextSanitizer
     /**
      * @return Node|null the cleaned `doc`, or null when empty, too deeply nested or not a document
      */
-    public function sanitize(mixed $value, RichTextField $field): ?array
+    public function sanitize(mixed $value, RichTextProfile $profile): ?array
     {
         $doc = RichText::parse($value);
 
@@ -35,7 +35,7 @@ final class RichTextSanitizer
         }
 
         // Headings are always loaded here; the pass below decides what becomes of them.
-        $extensions = $field->extensions(withHeadings: true);
+        $extensions = $profile->extensions(withHeadings: true);
         $blocks = [];
 
         // One block at a time, so text of unrelated unknown nodes is not glued together.
@@ -49,7 +49,7 @@ final class RichTextSanitizer
             $parsed = (new Editor(['extensions' => $extensions, 'content' => $html]))->getDocument();
 
             if (is_array($parsed)) {
-                array_push($blocks, ...$this->blocks($this->children($parsed), $field));
+                array_push($blocks, ...$this->blocks($this->children($parsed), $profile));
             }
         }
 
@@ -69,7 +69,7 @@ final class RichTextSanitizer
      * @param  list<Node>  $nodes
      * @return list<Node>
      */
-    private function blocks(array $nodes, RichTextField $field): array
+    private function blocks(array $nodes, RichTextProfile $profile): array
     {
         $blocks = [];
         $inline = [];
@@ -93,7 +93,7 @@ final class RichTextSanitizer
                 case 'bulletList':
                 case 'orderedList':
                     $flush();
-                    $items = $this->listItems($this->children($node), $field);
+                    $items = $this->listItems($this->children($node), $profile);
 
                     if ($items !== []) {
                         $blocks[] = ['type' => $node['type'], 'content' => $items];
@@ -108,7 +108,7 @@ final class RichTextSanitizer
                         break;
                     }
 
-                    $blocks[] = $this->textBlock($node, $content, $field);
+                    $blocks[] = $this->textBlock($node, $content, $profile);
             }
         }
 
@@ -124,18 +124,18 @@ final class RichTextSanitizer
      * @param  list<Node>  $content
      * @return Node
      */
-    private function textBlock(array $node, array $content, RichTextField $field): array
+    private function textBlock(array $node, array $content, RichTextProfile $profile): array
     {
-        if (($node['type'] ?? null) !== 'heading' || ! $field->allows(RichTextField::HEADING)) {
+        if (($node['type'] ?? null) !== 'heading' || ! $profile->allows(RichTextProfile::HEADING)) {
             return ['type' => 'paragraph', 'content' => $content];
         }
 
-        $level = $node['attrs']['level'] ?? RichTextField::HEADING_LEVELS[0];
-        $level = is_numeric($level) ? (int) $level : RichTextField::HEADING_LEVELS[0];
+        $level = $node['attrs']['level'] ?? RichTextProfile::HEADING_LEVELS[0];
+        $level = is_numeric($level) ? (int) $level : RichTextProfile::HEADING_LEVELS[0];
 
         return [
             'type' => 'heading',
-            'attrs' => ['level' => max(RichTextField::HEADING_LEVELS[0], min(RichTextField::HEADING_LEVELS[1], $level))],
+            'attrs' => ['level' => max(RichTextProfile::HEADING_LEVELS[0], min(RichTextProfile::HEADING_LEVELS[1], $level))],
             'content' => $content,
         ];
     }
@@ -144,12 +144,12 @@ final class RichTextSanitizer
      * @param  list<Node>  $nodes
      * @return list<Node>
      */
-    private function listItems(array $nodes, RichTextField $field): array
+    private function listItems(array $nodes, RichTextProfile $profile): array
     {
         $items = [];
 
         foreach ($nodes as $node) {
-            $content = $this->blocks(($node['type'] ?? null) === 'listItem' ? $this->children($node) : [$node], $field);
+            $content = $this->blocks(($node['type'] ?? null) === 'listItem' ? $this->children($node) : [$node], $profile);
 
             if (! $this->hasText(['content' => $content])) {
                 continue;

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Taily\Support\RichText\RichText;
 use Taily\Support\RichText\RichTextConverter;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRenderer;
 
 /**
@@ -23,9 +23,9 @@ return new class extends Migration
 {
     /** Column, field, and whether the old value is Markdown (otherwise plain text). */
     private const FIELDS = [
-        ['contract_templates', 'body', RichTextField::ContractBody, true],
-        ['animals', 'publish_description', RichTextField::AnimalDescription, true],
-        ['field_groups', 'intro', RichTextField::AdoptionFieldGroupIntro, false],
+        ['contract_templates', 'body', RichTextProfile::Print, true],
+        ['animals', 'publish_description', RichTextProfile::Page, true],
+        ['field_groups', 'intro', RichTextProfile::Embedded, false],
     ];
 
     public function up(): void

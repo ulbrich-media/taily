@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Mirrors: api/src/Support/RichText/RichTextField.php (features()).
+// Mirrors: api/src/Support/RichText/RichTextProfile.php (features()).
 // Guarded by api/tests/Unit/RichText/RichTextFeatureParityTest.php: keep the
 // lists below in single-line, single-quoted form so the test can read them.
 // The stored format is a Tiptap/ProseMirror JSON document; see
@@ -18,11 +18,11 @@ export type RichTextFeature = (typeof RICH_TEXT_FEATURES)[number]
 /** The heading levels the editor offers (and the backend allows). */
 export const RICH_TEXT_HEADING_LEVELS = [2, 3] as const
 
-export const richTextFeatures = {
-  contractBody: ['bold', 'italic', 'heading', 'list', 'link'],
-  groupIntro: ['bold', 'italic', 'list', 'link'],
-  animalDescription: ['bold', 'italic', 'heading', 'list', 'link'],
-  legalDocument: ['bold', 'italic', 'heading', 'list', 'link'],
+/** Profiles describe where a text is shown; a field picks one. */
+export const richTextProfiles = {
+  page: ['bold', 'italic', 'heading', 'list', 'link'],
+  embedded: ['bold', 'italic', 'list', 'link'],
+  print: ['bold', 'italic', 'heading', 'list', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 
 export interface RichTextMark {
