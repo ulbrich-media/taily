@@ -309,7 +309,7 @@ class ContractPdfServiceTest extends TestCase
         $this->assertStringContainsString('<span class="doc-title">Schutzvertrag</span>', $body);
         $this->assertStringContainsString('<span class="doc-title">Unterschriften</span>', $appendix);
 
-        foreach (['<span class="brand">Tierschutz Beispiel</span>', 'class="page-footer"', 'class="footer-column"'] as $frame) {
+        foreach (['<div class="brand">Tierschutz Beispiel</div>', 'class="page-footer"', 'class="footer-column footer-column-1"'] as $frame) {
             $this->assertStringContainsString($frame, $body);
             $this->assertStringContainsString($frame, $appendix);
         }

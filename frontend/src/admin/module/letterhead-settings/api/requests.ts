@@ -15,6 +15,7 @@ export function updateLetterheadSettings(
 ): Promise<UpdateLetterheadSettingsResponse> {
   const body = new FormData()
   body.append('name', data.name)
+  body.append('subtitle', data.subtitle)
   data.columns.forEach((column, index) => {
     body.append(
       `columns[${index}]`,

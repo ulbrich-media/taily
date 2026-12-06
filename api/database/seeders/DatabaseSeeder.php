@@ -112,6 +112,7 @@ class DatabaseSeeder extends Seeder
 
         app(Letterhead::class)->save([
             'name' => 'Taily Tierschutz e. V.',
+            'subtitle' => 'Gemeinsam für Tiere in Not',
             'columns' => [
                 $column('Vereinssitz', 'Taily Tierschutz e. V.', 'Musterstraße 1', '12345 Musterstadt'),
                 $column('Kontakt', 'kontakt@taily.example', '+49 30 1234567', 'www.taily.example'),

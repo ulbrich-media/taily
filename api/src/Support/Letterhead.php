@@ -26,8 +26,14 @@ class Letterhead
 
     public const NAME_MAX_LENGTH = 100;
 
+    public const SUBTITLE_MAX_LENGTH = 100;
+
     /**
-     * @return array{name: string, logo: string|null, columns: list<array<string, mixed>>}
+     * Columns are positional: the footer always has three slots (left,
+     * centre, right) and an unused one is null; trailing empty slots are not
+     * stored.
+     *
+     * @return array{name: string, subtitle: string, logo: string|null, columns: list<array<string, mixed>|null>}
      */
     public function get(): array
     {
@@ -36,18 +42,17 @@ class Letterhead
 
         $columns = [];
 
-        foreach (is_array($stored['columns'] ?? null) ? $stored['columns'] : [] as $column) {
-            if (is_array($column)) {
-                $columns[] = $column;
-            }
+        foreach (array_slice(array_values(is_array($stored['columns'] ?? null) ? $stored['columns'] : []), 0, self::MAX_COLUMNS) as $column) {
+            $columns[] = is_array($column) ? $column : null;
         }
 
         $logo = $stored['logo'] ?? null;
 
         return [
             'name' => is_string($stored['name'] ?? null) ? $stored['name'] : '',
+            'subtitle' => is_string($stored['subtitle'] ?? null) ? $stored['subtitle'] : '',
             'logo' => is_string($logo) && $logo !== '' ? $logo : null,
-            'columns' => array_slice($columns, 0, self::MAX_COLUMNS),
+            'columns' => $columns,
         ];
     }
 
@@ -56,7 +61,7 @@ class Letterhead
      * deletes it; otherwise the logo stays.
      *
      * @param  array<string, mixed>  $input  `name` and `columns` as validated
-     * @return array{name: string, logo: string|null, columns: list<array<string, mixed>>}
+     * @return array{name: string, subtitle: string, logo: string|null, columns: list<array<string, mixed>|null>}
      */
     public function save(array $input, ?UploadedFile $logo = null, bool $removeLogo = false): array
     {
@@ -76,18 +81,21 @@ class Letterhead
         $sanitizer = new RichTextSanitizer;
         $columns = [];
 
-        foreach (is_array($input['columns'] ?? null) ? $input['columns'] : [] as $column) {
-            $doc = $sanitizer->sanitize($column, RichTextProfile::LetterheadColumn);
+        // An empty column keeps its slot so a column stays where the admin
+        // put it; trailing empty slots are dropped.
+        foreach (array_slice(array_values(is_array($input['columns'] ?? null) ? $input['columns'] : []), 0, self::MAX_COLUMNS) as $column) {
+            $columns[] = $sanitizer->sanitize($column, RichTextProfile::LetterheadColumn);
+        }
 
-            if ($doc !== null) {
-                $columns[] = $doc;
-            }
+        while ($columns !== [] && end($columns) === null) {
+            array_pop($columns);
         }
 
         $value = [
             'name' => trim((string) ($input['name'] ?? '')),
+            'subtitle' => trim((string) ($input['subtitle'] ?? '')),
             'logo' => $path,
-            'columns' => array_slice($columns, 0, self::MAX_COLUMNS),
+            'columns' => $columns,
         ];
 
         InstanceSetting::updateOrCreate(['key' => self::KEY], ['value' => $value]);
@@ -115,7 +123,7 @@ class Letterhead
      * dompdf's chroot restrictions on file paths), the name and each column
      * as HTML.
      *
-     * @return array{logoSrc: string|null, name: string, columns: list<string>}
+     * @return array{logoSrc: string|null, name: string, subtitle: string, columns: list<string>}
      */
     public function forLayout(): array
     {
@@ -136,16 +144,16 @@ class Letterhead
         $columns = [];
 
         foreach ($stored['columns'] as $column) {
-            $html = $renderer->toHtml($column, RichTextProfile::LetterheadColumn);
-
-            if ($html !== '') {
-                $columns[] = $html;
-            }
+            $columns[] = $column === null ? '' : $renderer->toHtml($column, RichTextProfile::LetterheadColumn);
         }
+
+        // Three slots (left, centre, right) as soon as one is filled.
+        $columns = array_filter($columns) === [] ? [] : array_pad($columns, self::MAX_COLUMNS, '');
 
         return [
             'logoSrc' => $logoSrc,
             'name' => $stored['name'],
+            'subtitle' => $stored['subtitle'],
             'columns' => $columns,
         ];
     }

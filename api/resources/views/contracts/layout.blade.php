@@ -223,6 +223,15 @@
             font-weight: bold;
             line-height: 14px;
         }
+        .page-header .brand-text {
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .page-header .brand-subtitle {
+            font-size: 9px;
+            line-height: 11px;
+            color: #7c7c67;
+        }
         .page-header .brand-logo {
             max-height: 28px;
             vertical-align: middle;
@@ -258,14 +267,23 @@
             font-size: 9px;
             line-height: 1.3;
         }
-        /* Columns size to their content. */
+        /* Full width, three equal slots: left, centred, right. */
         .page-footer table.footer-columns {
-            table-layout: auto;
+            width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
         }
         .page-footer td.footer-column {
-            padding: 0 24px 0 0;
+            width: 33.33%;
+            padding: 0;
             vertical-align: top;
+            text-align: left;
+        }
+        .page-footer td.footer-column-2 {
+            text-align: center;
+        }
+        .page-footer td.footer-column-3 {
+            text-align: right;
         }
         .page-footer p {
             margin: 0;
@@ -283,8 +301,15 @@
         @if (! empty($letterhead['logoSrc']))
             <img class="brand-logo" src="{{ $letterhead['logoSrc'] }}" alt="">
         @endif
-        @if (($letterhead['name'] ?? '') !== '')
-            <span class="brand">{{ $letterhead['name'] }}</span>
+        @if (($letterhead['name'] ?? '') !== '' || ($letterhead['subtitle'] ?? '') !== '')
+            <div class="brand-text">
+                @if (($letterhead['name'] ?? '') !== '')
+                    <div class="brand">{{ $letterhead['name'] }}</div>
+                @endif
+                @if (($letterhead['subtitle'] ?? '') !== '')
+                    <div class="brand-subtitle">{{ $letterhead['subtitle'] }}</div>
+                @endif
+            </div>
         @endif
         <span class="doc-title">@yield('title')</span>
     </div>
@@ -298,7 +323,7 @@
             <table class="footer-columns">
                 <tr>
                     @foreach ($letterhead['columns'] as $column)
-                        <td class="footer-column">{!! $column !!}</td>
+                        <td class="footer-column footer-column-{{ $loop->iteration }}">{!! $column !!}</td>
                     @endforeach
                 </tr>
             </table>

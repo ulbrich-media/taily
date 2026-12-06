@@ -39,6 +39,7 @@ beforeAll(() => {
 
 const settings: LetterheadSettingsResponse = {
   name: 'Tierhilfe e. V.',
+  subtitle: 'Für Tiere in Not',
   logo_url: null,
   columns: [
     {
@@ -78,23 +79,17 @@ describe('LetterheadSettingsPage', () => {
       logo: null,
       removeLogo: false,
     })
-    expect(onSave.mock.calls[0][0].columns).toHaveLength(1)
+    expect(onSave.mock.calls[0][0].subtitle).toBe('Für Tiere in Not')
+    expect(onSave.mock.calls[0][0].columns).toHaveLength(3)
   })
 
-  it('offers at most three columns', async () => {
+  it('always shows three footer columns without add or remove buttons', () => {
     render(
       <LetterheadSettingsPage settings={settings} isAdmin onSave={vi.fn()} />
     )
 
-    const add = () =>
-      screen.queryByRole('button', { name: /Spalte hinzufügen/ })
-    await userEvent.click(add()!)
-    await userEvent.click(add()!)
-
-    expect(add()).toBeNull()
-    expect(
-      screen.getAllByRole('button', { name: /^Spalte \d entfernen$/ })
-    ).toHaveLength(3)
+    expect(screen.getAllByText(/^Spalte \d/)).toHaveLength(3)
+    expect(screen.queryByRole('button', { name: /Spalte/ })).toBeNull()
   })
 
   it('rejects a logo that is not a PNG or JPG', async () => {

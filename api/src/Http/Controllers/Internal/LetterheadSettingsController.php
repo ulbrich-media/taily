@@ -39,6 +39,7 @@ class LetterheadSettingsController extends Controller
     {
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:'.Letterhead::NAME_MAX_LENGTH],
+            'subtitle' => ['nullable', 'string', 'max:'.Letterhead::SUBTITLE_MAX_LENGTH],
             'columns' => ['nullable', 'array', 'max:'.Letterhead::MAX_COLUMNS],
             'columns.*' => ['nullable', new RichTextRule(RichTextProfile::LetterheadColumn)],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:'.self::LOGO_MAX_KILOBYTES],
@@ -93,7 +94,7 @@ class LetterheadSettingsController extends Controller
     }
 
     /**
-     * @return array{name: string, columns: list<array<string, mixed>>, logo_url: string|null}
+     * @return array{name: string, subtitle: string, columns: list<array<string, mixed>|null>, logo_url: string|null}
      */
     private function payload(Letterhead $letterhead): array
     {
@@ -101,6 +102,7 @@ class LetterheadSettingsController extends Controller
 
         return [
             'name' => $stored['name'],
+            'subtitle' => $stored['subtitle'],
             'columns' => $stored['columns'],
             'logo_url' => $letterhead->logoUrl(),
         ];

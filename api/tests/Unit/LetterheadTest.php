@@ -28,8 +28,8 @@ class LetterheadTest extends TestCase
     {
         $letterhead = new Letterhead;
 
-        $this->assertSame(['name' => '', 'logo' => null, 'columns' => []], $letterhead->get());
-        $this->assertSame(['logoSrc' => null, 'name' => '', 'columns' => []], $letterhead->forLayout());
+        $this->assertSame(['name' => '', 'subtitle' => '', 'logo' => null, 'columns' => []], $letterhead->get());
+        $this->assertSame(['logoSrc' => null, 'name' => '', 'subtitle' => '', 'columns' => []], $letterhead->forLayout());
     }
 
     public function test_it_saves_a_name_and_columns_and_renders_them_as_html(): void
@@ -45,13 +45,26 @@ class LetterheadTest extends TestCase
         $this->assertSame('<p>Drei</p>', $layout['columns'][1]);
     }
 
-    public function test_empty_columns_are_dropped_and_at_most_three_are_kept(): void
+    public function test_empty_columns_keep_their_slot_and_at_most_three_are_kept(): void
     {
         $letterhead = new Letterhead;
 
         $letterhead->save(['name' => '', 'columns' => [$this->column('a'), null, $this->column('b'), $this->column('c'), $this->column('d')]]);
 
-        $this->assertCount(3, $letterhead->get()['columns']);
+        $columns = $letterhead->get()['columns'];
+        $this->assertCount(3, $columns);
+        $this->assertNull($columns[1]);
+    }
+
+    public function test_the_layout_gets_three_slots_and_the_subtitle(): void
+    {
+        $letterhead = new Letterhead;
+
+        $letterhead->save(['name' => 'N', 'subtitle' => ' Slogan ', 'columns' => [null, null, $this->column('rechts')]]);
+
+        $layout = $letterhead->forLayout();
+        $this->assertSame('Slogan', $layout['subtitle']);
+        $this->assertSame(['', '', '<p>rechts</p>'], $layout['columns']);
     }
 
     public function test_a_logo_is_replaced_and_removed_with_its_file(): void
