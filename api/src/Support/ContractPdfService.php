@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
+use setasign\Fpdi\PdfReader\PageBoundaries;
 use Taily\Enums\ContractSignerRole;
 use Taily\Models\Adoption;
 use Taily\Models\Animal;
@@ -175,14 +176,15 @@ class ContractPdfService
      *
      * FPDI carries each page over as a form XObject, so the page's content
      * stream is embedded unchanged — the container around it differs, the
-     * rendered content does not.
+     * rendered content does not. External links (URI annotations) are
+     * imported too, so links in the contract stay clickable.
      */
     private function importAllPages(Fpdi $pdf, string $bytes): void
     {
         $pageCount = $pdf->setSourceFile(StreamReader::createByString($bytes));
 
         for ($pageNumber = 1; $pageNumber <= $pageCount; $pageNumber++) {
-            $template = $pdf->importPage($pageNumber);
+            $template = $pdf->importPage($pageNumber, PageBoundaries::CROP_BOX, true, true);
             $size = $pdf->getTemplateSize($template);
 
             $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);

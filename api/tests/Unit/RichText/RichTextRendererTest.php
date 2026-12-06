@@ -70,8 +70,9 @@ class RichTextRendererTest extends TestCase
             ['type' => 'text', 'text' => 'Link', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]],
         ]), RichText::heading('Titel'));
 
-        // The contract body has no links.
-        $this->assertSame('<p>Link</p><h2>Titel</h2>', $this->renderer->toHtml($doc, RichTextField::ContractBody));
+        $body = $this->renderer->toHtml($doc, RichTextField::ContractBody);
+        $this->assertStringContainsString('<a ', $body);
+        $this->assertStringEndsWith('<h2>Titel</h2>', $body);
 
         $intro = $this->renderer->toHtml($doc, RichTextField::AdoptionFieldGroupIntro);
         $this->assertStringContainsString('<a ', $intro);

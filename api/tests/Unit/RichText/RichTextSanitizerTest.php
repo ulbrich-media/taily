@@ -60,7 +60,7 @@ class RichTextSanitizerTest extends TestCase
         $body = $this->sanitizer->sanitize($doc, RichTextField::ContractBody);
         $intro = $this->sanitizer->sanitize($doc, RichTextField::AdoptionFieldGroupIntro);
 
-        $this->assertSame([['type' => 'bold']], $body['content'][0]['content'][0]['marks']);
+        $this->assertSame([['type' => 'bold'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]], $body['content'][0]['content'][0]['marks']);
         $this->assertSame([['type' => 'bold'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]], $intro['content'][0]['content'][0]['marks']);
     }
 

@@ -53,8 +53,7 @@ enum RichTextField: string
     public function features(): array
     {
         return match ($this) {
-            // No links: the contract is rendered by dompdf/FPDI (ADR-013).
-            self::ContractBody => [self::BOLD, self::ITALIC, self::HEADING, self::LIST],
+            self::ContractBody => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
             self::AdoptionFieldGroupIntro => [self::BOLD, self::ITALIC, self::LIST, self::LINK],
             self::AnimalDescription, self::LegalDocument => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
         };

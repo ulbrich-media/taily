@@ -38,8 +38,8 @@ describe('richText helpers', () => {
     expect(safeHref('/relative')).toBeNull()
   })
 
-  it('keeps contract bodies free of links', () => {
-    expect(richTextFeatures.contractBody).not.toContain('link')
+  it('allows links in contract bodies but no headings in group intros', () => {
+    expect(richTextFeatures.contractBody).toContain('link')
     expect(richTextFeatures.groupIntro).not.toContain('heading')
   })
 })
