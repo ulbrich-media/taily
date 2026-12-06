@@ -22,7 +22,15 @@ import { TextInput } from '@/components/field/TextInput'
 import { RichTextEditor } from '@/components/field/RichTextEditor'
 import { richTextProfiles } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
-import { createContractTemplate, updateContractTemplate } from '../api/requests'
+import { FileText } from 'lucide-react'
+import { Button } from '@/shadcn/components/ui/button'
+import { Spinner } from '@/shadcn/components/ui/spinner'
+import { usePdfPreview } from '@/lib/usePdfPreview'
+import {
+  createContractTemplate,
+  getContractTemplatePreview,
+  updateContractTemplate,
+} from '../api/requests'
 import {
   SECTION_DESCRIPTIONS,
   SECTION_LABELS,
@@ -39,7 +47,10 @@ interface ContractTemplateFormPageProps {
   // The animal type the template belongs to; it comes from the URL.
   animalTypeId: string
   options: ContractFieldOptions
+  // Leaves the form (back button, cancel).
   onDone: () => void
+  // After a new template was saved: the page continues on its edit form.
+  onCreated?: (template: ContractTemplateResource) => void
   // Users who aren't admins see the template, but can't change it.
   readOnly?: boolean
   /** Buttons in the header, e.g. archive. */
@@ -56,6 +67,7 @@ export function ContractTemplateFormPage({
   animalTypeId,
   options,
   onDone,
+  onCreated,
   readOnly = false,
   headerActions,
 }: ContractTemplateFormPageProps) {
@@ -63,12 +75,15 @@ export function ContractTemplateFormPage({
     defaultValues: toFormData(animalTypeId, template),
   })
 
+  const preview = usePdfPreview(() =>
+    getContractTemplatePreview(template?.id ?? '')
+  )
+
   const mutation = useContractTemplateMutation(
     (data: ContractTemplateFormData) =>
       template
         ? updateContractTemplate(template.id, data)
-        : createContractTemplate(data),
-    onDone
+        : createContractTemplate(data)
   )
 
   const onError = (error: unknown) => {
@@ -116,11 +131,14 @@ export function ContractTemplateFormPage({
       <FormProvider {...form}>
         <form
           onSubmit={form.handleSubmit(async (data) => {
-            // Awaited, so the form is still submitting when the success
-            // handler navigates away and FormBlocker lets it pass.
+            // Saving keeps the user on the page, so the preview can show the
+            // result. A new template moves on to its edit form instead.
+            // Awaited, so the form is reset (clean) before navigating and
+            // FormBlocker lets it pass.
             try {
-              await mutation.mutateAsync(data)
-              form.reset(data)
+              const response = await mutation.mutateAsync(data)
+              form.reset(toFormData(animalTypeId, response.data))
+              onCreated?.(response.data)
             } catch (error) {
               onError(error)
             }
@@ -188,6 +206,24 @@ export function ContractTemplateFormPage({
               </CardContent>
             </Card>
           </fieldset>
+
+          {template && !readOnly && (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={preview.isPending}
+                onClick={preview.open}
+              >
+                {preview.isPending ? <Spinner /> : <FileText />}
+                Vorschau-PDF
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                Die Vorschau zeigt den gespeicherten Stand. Speichere zuerst, um
+                Änderungen zu sehen.
+              </p>
+            </div>
+          )}
 
           {/* Read-only has nothing to save; the back button in the header leads out. */}
           {!readOnly && (

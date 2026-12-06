@@ -19,6 +19,7 @@ use Taily\Models\ContractSigner;
 use Taily\Models\ContractSigningAuditEvent;
 use Taily\Models\ContractSigningProcess;
 use Taily\Models\ContractTemplate;
+use Taily\Models\User;
 
 class ContractPdfService
 {
@@ -65,6 +66,65 @@ class ContractPdfService
         $this->stampPageNumbers($pdf->getDomPDF());
 
         return $this->assemble([$pdf->output()]);
+    }
+
+    /**
+     * The template's contract as an admin would see it, for the preview on
+     * the template's edit page. Renders the saved template through the same
+     * render, page-number stamp and assemble path as generate(), with an
+     * in-memory adoption (never persisted) built from demo data: the first
+     * available animal, static adopter values and the signed-in user's
+     * Person as mediator. Whatever has no value prints as a placeholder.
+     */
+    public function generateTemplatePreview(ContractTemplate $template, ?User $user): string
+    {
+        $adoption = $this->previewAdoption($template, $user);
+
+        $html = view('taily::contracts.configured', $this->viewData($adoption, $template, false, true))->render();
+        $pdf = $this->render($html);
+        $pdf->render();
+        $this->stampPageNumbers($pdf->getDomPDF());
+
+        return $this->assemble([$pdf->output()]);
+    }
+
+    /**
+     * The in-memory demo adoption behind generateTemplatePreview().
+     */
+    public function previewAdoption(ContractTemplate $template, ?User $user): Adoption
+    {
+        $animal = Animal::where('animal_type_id', $template->animal_type_id)->orderBy('created_at')->orderBy('id')->first()
+            ?? Animal::orderBy('created_at')->orderBy('id')->first();
+        $animal?->load(['animalType', 'media']);
+
+        // The field catalogue follows the animal's type, so the preview animal
+        // always carries the template's: without an animal, or with one of
+        // another type, the adopter section and custom fields would vanish.
+        // In memory only, nothing is saved.
+        $animal ??= new Animal;
+        if ($animal->animal_type_id !== $template->animal_type_id) {
+            $animal->animal_type_id = $template->animal_type_id;
+            $animal->setRelation('animalType', $template->animalType);
+        }
+
+        $mediator = $user?->person;
+        $mediator?->load('organization');
+
+        $adoption = new Adoption([
+            'applicant_first_name' => 'Max',
+            'applicant_last_name' => 'Mustermann',
+            'applicant_email' => 'max.mustermann@example.com',
+            'applicant_street_line' => 'Musterstraße 1',
+            'applicant_postal_code' => '12345',
+            'applicant_city' => 'Musterstadt',
+            'applicant_country_code' => 'DE',
+        ]);
+        $adoption->setRelation('animal', $animal);
+        $adoption->setRelation('mediator', $mediator);
+        $adoption->setRelation('fieldValues', new EloquentCollection);
+        $adoption->setRelation('requirements', new EloquentCollection);
+
+        return $adoption;
     }
 
     /**
@@ -212,18 +272,22 @@ class ContractPdfService
      *
      * @return array<string, mixed>
      */
-    private function viewData(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures): array
+    private function viewData(Adoption $adoption, ContractTemplate $template, bool $withManualSignatures, bool $preview = false): array
     {
-        $adoption->load(['animal.animalType', 'animal.media', 'mediator.organization']);
+        // A preview adoption is never saved and arrives with its relations
+        // set, so there is nothing to load.
+        if (! $preview) {
+            $adoption->load(['animal.animalType', 'animal.media', 'mediator.organization']);
+        }
 
-        $printout = app(ContractTemplateService::class)->printout($template, $adoption);
+        $printout = app(ContractTemplateService::class)->printout($template, $adoption, $preview);
 
         return [
             'template' => $template,
             'adoption' => $adoption,
             'manualSignatures' => $withManualSignatures,
             'sections' => $printout['sections'],
-            'animalPhoto' => $printout['photo'] ? $this->animalPhotoDataUri($adoption->animal) : null,
+            'animalPhoto' => $printout['photo'] && $adoption->animal !== null ? $this->animalPhotoDataUri($adoption->animal) : null,
             'body' => app(ContractTemplateService::class)->bodyHtml($template),
         ];
     }

@@ -9,17 +9,23 @@ import type {
 } from '@/api/types/contract-templates'
 import { ApiValidationError } from '@/lib/api'
 import { ContractTemplateFormPage } from './pages/ContractTemplateFormPage'
-import { createContractTemplate, updateContractTemplate } from './api/requests'
+import {
+  createContractTemplate,
+  getContractTemplatePreview,
+  updateContractTemplate,
+} from './api/requests'
 
 vi.mock('./api/requests', () => ({
   createContractTemplate: vi.fn(),
   updateContractTemplate: vi.fn(),
+  getContractTemplatePreview: vi.fn(),
 }))
 vi.mock('@/components/form/FormBlocker', () => ({ FormBlocker: () => null }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const createMock = vi.mocked(createContractTemplate)
 const updateMock = vi.mocked(updateContractTemplate)
+const previewMock = vi.mocked(getContractTemplatePreview)
 
 // Radix Select measures and scrolls; jsdom does neither.
 globalThis.ResizeObserver ??= class {
@@ -115,6 +121,7 @@ describe('ContractTemplateFormPage', () => {
   it('creates a template with fields added per section', async () => {
     const user = userEvent.setup()
     const onDone = vi.fn()
+    const onCreated = vi.fn()
     createMock.mockResolvedValue({ message: 'ok', data: template })
 
     renderPage(
@@ -122,6 +129,7 @@ describe('ContractTemplateFormPage', () => {
         animalTypeId="dog"
         options={options}
         onDone={onDone}
+        onCreated={onCreated}
       />
     )
 
@@ -154,7 +162,8 @@ describe('ContractTemplateFormPage', () => {
       mediator_fields: [],
       adopter_fields: [{ key: 'id_card_number', required: true }],
     })
-    expect(onDone).toHaveBeenCalled()
+    expect(onCreated).toHaveBeenCalledWith(template)
+    expect(onDone).not.toHaveBeenCalled()
   })
 
   it('reorders, makes optional and removes fields', async () => {
@@ -233,6 +242,48 @@ describe('ContractTemplateFormPage', () => {
     expect(
       screen.getByRole('button', { name: 'Zurück zu den Vorlagen' })
     ).toBeEnabled()
+  })
+
+  it('offers the preview only for a saved template an admin can edit', async () => {
+    const user = userEvent.setup()
+    previewMock.mockResolvedValue(new Blob(['pdf']))
+    URL.createObjectURL = vi.fn(() => 'blob:preview')
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(window, 'open').mockReturnValue(null)
+
+    const { unmount } = renderPage(
+      <ContractTemplateFormPage
+        template={template}
+        animalTypeId="dog"
+        options={options}
+        onDone={vi.fn()}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Vorschau-PDF' }))
+    expect(previewMock).toHaveBeenCalledWith(template.id)
+    unmount()
+
+    const readOnly = renderPage(
+      <ContractTemplateFormPage
+        template={template}
+        animalTypeId="dog"
+        options={options}
+        onDone={vi.fn()}
+        readOnly
+      />
+    )
+    expect(screen.queryByRole('button', { name: 'Vorschau-PDF' })).toBeNull()
+    readOnly.unmount()
+
+    renderPage(
+      <ContractTemplateFormPage
+        animalTypeId="dog"
+        options={options}
+        onDone={vi.fn()}
+      />
+    )
+    expect(screen.queryByRole('button', { name: 'Vorschau-PDF' })).toBeNull()
   })
 
   it('flags an adopter field the animal type lacks and shows the server error', async () => {

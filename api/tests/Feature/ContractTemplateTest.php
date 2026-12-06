@@ -3,17 +3,21 @@
 namespace Taily\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Taily\Enums\AdoptionStep;
 use Taily\Enums\UserRole;
 use Taily\Models\Adoption;
 use Taily\Models\Animal;
 use Taily\Models\AnimalType;
+use Taily\Models\ContractSigningProcess;
 use Taily\Models\ContractTemplate;
 use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
 use Taily\Models\Person;
 use Taily\Models\User;
 use Taily\Support\CaseFile\CaseFileService;
+use Taily\Support\ContractPdfService;
+use Taily\Support\ContractTemplateService;
 use Taily\Support\RichText\RichText;
 use Taily\Tests\TestCase;
 
@@ -75,6 +79,104 @@ class ContractTemplateTest extends TestCase
         $this->as($user)->postJson('/internal/contract-templates', $this->payload())->assertForbidden();
         $this->as($user)->putJson("/internal/contract-templates/{$id}", $this->payload())->assertForbidden();
         $this->as($user)->postJson("/internal/contract-templates/{$id}/archive")->assertForbidden();
+    }
+
+    public function test_an_admin_previews_a_template_as_pdf_without_saving_anything(): void
+    {
+        $id = $this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id');
+        $this->adoption($this->dogs);
+        $adoptions = Adoption::count();
+        $animals = Animal::count();
+        $processes = ContractSigningProcess::count();
+        $media = Media::count();
+
+        $response = $this->as($this->admin)->get("/internal/contract-templates/{$id}/preview")->assertOk();
+
+        $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertSame($adoptions, Adoption::count());
+        $this->assertSame($animals, Animal::count());
+        $this->assertSame($processes, ContractSigningProcess::count());
+        $this->assertSame($media, Media::count());
+    }
+
+    public function test_the_preview_works_without_animals_and_without_a_person(): void
+    {
+        $id = $this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id');
+
+        $this->assertNull($this->admin->person);
+        $this->assertSame(0, Animal::count());
+        $this->as($this->admin)->get("/internal/contract-templates/{$id}/preview")->assertOk();
+    }
+
+    public function test_the_preview_follows_the_templates_catalogue_with_no_animal_or_one_of_another_type(): void
+    {
+        $template = ContractTemplate::findOrFail($this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id'));
+        $pdf = app(ContractPdfService::class);
+        $service = app(ContractTemplateService::class);
+
+        $adopterValues = function () use ($pdf, $service, $template) {
+            $printout = $service->printout($template, $pdf->previewAdoption($template, $this->admin), true);
+
+            return collect($printout['sections']['adopter'])->pluck('value', 'label');
+        };
+
+        // No animal at all.
+        $values = $adopterValues();
+        $this->assertContains('Max', $values->all());
+        $this->assertContains('Mustermann', $values->all());
+        $this->assertContains('max.mustermann@example.com', $values->all());
+        $this->assertSame('[Ausweisnummer]', $values['Ausweisnummer']);
+
+        // Only an animal of another type.
+        Animal::create(['animal_type_id' => $this->cats->id, 'name' => 'Minka', 'gender' => 'female']);
+        $values = $adopterValues();
+        $this->assertContains('Mustermann', $values->all());
+        $this->assertSame('[Ausweisnummer]', $values['Ausweisnummer']);
+        $this->assertSame($this->cats->id, Animal::firstOrFail()->animal_type_id);
+    }
+
+    public function test_the_preview_uses_the_signed_in_person_as_mediator_and_placeholders_for_gaps(): void
+    {
+        $template = ContractTemplate::findOrFail($this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id'));
+        $pdf = app(ContractPdfService::class);
+        $service = app(ContractTemplateService::class);
+        $mediator = fn () => collect($service->printout($template, $pdf->previewAdoption($template, $this->admin->fresh()), true)['sections']['mediator'])->pluck('value', 'label');
+
+        // Without a Person everything is a placeholder.
+        $this->assertSame('[E-Mail]', $mediator()['E-Mail']);
+
+        // With a Person: its values are printed, a missing one stays a placeholder.
+        $this->admin->update(['person_id' => Person::create(['first_name' => 'Mia', 'last_name' => 'Vermittlerin'])->id]);
+        $values = $mediator();
+        $this->assertContains('Mia Vermittlerin', $values->all());
+        $this->assertSame('[E-Mail]', $values['E-Mail']);
+    }
+
+    public function test_only_admins_preview_a_template(): void
+    {
+        $user = User::factory()->create(['name' => 'Uwe User', 'email' => 'uwe@example.com', 'role' => UserRole::USER]);
+        $id = $this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id');
+
+        $this->as($user)->getJson("/internal/contract-templates/{$id}/preview")->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->getJson("/internal/contract-templates/{$id}/preview")->assertUnauthorized();
+    }
+
+    public function test_a_preview_prints_placeholders_for_empty_values_only(): void
+    {
+        $template = ContractTemplate::findOrFail($this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id'));
+        $adoption = $this->adoption($this->dogs);
+        $service = app(ContractTemplateService::class);
+
+        $labels = fn (array $printout) => collect($printout['sections']['animal'])->pluck('value', 'label');
+
+        $plain = $labels($service->printout($template, $adoption));
+        $preview = $labels($service->printout($template, $adoption, true));
+
+        $this->assertCount(0, $plain->filter(fn ($value) => $value === ''));
+        $this->assertTrue($preview->count() >= $plain->count());
+        $this->assertTrue($preview->contains(fn ($value) => str_starts_with($value, '[')));
     }
 
     public function test_the_list_can_be_filtered_by_animal_type(): void

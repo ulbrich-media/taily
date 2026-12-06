@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api'
+import { apiBlobRequest, apiRequest } from '@/lib/api'
 import type { RichTextValue } from '@/lib/richText'
 import type {
   ContractFieldOptions,
@@ -50,6 +50,10 @@ export const updateContractTemplate = (
     `contract-templates/${id}`,
     json('PUT', data)
   )
+
+/** The saved template as a PDF with demo data. */
+export const getContractTemplatePreview = (id: string): Promise<Blob> =>
+  apiBlobRequest(`contract-templates/${id}/preview`, 'application/pdf')
 
 export const archiveContractTemplate = (id: string) =>
   apiRequest<ContractTemplateResponse>(

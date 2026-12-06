@@ -153,6 +153,10 @@ Each signing link — mediator's or adopter's — is valid for **2 weeks** from 
 - **Cost and data protection.** Contracts carry the same personal data as the rest of an adoption plus, once signed, legally binding proof of identity. Third-party tools raise two questions per organization: recurring cost on top of a free/open-source product, and a data processing agreement covering the vendor's own retention policy, sub-processors, and hosting region.
 - **Legal signature level.** eIDAS defines three tiers — SES, AES, QES — with increasing evidentiary weight and increasing technical requirements (SES is buildable in-house; AES/QES realistically require a trust-service integration). Taily targets SES; this is accepted without a binding legal confirmation (see [ADR-012](../ADRs/ADR-012-contract-generation-and-signing.md#legal-questions-and-accepted-risk)), on the basis that it is not legally weaker than the outside-Taily status quo and no indicator has surfaced that a higher tier is needed.
 
+#### Previewing a template
+
+On a saved template's edit page, admins get a *Vorschau-PDF* button below the form (`GET /internal/contract-templates/{id}/preview`). It renders the **saved** template (unsaved form values are not used) as a PDF without signature lines, from an in-memory adoption that is never persisted: the first animal of the template's animal type (else the first animal at all), fixed demo values for the adopter's name, email and address, and the signed-in user's Person as mediator. Anything without a value prints as a `[Label]` placeholder.
+
 #### Previewing a rendered contract
 
 Working on either Blade template — the contract body or the signature/audit-trail appendix — otherwise means driving a full two-party signature by hand just to see the result. In local development, `GET /dev/contracts/preview` renders a contract on every request, so the loop is edit the template, reload the browser:

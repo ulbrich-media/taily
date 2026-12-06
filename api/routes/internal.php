@@ -219,6 +219,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Contract templates (ADR-017)
     Route::get('/contract-templates/field-options', [ContractTemplateController::class, 'fieldOptions']);
     Route::apiResource('contract-templates', ContractTemplateController::class)->except('destroy');
+    Route::get('/contract-templates/{contractTemplate}/preview', [ContractTemplateController::class, 'preview']);
     Route::post('/contract-templates/{contractTemplate}/archive', [ContractTemplateController::class, 'archive']);
     Route::delete('/contract-templates/{contractTemplate}/archive', [ContractTemplateController::class, 'restore']);
 

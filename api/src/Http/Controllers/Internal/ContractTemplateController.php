@@ -4,8 +4,10 @@ namespace Taily\Http\Controllers\Internal;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Taily\Http\Controllers\Controller;
 use Taily\Models\ContractTemplate;
+use Taily\Support\ContractPdfService;
 use Taily\Support\ContractTemplateService;
 
 /**
@@ -60,6 +62,18 @@ class ContractTemplateController extends Controller
         return response()->json([
             'message' => 'Vertragsvorlage gespeichert.',
             'data' => $this->present($template),
+        ]);
+    }
+
+    /**
+     * The saved template as a PDF with demo data, for the edit page's preview.
+     */
+    public function preview(Request $request, ContractTemplate $contractTemplate, ContractPdfService $pdf): Response
+    {
+        return response($pdf->generateTemplatePreview($contractTemplate, $request->user()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="vertragsvorschau.pdf"',
+            'Cache-Control' => 'no-store',
         ]);
     }
 
