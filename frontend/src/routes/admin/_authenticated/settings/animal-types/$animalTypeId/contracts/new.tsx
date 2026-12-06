@@ -28,6 +28,12 @@ function RouteComponent() {
       animalTypeId={animalTypeId}
       options={options}
       onDone={() => navigate({})}
+      onCreated={(template) =>
+        navigate({
+          to: '/admin/settings/animal-types/$animalTypeId/contracts/$templateId',
+          params: { animalTypeId, templateId: template.id },
+        })
+      }
     />
   )
 }

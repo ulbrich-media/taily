@@ -121,6 +121,7 @@ describe('ContractTemplateFormPage', () => {
   it('creates a template with fields added per section', async () => {
     const user = userEvent.setup()
     const onDone = vi.fn()
+    const onCreated = vi.fn()
     createMock.mockResolvedValue({ message: 'ok', data: template })
 
     renderPage(
@@ -128,6 +129,7 @@ describe('ContractTemplateFormPage', () => {
         animalTypeId="dog"
         options={options}
         onDone={onDone}
+        onCreated={onCreated}
       />
     )
 
@@ -160,7 +162,8 @@ describe('ContractTemplateFormPage', () => {
       mediator_fields: [],
       adopter_fields: [{ key: 'id_card_number', required: true }],
     })
-    expect(onDone).toHaveBeenCalled()
+    expect(onCreated).toHaveBeenCalledWith(template)
+    expect(onDone).not.toHaveBeenCalled()
   })
 
   it('reorders, makes optional and removes fields', async () => {

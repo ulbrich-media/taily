@@ -47,7 +47,10 @@ interface ContractTemplateFormPageProps {
   // The animal type the template belongs to; it comes from the URL.
   animalTypeId: string
   options: ContractFieldOptions
+  // Leaves the form (back button, cancel).
   onDone: () => void
+  // After a new template was saved: the page continues on its edit form.
+  onCreated?: (template: ContractTemplateResource) => void
   // Users who aren't admins see the template, but can't change it.
   readOnly?: boolean
   /** Buttons in the header, e.g. archive. */
@@ -64,6 +67,7 @@ export function ContractTemplateFormPage({
   animalTypeId,
   options,
   onDone,
+  onCreated,
   readOnly = false,
   headerActions,
 }: ContractTemplateFormPageProps) {
@@ -79,8 +83,7 @@ export function ContractTemplateFormPage({
     (data: ContractTemplateFormData) =>
       template
         ? updateContractTemplate(template.id, data)
-        : createContractTemplate(data),
-    onDone
+        : createContractTemplate(data)
   )
 
   const onError = (error: unknown) => {
@@ -128,11 +131,14 @@ export function ContractTemplateFormPage({
       <FormProvider {...form}>
         <form
           onSubmit={form.handleSubmit(async (data) => {
-            // Awaited, so the form is still submitting when the success
-            // handler navigates away and FormBlocker lets it pass.
+            // Saving keeps the user on the page, so the preview can show the
+            // result. A new template moves on to its edit form instead.
+            // Awaited, so the form is reset (clean) before navigating and
+            // FormBlocker lets it pass.
             try {
-              await mutation.mutateAsync(data)
-              form.reset(data)
+              const response = await mutation.mutateAsync(data)
+              form.reset(toFormData(animalTypeId, response.data))
+              onCreated?.(response.data)
             } catch (error) {
               onError(error)
             }
