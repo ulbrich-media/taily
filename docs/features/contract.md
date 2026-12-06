@@ -155,7 +155,7 @@ Each signing link — mediator's or adopter's — is valid for **2 weeks** from 
 
 #### Previewing a template
 
-On a saved template's edit page, admins get a *Vorschau* button (`GET /internal/contract-templates/{id}/preview`). It renders the **saved** template (unsaved form values are not used) as a PDF without signature lines, from an in-memory adoption that is never persisted: the first animal of the template's animal type (else the first animal at all), fixed demo values for the adopter's name, email and address, and the signed-in user's Person as mediator. Anything without a value prints as a `[Label]` placeholder.
+On a saved template's edit page, admins get a *Vorschau-PDF* button below the form (`GET /internal/contract-templates/{id}/preview`). It renders the **saved** template (unsaved form values are not used) as a PDF without signature lines, from an in-memory adoption that is never persisted: the first animal of the template's animal type (else the first animal at all), fixed demo values for the adopter's name, email and address, and the signed-in user's Person as mediator. Anything without a value prints as a `[Label]` placeholder.
 
 #### Previewing a rendered contract
 
