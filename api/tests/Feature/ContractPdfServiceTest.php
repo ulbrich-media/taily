@@ -337,8 +337,15 @@ class ContractPdfServiceTest extends TestCase
         $this->assertStringNotContainsString('manual-signatures', $without);
         $this->assertStringContainsString('class="manual-signatures"', $with);
         $this->assertStringContainsString('Ort, Datum', $with);
-        $this->assertStringContainsString('Vermittler:in', $with);
-        $this->assertStringContainsString('Adoptant:in', $with);
+        // Under each signature line: the signer's name in bold, the role after it.
+        $this->assertMatchesRegularExpression(
+            '~<span class="signature-name">'.preg_quote(e($adoption->mediator->full_name), '~').'</span> \(Vermittler:in\)~',
+            $with,
+        );
+        $this->assertMatchesRegularExpression(
+            '~<span class="signature-name">'.preg_quote(e($adoption->applicant_full_name), '~').'</span> \(Adoptant:in\)~',
+            $with,
+        );
     }
 
     public function test_generate_renders_the_manual_signature_block_only_when_asked(): void
@@ -378,14 +385,16 @@ class ContractPdfServiceTest extends TestCase
             // However the block is placed, each of the two fields is printed once.
             $this->assertSame(2, substr_count($this->extractText($manual), 'Ort, Datum'));
 
-            // The whole block (role label, both place/date lines and both
-            // signature captions) sits on one page, never split.
+            // The whole block (both signature captions and both place/date
+            // lines) sits on one page, never split. Only the mediator's name
+            // is checked: the text extraction garbles the adopter's umlaut.
             $withDate = array_filter($this->pageTexts($manual), fn (string $t) => str_contains($t, 'Ort, Datum'));
             $this->assertCount(1, $withDate, "The \"Ort, Datum\" lines are split across pages (body of $paragraphs paragraphs).");
             $blockText = reset($withDate);
             $this->assertSame(2, substr_count($blockText, 'Ort, Datum'));
-            $this->assertGreaterThanOrEqual(2, substr_count($blockText, 'Unterschrift'));
             $this->assertStringContainsString('Vermittler:in', $blockText);
+            $this->assertStringContainsString('Adoptant:in', $blockText);
+            $this->assertStringContainsString($adoption->mediator->full_name, $blockText);
 
             if ($this->pageCount($manual) === $this->pageCount($plain) + 1) {
                 $grewByOnePage = true;
