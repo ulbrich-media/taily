@@ -111,6 +111,36 @@ describe('RichTextEditor', () => {
     }
   })
 
+  it('disables the rule button inside a quote or list', async () => {
+    const para = (text: string) => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text }],
+    })
+    const { unmount } = render(
+      <Harness
+        features={richTextFeatures.groupIntro}
+        initial={{
+          type: 'doc',
+          content: [{ type: 'blockquote', content: [para('Zitat')] }],
+        }}
+      />
+    )
+    await screen.findByRole('toolbar')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Trennlinie' })).toBeDisabled()
+    )
+    unmount()
+
+    render(
+      <Harness
+        features={richTextFeatures.groupIntro}
+        initial={{ type: 'doc', content: [para('Text')] }}
+      />
+    )
+    await screen.findByRole('toolbar')
+    expect(screen.getByRole('button', { name: 'Trennlinie' })).toBeEnabled()
+  })
+
   it('renders the initial document', async () => {
     render(
       <Harness

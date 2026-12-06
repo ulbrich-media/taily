@@ -288,6 +288,10 @@ export function RichTextToolbar({
             size="icon-sm"
             aria-label="Trennlinie"
             title="Trennlinie"
+            // The sanitizer drops a rule nested in a quote or list item.
+            disabled={
+              active.blockquote || active.bulletList || active.orderedList
+            }
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
           >
             <Minus />
