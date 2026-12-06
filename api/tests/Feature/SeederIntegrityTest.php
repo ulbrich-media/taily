@@ -327,7 +327,7 @@ class SeederIntegrityTest extends TestCase
         $expected = RichText::encode(SeedRichText::page());
 
         $showcases = Animal::all()->filter(
-            fn (Animal $animal) => RichText::encode($animal->publish_description) === $expected
+            fn (Animal $animal) => RichText::encode($animal->publish_description?->toArray()) === $expected
         );
 
         $this->assertGreaterThanOrEqual(1, $showcases->count(), 'no animal description holds the Page showcase');
