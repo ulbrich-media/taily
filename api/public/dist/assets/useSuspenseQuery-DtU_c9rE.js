@@ -1,0 +1,2 @@
+import{As as e,Ns as t,js as n}from"./index-CTxzC-21.js";function r(r,i){return e({...r,enabled:!0,suspense:!0,throwOnError:n,placeholderData:void 0},t,i)}export{r as t};
+//# sourceMappingURL=useSuspenseQuery-DtU_c9rE.js.map

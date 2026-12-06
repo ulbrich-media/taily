@@ -1,0 +1,2 @@
+import{Js as e,Ss as t,ws as n}from"./index-CTxzC-21.js";var r=n(),i=e(),a=e=>{let n=(0,r.c)(6),{children:a,variant:o}=e,s=o===void 0?`default`:o,c=s==="default",l=s===`headline`,u;n[0]!==c||n[1]!==l?(u=t(`bg-inherit decoration-solid underline decoration-primary text-current/75`,{"decoration-2":c,"decoration-4":l}),n[0]=c,n[1]=l,n[2]=u):u=n[2];let d;return n[3]!==a||n[4]!==u?(d=(0,i.jsx)(`mark`,{className:u,children:a}),n[3]=a,n[4]=u,n[5]=d):d=n[5],d};export{a as t};
+//# sourceMappingURL=mark-Bzd3-E_b.js.map

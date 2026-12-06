@@ -1,2 +1,0 @@
-import{Is as e,fs as t,us as n}from"./index-JtwBRA-P.js";var r=t(),i=e(),a=e=>{let t=(0,r.c)(6),{children:a,variant:o}=e,s=o===void 0?`default`:o,c=s==="default",l=s===`headline`,u;t[0]!==c||t[1]!==l?(u=n(`bg-inherit decoration-solid underline decoration-primary text-current/75`,{"decoration-2":c,"decoration-4":l}),t[0]=c,t[1]=l,t[2]=u):u=t[2];let d;return t[3]!==a||t[4]!==u?(d=(0,i.jsx)(`mark`,{className:u,children:a}),t[3]=a,t[4]=u,t[5]=d):d=t[5],d};export{a as t};
-//# sourceMappingURL=mark-vzcbZgfa.js.map

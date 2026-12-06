@@ -1,0 +1,2 @@
+import{Qs as e,Xs as t,qo as n}from"./index-CTxzC-21.js";var r=e(t(),1);function i(){let e=(0,r.useContext)(n);if(e===void 0)throw Error(`useAuth must be used within an AuthProvider`);return e}export{i as t};
+//# sourceMappingURL=auth.hook-CHmNHind.js.map
