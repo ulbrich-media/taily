@@ -29,7 +29,7 @@ class LetterheadTest extends TestCase
         $letterhead = new Letterhead;
 
         $this->assertSame(['name' => '', 'logo' => null, 'columns' => []], $letterhead->get());
-        $this->assertSame(['logoPath' => null, 'name' => '', 'columns' => []], $letterhead->forLayout());
+        $this->assertSame(['logoSrc' => null, 'name' => '', 'columns' => []], $letterhead->forLayout());
     }
 
     public function test_it_saves_a_name_and_columns_and_renders_them_as_html(): void
@@ -62,7 +62,10 @@ class LetterheadTest extends TestCase
         $letterhead->save(['name' => ''], UploadedFile::fake()->image('a.png'));
         $first = $letterhead->get()['logo'];
         Storage::disk(Letterhead::DISK)->assertExists($first);
-        $this->assertNotNull($letterhead->forLayout()['logoPath']);
+        $this->assertStringStartsWith('data:image/png;base64,', $letterhead->forLayout()['logoSrc']);
+
+        $html = view('contracts.layout', ['letterhead' => $letterhead->forLayout()])->render();
+        $this->assertStringContainsString('class="brand-logo" src="data:image/png;base64,', $html);
 
         $letterhead->save(['name' => ''], UploadedFile::fake()->image('b.png'));
         $second = $letterhead->get()['logo'];

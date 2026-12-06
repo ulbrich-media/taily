@@ -95,16 +95,26 @@ class Letterhead
     }
 
     /**
-     * What the contract layout renders: the logo as a local path (dompdf
-     * reads no remote files), the name and each column as HTML.
+     * What the contract layout renders: the logo as a base64 data URI (avoids
+     * dompdf's chroot restrictions on file paths), the name and each column
+     * as HTML.
      *
-     * @return array{logoPath: string|null, name: string, columns: list<string>}
+     * @return array{logoSrc: string|null, name: string, columns: list<string>}
      */
     public function forLayout(): array
     {
         $stored = $this->get();
         $disk = Storage::disk(self::DISK);
-        $logoPath = $stored['logo'] !== null && $disk->exists($stored['logo']) ? $disk->path($stored['logo']) : null;
+        $logoSrc = null;
+
+        if ($stored['logo'] !== null && $disk->exists($stored['logo'])) {
+            $bytes = $disk->get($stored['logo']);
+
+            if ($bytes !== null && $bytes !== '') {
+                $mime = $disk->mimeType($stored['logo']) ?: 'image/png';
+                $logoSrc = "data:{$mime};base64,".base64_encode($bytes);
+            }
+        }
 
         $renderer = new RichTextRenderer;
         $columns = [];
@@ -118,7 +128,7 @@ class Letterhead
         }
 
         return [
-            'logoPath' => $logoPath,
+            'logoSrc' => $logoSrc,
             'name' => $stored['name'],
             'columns' => $columns,
         ];

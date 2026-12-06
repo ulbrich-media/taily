@@ -280,8 +280,8 @@
 <body>
     <div class="page-header">
         {{-- The logo is a local path; dompdf reads no remote files. --}}
-        @if (! empty($letterhead['logoPath']))
-            <img class="brand-logo" src="{{ $letterhead['logoPath'] }}" alt="">
+        @if (! empty($letterhead['logoSrc']))
+            <img class="brand-logo" src="{{ $letterhead['logoSrc'] }}" alt="">
         @endif
         @if (($letterhead['name'] ?? '') !== '')
             <span class="brand">{{ $letterhead['name'] }}</span>
