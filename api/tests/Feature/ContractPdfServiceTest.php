@@ -361,6 +361,15 @@ class ContractPdfServiceTest extends TestCase
             // However the block is placed, each of the two fields is printed once.
             $this->assertSame(2, substr_count($this->extractText($manual), 'Ort, Datum'));
 
+            // The whole block (role label, both place/date lines and both
+            // signature captions) sits on one page, never split.
+            $withDate = array_filter($this->pageTexts($manual), fn (string $t) => str_contains($t, 'Ort, Datum'));
+            $this->assertCount(1, $withDate, 'The "Ort, Datum" lines are split across pages.');
+            $blockText = reset($withDate);
+            $this->assertSame(2, substr_count($blockText, 'Ort, Datum'));
+            $this->assertGreaterThanOrEqual(2, substr_count($blockText, 'Unterschrift'));
+            $this->assertStringContainsString('Vermittler:in', $blockText);
+
             if ($this->pageCount($manual) === $this->pageCount($plain) + 1) {
                 $grewByOnePage = true;
             }
@@ -386,6 +395,27 @@ class ContractPdfServiceTest extends TestCase
         $signingService->recordAdopterSignature($process, 'Anna Übernehmerin', true, true, true);
 
         return [$process->fresh(), $unsigned];
+    }
+
+    /**
+     * The extracted text of every page, in page order.
+     *
+     * @return list<string>
+     */
+    private function pageTexts(string $pdf): array
+    {
+        $count = $this->pageCount($pdf);
+        $texts = [];
+
+        for ($page = 1; $page <= $count; $page++) {
+            $single = new Fpdi;
+            $single->setSourceFile(StreamReader::createByString($pdf));
+            $single->AddPage();
+            $single->useTemplate($single->importPage($page));
+            $texts[] = $this->extractText($single->Output('S'));
+        }
+
+        return $texts;
     }
 
     private function pageCount(string $pdf): int
