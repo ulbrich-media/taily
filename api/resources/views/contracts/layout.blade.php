@@ -114,6 +114,12 @@
             margin: 0 0 10px 0;
             line-height: 1.3;
         }
+        /* The rich text highlight: a classic background mark. Set explicitly,
+           as dompdf's default for mark is not the look wanted here. */
+        mark {
+            background-color: #fff3a3;
+            color: #1d1d16;
+        }
         .muted {
             color: #555;
         }
@@ -245,15 +251,18 @@
             padding-top: 3px;
             font-size: 11px;
             line-height: 11px;
-            color: #7c7c67;
         }
-        /* The band is as high as six lines of the footer's type (9px at a
-           line height of 1.3 = 11.7px each, 72px with a little room), so
-           every column fits whatever the letterhead says. It is lifted into
-           the bottom @page margin by the negative offset: the band's top
-           edge ends up a few pixels below the content area, its bottom edge
-           ~5mm above the sheet's. Change the height and the @page margin
-           and this offset have to change together. */
+        /* The band is as high as six lines of the footer's type, so every
+           column fits whatever the letterhead says. dompdf multiplies
+           line-height by the font's own height, not by its size, and Public
+           Sans is ~1.29em tall: at a line height of 1 a 9px line takes
+           ~11.6px, six of them 70px of the 72px band. A larger line height
+           needs a taller band (1.3 took ~15px a line and cut off the sixth).
+
+           The band is lifted into the bottom @page margin by the negative
+           offset: its top edge ends up a few pixels below the content area,
+           its bottom edge ~5mm above the sheet's. Change the height and the
+           @page margin and this offset have to change together. */
         .page-footer {
             position: fixed;
             bottom: -90px;
@@ -265,7 +274,7 @@
             border-top: 1px solid #e8e8e3;
             color: #7c7c67;
             font-size: 9px;
-            line-height: 1.3;
+            line-height: 1;
         }
         /* Full width, three equal slots. The content of every column stays
            left aligned; it is the column itself (a shrink-wrapped block)
@@ -293,10 +302,14 @@
         }
         .page-footer p {
             margin: 0;
-            line-height: 1.3;
+            line-height: 1;
         }
+        /* No underline: dompdf draws it from the bottom of the font box, not
+           the baseline, so it hangs well below the text (see
+           Dompdf\Renderer\Text). The links stay clickable in the PDF. */
         .page-footer a {
             color: inherit;
+            text-decoration: none;
         }
         @stack('styles')
     </style>
@@ -321,7 +334,7 @@
     </div>
 
     {{--
-        The columns are sanitized rich text (bold, italic, link), rendered
+        The columns are sanitized rich text (bold, highlight, italic, link), rendered
         by RichTextRenderer, so they are printed unescaped.
     --}}
     <div class="page-footer">

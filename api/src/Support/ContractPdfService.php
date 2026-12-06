@@ -309,7 +309,8 @@ class ContractPdfService
             $textWidth = (float) $fontMetrics->getTextWidth($text, $font, $fontSize);
             $x = (float) $pageCanvas->get_width() - $margin - $textWidth;
 
-            $pageCanvas->text($x, $topOffset, $text, $font, $fontSize, [0.169, 0.165, 0.133]);
+            // #7c7c67, the muted colour the layout uses for the header subtitle.
+            $pageCanvas->text($x, $topOffset, $text, $font, $fontSize, [124 / 255, 124 / 255, 103 / 255]);
         });
     }
 }

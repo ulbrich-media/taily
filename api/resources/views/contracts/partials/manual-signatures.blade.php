@@ -34,13 +34,6 @@
         .manual-signatures td.signature-gap {
             width: 12%;
         }
-        .manual-signatures .signature-name {
-            font-weight: bold;
-            margin: 0;
-        }
-        .manual-signatures .signature-role {
-            margin: 0 0 4px;
-        }
         .manual-signatures .signature-space {
             height: 90px;
             border-bottom: 1px solid #2b2a22;
@@ -50,8 +43,12 @@
         }
         .manual-signatures .signature-caption {
             font-size: 10px;
-            color: #6f6f66;
             margin: 2px 0 10px;
+        }
+        /* Under the signature line the caption names the signer and their
+           role; only the name is bold. */
+        .manual-signatures .signature-name {
+            font-weight: bold;
         }
 @endpush
 
@@ -66,10 +63,14 @@
         <tr>
             @foreach([['Vermittler:in', $mediatorName], ['Adoptant:in', $adopterName]] as [$role, $name])
                 <td class="signature-field">
-                    <p class="signature-name">{{ $name }}&nbsp;</p>
-                    <p class="signature-role">{{ $role }}</p>
                     <div class="signature-space"></div>
-                    <p class="signature-caption">Unterschrift</p>
+                    <p class="signature-caption">
+                        @if($name !== '')
+                            <span class="signature-name">{{ $name }}</span> ({{ $role }})
+                        @else
+                            {{ $role }}
+                        @endif
+                    </p>
                     <div class="signature-space place-date"></div>
                     <p class="signature-caption">Ort, Datum</p>
                 </td>

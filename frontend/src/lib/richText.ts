@@ -8,6 +8,7 @@ import { z } from 'zod'
 
 export const RICH_TEXT_FEATURES = [
   'bold',
+  'highlight',
   'italic',
   'strike',
   'code',
@@ -30,9 +31,10 @@ export const LETTERHEAD_MAX_LINES = 6
 
 /** Profiles describe where a text is shown; a field picks one. */
 export const richTextProfiles = {
-  page: ['bold', 'italic', 'heading', 'list', 'link'],
+  page: ['bold', 'highlight', 'italic', 'heading', 'list', 'link'],
   document: [
     'bold',
+    'highlight',
     'italic',
     'strike',
     'code',
@@ -44,6 +46,7 @@ export const richTextProfiles = {
   ],
   embedded: [
     'bold',
+    'highlight',
     'italic',
     'strike',
     'code',
@@ -52,8 +55,8 @@ export const richTextProfiles = {
     'blockquote',
     'horizontalRule',
   ],
-  print: ['bold', 'italic', 'heading', 'list', 'link'],
-  letterhead_column: ['bold', 'italic', 'link'],
+  print: ['bold', 'highlight', 'italic', 'heading', 'list', 'link'],
+  letterhead_column: ['bold', 'highlight', 'italic', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 
 export interface RichTextMark {

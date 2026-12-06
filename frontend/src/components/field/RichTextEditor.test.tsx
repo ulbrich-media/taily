@@ -172,6 +172,58 @@ describe('RichTextEditor', () => {
   })
 })
 
+describe('RichTextEditor highlight', () => {
+  it('toggles the highlight mark on selected text', async () => {
+    const user = userEvent.setup()
+    render(
+      <Harness
+        features={richTextProfiles.page}
+        initial={{
+          type: 'doc',
+          content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'Hallo' }] },
+          ],
+        }}
+      />
+    )
+    const editable = await screen.findByRole('textbox')
+    await user.click(editable)
+    await user.keyboard('{Control>}a{/Control}')
+
+    await user.click(screen.getByRole('button', { name: 'Markieren' }))
+    await waitFor(() =>
+      expect(JSON.stringify(latest)).toContain('"type":"highlight"')
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Markieren' }))
+    await waitFor(() =>
+      expect(JSON.stringify(latest)).not.toContain('highlight')
+    )
+  })
+
+  it('disables the button inside a heading', async () => {
+    render(
+      <Harness
+        features={richTextProfiles.page}
+        initial={{
+          type: 'doc',
+          content: [
+            {
+              type: 'heading',
+              attrs: { level: 2 },
+              content: [{ type: 'text', text: 'Titel' }],
+            },
+          ],
+        }}
+      />
+    )
+    await screen.findByRole('toolbar')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Markieren' })).toBeDisabled()
+    )
+  })
+})
+
 describe('RichTextEditor round trip', () => {
   it('keeps the value when the document is only bold text', async () => {
     const doc: RichTextValue = {
@@ -306,11 +358,14 @@ describe('RichTextEditor restricted single-block mode', () => {
     return render(<RestrictedHarness />)
   }
 
-  it('offers only bold, italic and link', async () => {
+  it('offers only bold, highlight, italic and link', async () => {
     renderRestricted()
     await screen.findByRole('toolbar')
 
     expect(screen.getByRole('button', { name: 'Fett' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Markieren' })
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Kursiv' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aufzählung' })).toBeNull()

@@ -5,6 +5,7 @@ namespace Taily\Support\RichText;
 use Tiptap\Core\Extension;
 use Tiptap\Marks\Bold;
 use Tiptap\Marks\Code;
+use Tiptap\Marks\Highlight;
 use Tiptap\Marks\Italic;
 use Tiptap\Marks\Link;
 use Tiptap\Marks\Strike;
@@ -47,6 +48,9 @@ enum RichTextProfile: string
 
     public const ITALIC = 'italic';
 
+    /** A stronger emphasis than bold; shown as the body text mark. */
+    public const HIGHLIGHT = 'highlight';
+
     public const HEADING = 'heading';
 
     public const LIST = 'list';
@@ -80,10 +84,10 @@ enum RichTextProfile: string
     public function features(): array
     {
         return match ($this) {
-            self::Page, self::Print => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
-            self::Embedded => [self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
-            self::Document => [self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
-            self::LetterheadColumn => [self::BOLD, self::ITALIC, self::LINK],
+            self::Page, self::Print => [self::BOLD, self::HIGHLIGHT, self::ITALIC, self::HEADING, self::LIST, self::LINK],
+            self::Embedded => [self::BOLD, self::HIGHLIGHT, self::ITALIC, self::STRIKE, self::CODE, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
+            self::Document => [self::BOLD, self::HIGHLIGHT, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
+            self::LetterheadColumn => [self::BOLD, self::HIGHLIGHT, self::ITALIC, self::LINK],
         };
     }
 
@@ -136,7 +140,7 @@ enum RichTextProfile: string
      */
     public static function allExtensions(): array
     {
-        return self::extensionsFor([self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE]);
+        return self::extensionsFor([self::BOLD, self::HIGHLIGHT, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE]);
     }
 
     /**
@@ -149,6 +153,10 @@ enum RichTextProfile: string
 
         if (in_array(self::BOLD, $features, true)) {
             $extensions[] = new Bold;
+        }
+
+        if (in_array(self::HIGHLIGHT, $features, true)) {
+            $extensions[] = new Highlight;
         }
 
         if (in_array(self::ITALIC, $features, true)) {

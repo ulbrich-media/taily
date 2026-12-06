@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shadcn/lib/utils'
+import { Mark } from '@/components/typo/mark'
 import {
   isRichTextDoc,
   isRichTextEmpty,
@@ -14,6 +15,8 @@ function renderMarks(text: string, marks: RichTextMark[] = []): ReactNode {
     switch (mark.type) {
       case 'bold':
         return <strong key={index}>{children}</strong>
+      case 'highlight':
+        return <Mark key={index}>{children}</Mark>
       case 'italic':
         return <em key={index}>{children}</em>
       case 'strike':
