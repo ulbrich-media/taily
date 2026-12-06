@@ -18,6 +18,29 @@ describe('RichTextView', () => {
     expect(second).toBeEmptyDOMElement()
   })
 
+  it('renders a highlight as the body text mark', () => {
+    const { container } = render(
+      <RichTextView
+        value={doc([
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'text',
+                text: 'markiert',
+                marks: [{ type: 'highlight' }],
+              },
+            ],
+          },
+        ])}
+      />
+    )
+
+    const mark = container.querySelector('mark')
+    expect(mark).toHaveTextContent('markiert')
+    expect(mark).toHaveClass('underline', 'decoration-primary')
+  })
+
   it('renders formatting, headings and lists', () => {
     render(
       <RichTextView

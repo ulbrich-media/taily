@@ -114,6 +114,12 @@
             margin: 0 0 10px 0;
             line-height: 1.3;
         }
+        /* The rich text highlight: a classic background mark. Set explicitly,
+           as dompdf's default for mark is not the look wanted here. */
+        mark {
+            background-color: #fff3a3;
+            color: #1d1d16;
+        }
         .muted {
             color: #555;
         }
@@ -321,7 +327,7 @@
     </div>
 
     {{--
-        The columns are sanitized rich text (bold, italic, link), rendered
+        The columns are sanitized rich text (bold, highlight, italic, link), rendered
         by RichTextRenderer, so they are printed unescaped.
     --}}
     <div class="page-footer">

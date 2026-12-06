@@ -23,6 +23,7 @@ import {
   type RichTextValue,
 } from '@/lib/richText.ts'
 import { RichTextToolbar } from './RichTextToolbar.tsx'
+import { Highlight } from './richTextHighlight.ts'
 import {
   SingleBlockDocument,
   countLines,
@@ -87,6 +88,7 @@ function buildExtensions(
       strike: has('strike') ? {} : false,
       underline: false,
     }),
+    ...(has('highlight') ? [Highlight] : []),
     ...(has('heading')
       ? [PlainHeading.configure({ levels: [...RICH_TEXT_HEADING_LEVELS] })]
       : []),

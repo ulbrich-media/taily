@@ -4,6 +4,7 @@ import {
   Bold,
   ChevronDown,
   Code,
+  Highlighter,
   Italic,
   Link as LinkIcon,
   List,
@@ -50,6 +51,7 @@ export function RichTextToolbar({
     editor,
     selector: ({ editor: e }) => ({
       bold: e.isActive('bold'),
+      highlight: e.isActive('highlight'),
       italic: e.isActive('italic'),
       strike: e.isActive('strike'),
       code: e.isActive('code'),
@@ -68,6 +70,7 @@ export function RichTextToolbar({
 
   const textStyles = [
     has('bold'),
+    has('highlight'),
     has('italic'),
     has('strike'),
     has('code'),
@@ -75,6 +78,7 @@ export function RichTextToolbar({
 
   const marks = [
     active.bold && 'bold',
+    active.highlight && 'highlight',
     active.italic && 'italic',
     active.strike && 'strike',
     active.code && 'code',
@@ -193,6 +197,17 @@ export function RichTextToolbar({
             onClick={() => editor.chain().focus().toggleBold().run()}
           >
             <Bold />
+          </ToggleGroupItem>
+        )}
+        {has('highlight') && (
+          <ToggleGroupItem
+            value="highlight"
+            aria-label="Markieren"
+            title="Markieren"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleHighlight().run()}
+          >
+            <Highlighter />
           </ToggleGroupItem>
         )}
         {has('italic') && (
