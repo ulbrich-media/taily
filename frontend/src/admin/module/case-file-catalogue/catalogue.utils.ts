@@ -1,3 +1,4 @@
+import type { RichTextValue } from '@/lib/richText'
 import type { AdoptionStep, CaseFileFieldType } from '@/api/types/case-file'
 import { ADOPTION_STEP_LABELS, stepReached } from '@/api/types/case-file'
 import {
@@ -114,6 +115,7 @@ export interface FieldDefinitionFormData {
   key: string
   label: string
   help: string
+  content: RichTextValue
   field_group_id: string
   collect_at: AdoptionStep
   required_for: AdoptionStep | typeof OPTIONAL
@@ -159,6 +161,7 @@ export function toRequest(
   const request: FieldDefinitionRequest = {
     label: data.label,
     help: isInfo ? '' : data.help,
+    ...(isInfo && { content: data.content }),
     field_group_id: data.field_group_id,
     collect_at: data.collect_at,
     required_for:

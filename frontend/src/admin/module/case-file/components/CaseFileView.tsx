@@ -23,6 +23,7 @@ import {
   isFileField,
   isPresent,
   requirementLabel,
+  splitLeadingInfo,
 } from '../case-file.utils'
 
 interface CaseFileViewProps {
@@ -99,6 +100,11 @@ export function CaseFileView({
         {caseFile.groups.map((group) => {
           const fields = visibleFields(group)
           if (onlyOpen && fields.length === 0) return null
+          const { lead } = splitLeadingInfo(
+            group.fields.filter((field) =>
+              fieldApplies(field, values, fieldsByKey)
+            )
+          )
 
           return (
             <Card
@@ -110,12 +116,17 @@ export function CaseFileView({
                 <CardTitle>
                   <h2>{group.title}</h2>
                 </CardTitle>
-                <RichTextView
-                  value={group.intro}
-                  variant="card"
-                  headingLevelOffset={1}
-                  className="col-start-1 text-sm text-muted-foreground"
-                />
+                {lead.length > 0 && (
+                  <div className="col-start-1 space-y-2">
+                    {lead.map((info) => (
+                      <RichTextView
+                        key={info.key}
+                        value={info.content}
+                        className="text-sm text-muted-foreground"
+                      />
+                    ))}
+                  </div>
+                )}
 
                 <CardAction>{renderEditGroupAction(group)}</CardAction>
               </CardHeader>

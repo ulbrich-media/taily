@@ -150,6 +150,9 @@ class Adoption extends Model implements HasMedia
             $data['applicant_phone'] = (string) $person->mobile;
         }
 
+        // The applicant's country is an uppercase ISO 3166-1 alpha-2 code; a Person's may be lowercase.
+        $data['applicant_country_code'] = strtoupper($data['applicant_country_code']);
+
         return $data;
     }
 

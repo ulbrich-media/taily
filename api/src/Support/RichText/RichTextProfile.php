@@ -35,7 +35,7 @@ enum RichTextProfile: string
     /** Long-form documents on the web with extended formatting (strikethrough, inline code, quotes, rules), such as legal documents. */
     case Document = 'document';
 
-    /** Text inside a page or form that has its own headings, such as a field group intro. */
+    /** Text inside a page or form that has its own headings, such as an Info Block in the Case File fields. */
     case Embedded = 'embedded';
 
     /** Content rendered to PDF, such as the contract body. */

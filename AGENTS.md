@@ -88,6 +88,7 @@ npm run format
 - **Prefer the library** — Use what a library already does before hand-building. → [prefer-the-library](docs/coding-patterns/prefer-the-library.md)
 - **Frontend and backend agree** — Mirrored values are accepted on both sides and guarded by a test. → [frontend-backend-agreement](docs/coding-patterns/frontend-backend-agreement.md)
 - **Phone widths** — Usable at 320–390 px. → [phone-widths](docs/coding-patterns/phone-widths.md)
+- **Self-contained migrations** — Migrations use only `Schema`, `DB::table()` and literal values, no app classes; released migrations are never edited. → [self-contained-migrations](docs/coding-patterns/self-contained-migrations.md)
 - **API IDs** — UUID models; `string, format: uuid` in OpenAPI. → [api-ids](docs/coding-patterns/api-ids.md)
 - **Public API spec** — Hand-edit `openapi.yaml` with every API change. → [public-api-spec](docs/coding-patterns/public-api-spec.md)
 - **AlertDialog vs. Dialog vs. Page** → [alert-dialog-dialog-page](docs/coding-patterns/alert-dialog-dialog-page.md)

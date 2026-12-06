@@ -38,7 +38,7 @@ describe('richText helpers', () => {
     expect(safeHref('/relative')).toBeNull()
   })
 
-  it('allows links in contract bodies but no headings in group intros', () => {
+  it('allows links in contract bodies but no headings in Info Blocks', () => {
     expect(richTextProfiles.print).toContain('link')
     expect(richTextProfiles.embedded).not.toContain('heading')
   })

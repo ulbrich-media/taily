@@ -82,6 +82,8 @@ export interface CaseFileField {
   key: string
   label: string
   help: string
+  // The text of an Info Block; null for every other type.
+  content: RichTextResponse
   type: CaseFileFieldType
   options: CaseFileFieldOptions | null
   built_in: boolean
@@ -109,7 +111,6 @@ export interface CaseFileField {
 export interface CaseFileGroup {
   id: string
   title: string
-  intro: RichTextResponse
   fields: CaseFileField[]
 }
 

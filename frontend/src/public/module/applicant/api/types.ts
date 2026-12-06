@@ -16,6 +16,7 @@ export interface ApplicantField extends Pick<
   | 'key'
   | 'label'
   | 'help'
+  | 'content'
   | 'type'
   | 'options'
   | 'built_in'

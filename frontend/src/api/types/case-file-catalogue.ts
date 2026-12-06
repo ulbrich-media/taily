@@ -13,6 +13,8 @@ export interface CatalogueField {
   key: string
   label: string
   help: string
+  // The text of an Info Block; null for every other type.
+  content: RichTextResponse
   type: CaseFileFieldType
   options: CaseFileFieldOptions | null
   built_in: boolean
@@ -28,7 +30,6 @@ export interface CatalogueField {
 export interface CatalogueGroup {
   id: string
   title: string
-  intro: RichTextResponse
   fields: CatalogueField[]
 }
 

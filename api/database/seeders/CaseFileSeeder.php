@@ -11,7 +11,6 @@ use Taily\Models\AnimalType;
 use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
 use Taily\Support\CaseFile\FieldCatalogue;
-use Taily\Support\RichText\RichText;
 
 /**
  * The example dog catalogue from docs/features/case-file.md, and values for
@@ -27,7 +26,6 @@ class CaseFileSeeder extends Seeder
     private const CATALOGUE = [
         [
             'title' => 'Über dich',
-            'intro' => '',
             'fields' => [
                 ['key' => 'first_name', 'label' => 'Vorname', 'type' => 'text', 'person' => 'first_name', 'collect_at' => 'application', 'required_for' => 'application'],
                 ['key' => 'last_name', 'label' => 'Nachname', 'type' => 'text', 'person' => 'last_name', 'collect_at' => 'application', 'required_for' => 'application'],
@@ -40,9 +38,8 @@ class CaseFileSeeder extends Seeder
         ],
         [
             'title' => 'Wohnsituation',
-            'intro' => '',
             'fields' => [
-                ['key' => 'housing_info', 'label' => 'Wir fragen das, um einschätzen zu können, ob das Tier zu dir passt.', 'type' => 'info', 'collect_at' => 'application'],
+                ['key' => 'housing_info', 'label' => 'Hinweis Wohnsituation', 'content' => 'Wir fragen das, um einschätzen zu können, ob das Tier zu dir passt.', 'type' => 'info', 'collect_at' => 'application'],
                 ['key' => 'housing_type', 'label' => 'Wohnform', 'type' => 'select', 'collect_at' => 'application', 'required_for' => 'application',
                     'options' => ['choices' => [
                         ['value' => 'apartment', 'label' => 'Wohnung'],
@@ -64,7 +61,6 @@ class CaseFileSeeder extends Seeder
         ],
         [
             'title' => 'Erfahrung & Alltag',
-            'intro' => '',
             'fields' => [
                 ['key' => 'dog_experience', 'label' => 'Bisherige Hundeerfahrung', 'type' => 'textarea', 'collect_at' => 'application', 'required_for' => 'application', 'types' => ['Hund']],
                 ['key' => 'other_pets', 'label' => 'Weitere Tiere im Haushalt', 'type' => 'textarea', 'collect_at' => 'application'],
@@ -73,16 +69,15 @@ class CaseFileSeeder extends Seeder
         ],
         [
             'title' => 'Für den Vertrag',
-            'intro' => 'Diese Angaben brauchen wir erst für den Schutzvertrag.',
             'fields' => [
+                ['key' => 'contract_info', 'label' => 'Hinweis Vertrag', 'content' => 'Diese Angaben brauchen wir erst für den Schutzvertrag.', 'type' => 'info', 'collect_at' => 'contract'],
                 ['key' => 'id_card_number', 'label' => 'Ausweisnummer', 'type' => 'text', 'collect_at' => 'contract', 'required_for' => 'contract', 'inspector' => false],
             ],
         ],
         [
             'title' => 'Ankunft',
-            'intro' => '',
             'fields' => [
-                ['key' => 'harness_info', 'label' => 'Ein Sicherheitsgeschirr hat einen zusätzlichen Bauchgurt. Ein normales Halsband oder Brustgeschirr reicht nicht – bitte fotografiere es.', 'type' => 'info', 'collect_at' => 'transport', 'types' => ['Hund']],
+                ['key' => 'harness_info', 'label' => 'Hinweis Sicherheitsgeschirr', 'content' => 'Ein Sicherheitsgeschirr hat einen zusätzlichen Bauchgurt. Ein normales Halsband oder Brustgeschirr reicht nicht – bitte fotografiere es.', 'type' => 'info', 'collect_at' => 'transport', 'types' => ['Hund']],
                 ['key' => 'harness_photo', 'label' => 'Foto Sicherheitsgeschirr', 'type' => 'photo', 'collect_at' => 'transport', 'required_for' => 'transport', 'review' => true, 'types' => ['Hund']],
                 ['key' => 'transport_day_phone', 'label' => 'Telefonnummer am Transporttag', 'type' => 'phone', 'collect_at' => 'transport', 'required_for' => 'transport'],
             ],
@@ -119,7 +114,6 @@ class CaseFileSeeder extends Seeder
                 $fieldGroup = FieldGroup::create([
                     'animal_type_id' => $animalType->id,
                     'title' => $group['title'],
-                    'intro' => RichText::fromPlainText($group['intro']),
                     'position' => $groupPosition,
                 ]);
 
@@ -132,6 +126,8 @@ class CaseFileSeeder extends Seeder
                         'type' => $field['type'],
                         'label' => $field['label'],
                         'help' => $field['help'] ?? '',
+                        // The cast turns the plain text into paragraphs.
+                        'content' => $field['content'] ?? '',
                         'options' => $field['options'] ?? null,
                         'applicant_attribute' => $field['person'] ?? null,
                         'collect_at' => $field['collect_at'],

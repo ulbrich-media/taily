@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   FormProvider,
   useForm,
@@ -15,19 +15,22 @@ import {
 } from '@/shadcn/components/ui/card'
 import { RichTextView } from '@/components/field/RichTextView'
 import { FieldGroup } from '@/shadcn/components/ui/field'
+import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { ApiValidationError } from '@/lib/api'
 import { CaseFileFieldInput } from '@/admin/module/case-file/components/CaseFileFieldInput'
 import {
   fieldApplies,
   formatValue,
+  splitLeadingInfo,
   isFileField,
   toApiValue,
+  toFormValue,
   type CaseFileValues,
 } from '@/admin/module/case-file/case-file.utils'
 import { caseFileResolver } from '@/admin/module/case-file/case-file.schema'
 import type { AdoptionStep } from '@/api/types/case-file'
 import type { ApplicantField, ApplicantGroup } from '../api/types'
-import { applicantRequirement } from '../applicant.utils'
+import { applicantRequirement, focusFirstInvalid } from '../applicant.utils'
 
 interface FormData {
   values: CaseFileValues
@@ -48,8 +51,8 @@ const isWritable = (field: ApplicantField) =>
 
 /**
  * The applicant's data as the organization configured it: the catalogue's
- * groups, their intros and Info Blocks, and conditional fields that appear
- * while the applicant answers. Used by the application form and the portal.
+ * groups, their Info Blocks (leading ones in the header), and conditional
+ * fields that appear while the applicant answers. Used by the application form and the portal.
  */
 export function ApplicantCaseFileForm({
   groups,
@@ -72,7 +75,7 @@ export function ApplicantCaseFileForm({
       values: Object.fromEntries(
         allFields
           .filter(isWritable)
-          .map((field) => [field.key, field.value ?? ''])
+          .map((field) => [field.key, toFormValue(field, field.value)])
       ),
     },
   })
@@ -84,6 +87,17 @@ export function ApplicantCaseFileForm({
   }
   const applies = (field: ApplicantField) =>
     fieldApplies(field, liveValues, fieldsByKey)
+
+  // After every failed submit, once its errors are rendered, take the
+  // applicant to the first one. submitCount changes only after a submit
+  // has finished, server errors included.
+  const formRef = useRef<HTMLFormElement>(null)
+  const { submitCount, isSubmitSuccessful } = form.formState
+  useEffect(() => {
+    if (submitCount > 0 && !isSubmitSuccessful && formRef.current) {
+      focusFirstInvalid(formRef.current)
+    }
+  }, [submitCount, isSubmitSuccessful])
 
   const submit = form.handleSubmit(async (data) => {
     const values = Object.fromEntries(
@@ -99,43 +113,76 @@ export function ApplicantCaseFileForm({
         for (const [key, messages] of Object.entries(error.errors)) {
           form.setError(key as `values.${string}`, { message: messages[0] })
         }
+        // The server checks the live catalogue: an error for a field this
+        // form does not show (it changed while the form was open) would
+        // otherwise go unnoticed.
+        const shown = (key: string) => {
+          const field = fieldsByKey.get(key.split('.')[1] ?? '')
+          return field !== undefined && isWritable(field) && applies(field)
+        }
+        if (!Object.keys(error.errors).every(shown)) {
+          form.setError('root.unshown', {
+            message:
+              'Das Formular hat sich inzwischen geändert. Bitte lade die Seite neu und versuch es noch einmal.',
+          })
+        }
       }
     }
   })
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={submit} className="space-y-6" noValidate>
+      <form ref={formRef} onSubmit={submit} className="space-y-6" noValidate>
         {groups.map((group) => {
           const fields = group.fields.filter(applies)
           if (fields.length === 0) return null
+          const { lead, rest } = splitLeadingInfo(fields)
           return (
             <Card key={group.id}>
               <CardHeader>
                 <CardTitle>{group.title}</CardTitle>
-                <RichTextView
-                  value={group.intro}
-                  variant="card"
-                  className="col-start-1 text-sm text-muted-foreground"
-                />
+                {lead.length > 0 && (
+                  <div className="col-start-1 space-y-2">
+                    {lead.map((info) => (
+                      <RichTextView
+                        key={info.key}
+                        value={info.content}
+                        className="text-sm text-muted-foreground"
+                      />
+                    ))}
+                  </div>
+                )}
               </CardHeader>
-              <CardContent>
-                <FieldGroup>
-                  {fields.map((field) => (
-                    <ApplicantFieldRow
-                      key={field.key}
-                      field={field}
-                      readOnly={readOnly}
-                      currentStep={currentStep}
-                      control={form.control as unknown as Control<FieldValues>}
-                    />
-                  ))}
-                </FieldGroup>
-              </CardContent>
+              {rest.length > 0 && (
+                <CardContent>
+                  <FieldGroup>
+                    {rest.map((field) => (
+                      <ApplicantFieldRow
+                        key={field.key}
+                        field={field}
+                        readOnly={readOnly}
+                        currentStep={currentStep}
+                        control={
+                          form.control as unknown as Control<FieldValues>
+                        }
+                      />
+                    ))}
+                  </FieldGroup>
+                </CardContent>
+              )}
             </Card>
           )
         })}
-        {footer({ isSubmitting: form.formState.isSubmitting })}
+        {form.formState.errors.root?.unshown && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {form.formState.errors.root.unshown.message}
+            </AlertDescription>
+          </Alert>
+        )}
+        {footer({
+          isSubmitting: form.formState.isSubmitting,
+        })}
       </form>
     </FormProvider>
   )
@@ -154,9 +201,10 @@ function ApplicantFieldRow({
 }) {
   if (field.type === 'info') {
     return (
-      <p className="text-sm text-muted-foreground border-l-2 pl-3">
-        {field.label}
-      </p>
+      <RichTextView
+        value={field.content}
+        className="text-sm text-muted-foreground"
+      />
     )
   }
 

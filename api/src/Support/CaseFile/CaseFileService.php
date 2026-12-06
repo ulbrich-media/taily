@@ -192,6 +192,7 @@ class CaseFileService
                         'key' => $definition->key,
                         'label' => $definition->label,
                         'help' => $definition->help,
+                        'content' => $definition->content,
                         'type' => $definition->type->value,
                         'options' => $definition->options,
                         'built_in' => $definition->isBuiltIn(),
@@ -220,7 +221,6 @@ class CaseFileService
             return [
                 'id' => $group->id,
                 'title' => $group->title,
-                'intro' => $group->intro,
                 'fields' => $fields,
             ];
         })->filter(fn (array $group) => $group['fields']->isNotEmpty())->values();
@@ -481,6 +481,8 @@ class CaseFileService
             FieldType::ADDRESS => array_merge(
                 ['' => ['nullable', 'array']],
                 collect(Adoption::ADDRESS_PARTS)->mapWithKeys(fn (string $part) => [".{$part}" => ['nullable', 'string', 'max:255']])->all(),
+                // An ISO 3166-1 alpha-2 code, as on the animal.
+                ['.country_code' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/']],
             ),
             // Files are not part of the prototype; Info Blocks hold no value.
             FieldType::PHOTO, FieldType::VIDEO, FieldType::DOCUMENT, FieldType::INFO => ['' => ['prohibited']],
