@@ -31,7 +31,7 @@ const schema = z.object({
   payment_received: z.boolean(),
   payment_amount: z
     .string()
-    .regex(/^\d{0,8}(\.\d{0,2})?$/, 'Bitte gib einen gültigen Betrag ein')
+    .regex(/^\d{1,8}(\.\d{1,2})?$/, 'Bitte gib einen gültigen Betrag ein')
     .nullable(),
   payment_notes: zFieldString({
     maxLength: STRING_LENGTH_TEXTAREA,
