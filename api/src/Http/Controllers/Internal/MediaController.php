@@ -31,6 +31,10 @@ class MediaController extends Controller
         // $media->mime_type, which reflects the original file and not the conversion format.
         $absolutePath = Storage::disk($disk)->path($path);
 
+        if ($request->boolean('download')) {
+            return response()->download($absolutePath, $media->file_name);
+        }
+
         return response()->file($absolutePath);
     }
 }
