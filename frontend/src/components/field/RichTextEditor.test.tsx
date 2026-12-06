@@ -98,7 +98,7 @@ describe('RichTextEditor', () => {
     expect(
       screen.getByRole('button', { name: 'Nummerierte Liste' })
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Link' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     unmount()
 
     render(<Harness features={richTextFeatures.groupIntro} />)

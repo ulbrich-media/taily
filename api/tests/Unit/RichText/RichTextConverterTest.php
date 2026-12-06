@@ -51,14 +51,15 @@ class RichTextConverterTest extends TestCase
         }
     }
 
-    public function test_links_are_flattened_to_text_in_a_contract_body(): void
+    public function test_links_are_kept_in_a_contract_body(): void
     {
         $markdown = 'Siehe [unsere Seite](https://example.org).';
 
         $body = $this->converter->fromMarkdown($markdown, RichTextField::ContractBody);
         $description = $this->converter->fromMarkdown($markdown, RichTextField::AnimalDescription);
 
-        $this->assertSame(RichText::doc(RichText::paragraph('Siehe unsere Seite.')), $body);
+        $this->assertSame($body, $description);
+        $this->assertSame('https://example.org', $body['content'][0]['content'][1]['marks'][0]['attrs']['href']);
         $this->assertSame('https://example.org', $description['content'][0]['content'][1]['marks'][0]['attrs']['href']);
     }
 

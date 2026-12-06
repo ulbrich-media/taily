@@ -356,6 +356,41 @@ class ContractPdfServiceTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $this->pageCount($pdf));
     }
 
+    public function test_links_in_the_contract_body_survive_generate_and_append_signature_pages(): void
+    {
+        Storage::fake('contract-signing-document');
+
+        $adoption = $this->createAdoption();
+        $template = $this->contractTemplate($adoption);
+        $template->update([
+            'body' => RichText::doc(RichText::paragraph([
+                ['type' => 'text', 'text' => 'Website', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.org/datenschutz']]]],
+                RichText::text(' und '),
+                ['type' => 'text', 'text' => 'E-Mail', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'mailto:team@example.org']]]],
+            ])),
+        ]);
+
+        $pdfService = new ContractPdfService;
+        $unsigned = $pdfService->generate($adoption, $template->fresh());
+
+        $this->assertLinksPresent($unsigned);
+
+        $signingService = new ContractSigningService;
+        $process = $signingService->start($adoption, 'default', $unsigned);
+        $signingService->recordMediatorSignature($process, 'Maria Vermittlerin', true, true, true);
+        $signingService->recordAdopterSignature($process, 'Anna Übernehmerin', true, true, true);
+
+        $this->assertLinksPresent($pdfService->appendSignaturePages($unsigned, $process->fresh()));
+    }
+
+    private function assertLinksPresent(string $pdf): void
+    {
+        $this->assertMatchesRegularExpression('#/Subtype\s*/Link#', $pdf);
+        $this->assertStringContainsString('https://example.org/datenschutz', $pdf);
+        $this->assertStringContainsString('mailto:team@example.org', $pdf);
+        $this->assertMatchesRegularExpression('#/URI\s*\(#', $pdf);
+    }
+
     public function test_append_signature_pages_keeps_the_contract_pages_and_adds_the_appendix(): void
     {
         [$process, $unsigned] = $this->completedProcessWithFrozenPdf();

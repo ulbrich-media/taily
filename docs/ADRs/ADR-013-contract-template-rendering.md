@@ -48,7 +48,7 @@ Also relevant: the ADR-012 decision that each signing step ([features/contract.m
 - Two more Composer dependencies (`setasign/fpdi` and the `setasign/fpdf` writer it stamps into). Both are MIT, pure PHP and infrastructure-free, so the hosting constraint is unaffected, but they are additional surface to keep updated.
 - Signatures appear on an appended page rather than inline beneath the contract text — a worse-looking document than a re-render would produce, accepted deliberately in exchange for the integrity property.
 - The final PDF's bytes are not the frozen PDF's bytes: appending shifts every cross-reference offset, so `final_document_hash` and `unsigned_document_hash` necessarily differ. The guarantee is that the *page content* is carried over unchanged, not that the file is.
-- Link annotations from `<a href>` in a contract template may not survive FPDI import. The shipped default template uses none; a template that adds links should be checked.
+- Link annotations from `<a href>` are dropped by FPDI unless asked for. `ContractPdfService::importAllPages()` calls `importPage($pageNumber, PageBoundaries::CROP_BOX, true, true)` (the last argument imports external links), so `https:`, `mailto:` and `tel:` links stay clickable in the generated PDF and in the final PDF with the appendix. Both are covered by tests. PDFs generated before links were enabled are frozen and unchanged.
 
 ## Alternatives Considered
 
