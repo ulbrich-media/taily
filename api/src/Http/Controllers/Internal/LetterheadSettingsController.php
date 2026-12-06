@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Taily\Http\Controllers\Controller;
 use Taily\Support\ContractPdfService;
 use Taily\Support\Letterhead;
-use Taily\Support\RichText\RichTextField;
+use Taily\Support\RichText\RichTextProfile;
 use Taily\Support\RichText\RichTextRule;
 
 /**
@@ -40,7 +40,7 @@ class LetterheadSettingsController extends Controller
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:'.Letterhead::NAME_MAX_LENGTH],
             'columns' => ['nullable', 'array', 'max:'.Letterhead::MAX_COLUMNS],
-            'columns.*' => ['nullable', new RichTextRule(RichTextField::LetterheadColumn)],
+            'columns.*' => ['nullable', new RichTextRule(RichTextProfile::LetterheadColumn)],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:'.self::LOGO_MAX_KILOBYTES],
             'remove_logo' => ['nullable', 'boolean'],
         ], [
