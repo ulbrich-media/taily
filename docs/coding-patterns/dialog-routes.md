@@ -34,4 +34,6 @@ Which container to use (`AlertDialog`, `Dialog` or a page) is covered in [AlertD
 
 ## Guard test
 
-`frontend/src/router/dialogRoutes.test.ts` fails when a route file imports a `*Dialog` component but does not set `dialog: true`. Routes that only open a dialog from component state are listed in its allow-list.
+`frontend/src/router/dialogRoutes.test.ts` fails when a route file does not set `dialog: true` although it renders an always-open dialog. It detects that when the route file, or a component it imports directly via `@/...`, imports a `*Dialog` component or renders `<Dialog open ...>` / `<AlertDialog open ...>` (bare `open`). Files that also use a `DialogTrigger` and controlled dialogs (`open={state}`) count as component state. Routes that only open a dialog from component state are listed in its allow-list.
+
+Limitation: the check is a source heuristic and follows one import level only. A dialog nested deeper (a page that renders a component that renders the dialog) is not detected, so set `dialog: true` by hand there.
