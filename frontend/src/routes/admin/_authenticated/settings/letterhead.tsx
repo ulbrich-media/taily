@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   useMutation,
@@ -44,15 +44,31 @@ function RouteComponent() {
     },
   })
 
+  // The tab is opened inside the click handler (see onPreview) so popup
+  // blockers allow it; the PDF is loaded into it once rendered.
+  const previewTab = useRef<Window | null>(null)
+
   const previewMutation = useMutation({
     mutationFn: getLetterheadPreview,
     onSuccess: (pdf) => {
       const url = URL.createObjectURL(pdf)
-      window.open(url, '_blank')
+      const tab = previewTab.current
+      previewTab.current = null
+      if (tab && !tab.closed) {
+        tab.location.href = url
+      } else if (!window.open(url, '_blank')) {
+        toast.error(
+          'Die Vorschau wurde vom Browser blockiert. Erlaube Pop-ups für diese Seite.'
+        )
+      }
       // The new tab needs the object URL for a moment.
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => {
+      previewTab.current?.close()
+      previewTab.current = null
+      toast.error(error.message)
+    },
   })
 
   return (
@@ -63,7 +79,10 @@ function RouteComponent() {
       isPreviewing={previewMutation.isPending}
       formResetKey={formResetKey}
       onSave={(values) => saveMutation.mutate(values)}
-      onPreview={() => previewMutation.mutate()}
+      onPreview={() => {
+        previewTab.current = window.open('', '_blank')
+        previewMutation.mutate()
+      }}
       breadcrumb={<BreadcrumbNav items={breadcrumbs} />}
     />
   )

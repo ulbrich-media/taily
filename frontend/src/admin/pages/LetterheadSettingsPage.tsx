@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   FormProvider,
   useFieldArray,
@@ -107,6 +107,20 @@ function LogoField({ form, storedLogoUrl }: LogoFieldProps) {
   )
 
   const shownUrl = chosenUrl ?? (removeLogo ? null : storedLogoUrl)
+  const [status, setStatus] = useState('')
+
+  // Clear the native file input whenever the form drops the chosen file
+  // (remove, reset after save).
+  useEffect(() => {
+    if (!logo) {
+      const input = document.getElementById(
+        'letterhead-logo'
+      ) as HTMLInputElement | null
+      if (input) {
+        input.value = ''
+      }
+    }
+  }, [logo])
 
   return (
     <div className="grid gap-2">
@@ -143,12 +157,9 @@ function LogoField({ form, storedLogoUrl }: LogoFieldProps) {
             onClick={() => {
               form.setValue('logo', null, { shouldDirty: true })
               form.setValue('removeLogo', true, { shouldDirty: true })
-              const input = document.getElementById(
-                'letterhead-logo'
-              ) as HTMLInputElement | null
-              if (input) {
-                input.value = ''
-              }
+              setStatus('Logo entfernt')
+              // The button unmounts with the logo; keep focus in the field.
+              document.getElementById('letterhead-logo')?.focus()
             }}
           >
             <Trash2 />
@@ -156,6 +167,9 @@ function LogoField({ form, storedLogoUrl }: LogoFieldProps) {
           </Button>
         )}
       </div>
+      <p role="status" className="sr-only">
+        {status}
+      </p>
       <p className="text-sm text-muted-foreground">
         PNG oder JPG, höchstens 2 MB. Das Logo wird links im Kopf der Verträge
         angezeigt.
@@ -174,9 +188,34 @@ function FooterColumns({ control }: { control: Control<LetterheadFormData> }) {
     control,
     name: 'columns',
   })
+  const containerRef = useRef<HTMLDivElement>(null)
+  const pendingFocus = useRef<number | null>(null)
+  const [status, setStatus] = useState('')
+
+  // After a removal the focused button is gone: move focus to the button of
+  // the column that took its place, or to "Spalte hinzufügen".
+  useEffect(() => {
+    const index = pendingFocus.current
+    if (index === null) {
+      return
+    }
+    pendingFocus.current = null
+    const removeButtons = Array.from(
+      containerRef.current?.querySelectorAll<HTMLElement>(
+        '[data-remove-column]'
+      ) ?? []
+    )
+    const target =
+      removeButtons[Math.min(index, removeButtons.length - 1)] ??
+      containerRef.current?.querySelector<HTMLElement>('[data-add-column]')
+    target?.focus()
+  }, [fields.length])
 
   return (
-    <div className="grid gap-4">
+    <div ref={containerRef} className="grid gap-4">
+      <p role="status" className="sr-only">
+        {status}
+      </p>
       {fields.length === 0 && (
         <p className="text-sm text-muted-foreground">
           Noch keine Spalte. Ohne Spalten bleibt die Fußzeile leer.
@@ -196,7 +235,12 @@ function FooterColumns({ control }: { control: Control<LetterheadFormData> }) {
             variant="outline"
             size="sm"
             className="self-start"
-            onClick={() => remove(index)}
+            data-remove-column=""
+            onClick={() => {
+              pendingFocus.current = index
+              setStatus(`Spalte ${index + 1} entfernt`)
+              remove(index)
+            }}
           >
             <Trash2 />
             Spalte {index + 1} entfernen
@@ -209,6 +253,7 @@ function FooterColumns({ control }: { control: Control<LetterheadFormData> }) {
           variant="outline"
           size="sm"
           className="self-start"
+          data-add-column=""
           onClick={() => append({ content: '' })}
         >
           <Plus />
@@ -265,7 +310,13 @@ interface LetterheadSettingsPageProps {
 
 type LetterheadSettingsFormProps = Pick<
   LetterheadSettingsPageProps,
-  'settings' | 'isAdmin' | 'isSaving' | 'isPreviewing' | 'onSave' | 'onPreview'
+  | 'settings'
+  | 'isAdmin'
+  | 'isSaving'
+  | 'isPreviewing'
+  | 'formResetKey'
+  | 'onSave'
+  | 'onPreview'
 >
 
 function LetterheadSettingsForm({
@@ -273,6 +324,7 @@ function LetterheadSettingsForm({
   isAdmin,
   isSaving,
   isPreviewing,
+  formResetKey = 0,
   onSave,
   onPreview,
 }: LetterheadSettingsFormProps) {
@@ -280,6 +332,16 @@ function LetterheadSettingsForm({
     resolver: zodResolver(schema),
     defaultValues: toFormValues(settings),
   })
+
+  // Reset in place after a save instead of remounting, so keyboard focus on
+  // the save button survives. Background refetches must not discard edits.
+  const lastResetKey = useRef(formResetKey)
+  useEffect(() => {
+    if (lastResetKey.current !== formResetKey) {
+      lastResetKey.current = formResetKey
+      form.reset(toFormValues(settings))
+    }
+  }, [formResetKey, form, settings])
 
   return (
     <FormProvider {...form}>
@@ -370,7 +432,6 @@ function LetterheadSettingsForm({
 }
 
 export function LetterheadSettingsPage({
-  formResetKey = 0,
   breadcrumb,
   ...formProps
 }: LetterheadSettingsPageProps) {
@@ -382,9 +443,7 @@ export function LetterheadSettingsPage({
         breadcrumb={breadcrumb}
       />
 
-      {/* Only a save resets the form; background refetches must not discard
-          unsaved edits. */}
-      <LetterheadSettingsForm key={formResetKey} {...formProps} />
+      <LetterheadSettingsForm {...formProps} />
     </div>
   )
 }
