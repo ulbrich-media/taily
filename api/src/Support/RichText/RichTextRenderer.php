@@ -57,6 +57,8 @@ final class RichTextRenderer
             $part = match ($block['type']) {
                 'heading' => $writer->heading((int) $block['attrs']['level'], $this->inline($block['content'], $writer)),
                 'bulletList', 'orderedList' => $this->list($block, $writer, $depth),
+                'blockquote' => $writer->blockquote($this->blocks($block['content'], $writer, 0)),
+                'horizontalRule' => $writer->horizontalRule(),
                 default => $writer->paragraph($this->inline($block['content'] ?? [], $writer)),
             };
 

@@ -40,7 +40,7 @@ class LegalSettingsController extends Controller
                 'max:2048',
                 'url:http,https',
             ];
-            $rules["$document.content"] = ['nullable', new RichTextRule(RichTextProfile::Page)];
+            $rules["$document.content"] = ['nullable', new RichTextRule(RichTextProfile::Document)];
         }
 
         $validated = $request->validate($rules, [

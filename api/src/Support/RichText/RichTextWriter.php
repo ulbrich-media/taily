@@ -20,4 +20,11 @@ interface RichTextWriter
     public function heading(int $level, string $inline): string;
 
     public function paragraph(string $inline): string;
+
+    /**
+     * @param  string  $body  the already rendered blocks inside the quote
+     */
+    public function blockquote(string $body): string;
+
+    public function horizontalRule(): string;
 }

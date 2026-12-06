@@ -3,11 +3,15 @@ import { useEditorState, type Editor } from '@tiptap/react'
 import {
   Bold,
   ChevronDown,
+  Code,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
+  Minus,
+  Quote,
   Redo2,
+  Strikethrough,
   Undo2,
 } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button.tsx'
@@ -47,6 +51,9 @@ export function RichTextToolbar({
     selector: ({ editor: e }) => ({
       bold: e.isActive('bold'),
       italic: e.isActive('italic'),
+      strike: e.isActive('strike'),
+      code: e.isActive('code'),
+      blockquote: e.isActive('blockquote'),
       h2: e.isActive('heading', { level: 2 }),
       h3: e.isActive('heading', { level: 3 }),
       bulletList: e.isActive('bulletList'),
@@ -59,11 +66,19 @@ export function RichTextToolbar({
   })
   const has = (feature: RichTextFeature) => features.includes(feature)
 
-  const textStyles = [has('bold'), has('italic')].some(Boolean)
+  const textStyles = [
+    has('bold'),
+    has('italic'),
+    has('strike'),
+    has('code'),
+  ].some(Boolean)
 
-  const marks = [active.bold && 'bold', active.italic && 'italic'].filter(
-    (m): m is string => typeof m === 'string'
-  )
+  const marks = [
+    active.bold && 'bold',
+    active.italic && 'italic',
+    active.strike && 'strike',
+    active.code && 'code',
+  ].filter((m): m is string => typeof m === 'string')
   const list = active.bulletList
     ? 'bulletList'
     : active.orderedList
@@ -124,7 +139,7 @@ export function RichTextToolbar({
             size="sm"
             aria-label="Absatzformat"
             title="Absatzformat"
-            className="w-48 justify-between"
+            className="w-full justify-between sm:w-48"
           >
             {blockLabel}
             <ChevronDown />
@@ -191,6 +206,28 @@ export function RichTextToolbar({
             <Italic />
           </ToggleGroupItem>
         )}
+        {has('strike') && (
+          <ToggleGroupItem
+            value="strike"
+            aria-label="Durchgestrichen"
+            title="Durchgestrichen"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleStrike().run()}
+          >
+            <Strikethrough />
+          </ToggleGroupItem>
+        )}
+        {has('code') && (
+          <ToggleGroupItem
+            value="code"
+            aria-label="Code"
+            title="Code"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleCode().run()}
+          >
+            <Code />
+          </ToggleGroupItem>
+        )}
       </ToggleGroup>
     )
   }
@@ -223,6 +260,40 @@ export function RichTextToolbar({
           <ListOrdered />
         </ToggleGroupItem>
       </ToggleGroup>
+    )
+  }
+
+  if (has('blockquote') || has('horizontalRule')) {
+    sections.push(
+      <ButtonGroup key="blocks" aria-label="Blöcke">
+        {has('blockquote') && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Zitat"
+            title="Zitat"
+            aria-pressed={active.blockquote}
+            data-state={active.blockquote ? 'on' : 'off'}
+            className="data-[state=on]:bg-accent"
+            onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          >
+            <Quote />
+          </Button>
+        )}
+        {has('horizontalRule') && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Trennlinie"
+            title="Trennlinie"
+            onClick={() => editor.chain().focus().setHorizontalRule().run()}
+          >
+            <Minus />
+          </Button>
+        )}
+      </ButtonGroup>
     )
   }
 

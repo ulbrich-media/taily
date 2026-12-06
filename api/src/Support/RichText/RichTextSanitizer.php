@@ -12,7 +12,9 @@ use Tiptap\Editor;
  * tidies the structure the parser leaves loose: heading levels move into 2-3
  * (or become paragraphs in a profile without headings), loose text gets a
  * paragraph, list items start with a paragraph, neighbouring text with the
- * same marks is merged and empty blocks vanish. A document without any text
+ * same marks is merged and empty blocks vanish. A quote holds paragraphs and
+ * lists (a nested quote is flattened), a horizontal rule is only kept at the
+ * top level, and inline code carries no other mark. A document without any text
  * gives null, which is stored as `''`.
  *
  * @psalm-type Node = array<string, mixed>
@@ -67,9 +69,10 @@ final class RichTextSanitizer
 
     /**
      * @param  list<Node>  $nodes
+     * @param  bool  $nested  inside a list or a quote: a rule is dropped and a quote is flattened into its parent
      * @return list<Node>
      */
-    private function blocks(array $nodes, RichTextProfile $profile): array
+    private function blocks(array $nodes, RichTextProfile $profile, bool $nested = false): array
     {
         $blocks = [];
         $inline = [];
@@ -97,6 +100,25 @@ final class RichTextSanitizer
 
                     if ($items !== []) {
                         $blocks[] = ['type' => $node['type'], 'content' => $items];
+                    }
+                    break;
+
+                case 'blockquote':
+                    $flush();
+                    $inner = $this->blocks($this->children($node), $profile, nested: true);
+
+                    if ($nested) {
+                        array_push($blocks, ...$inner);
+                    } elseif ($this->hasText(['content' => $inner])) {
+                        $blocks[] = ['type' => 'blockquote', 'content' => $inner];
+                    }
+                    break;
+
+                case 'horizontalRule':
+                    $flush();
+
+                    if (! $nested && $profile->allows(RichTextProfile::HORIZONTAL_RULE)) {
+                        $blocks[] = ['type' => 'horizontalRule'];
                     }
                     break;
 
@@ -149,7 +171,7 @@ final class RichTextSanitizer
         $items = [];
 
         foreach ($nodes as $node) {
-            $content = $this->blocks(($node['type'] ?? null) === 'listItem' ? $this->children($node) : [$node], $profile);
+            $content = $this->blocks(($node['type'] ?? null) === 'listItem' ? $this->children($node) : [$node], $profile, nested: true);
 
             if (! $this->hasText(['content' => $content])) {
                 continue;
@@ -236,6 +258,11 @@ final class RichTextSanitizer
                 $mark = ['type' => 'link', 'attrs' => ['href' => $mark['attrs']['href'] ?? '']];
             } else {
                 $mark = ['type' => $mark['type'] ?? ''];
+            }
+
+            // Like in Tiptap, inline code excludes every other mark.
+            if ($mark['type'] === 'code') {
+                return [$mark];
             }
 
             $clean[] = $mark;

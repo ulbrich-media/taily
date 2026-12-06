@@ -67,7 +67,7 @@ class RichTextSanitizerTest extends TestCase
     public function test_disallowed_marks_are_dropped_per_profile(): void
     {
         $doc = RichText::doc(RichText::paragraph([
-            $this->marked('x', [['type' => 'bold'], ['type' => 'strike'], ['type' => 'code'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]),
+            $this->marked('x', [['type' => 'bold'], ['type' => 'underline'], ['type' => 'link', 'attrs' => ['href' => 'https://example.org']]]),
         ]));
 
         $body = $this->sanitizer->sanitize($doc, RichTextProfile::Print);
@@ -151,6 +151,73 @@ class RichTextSanitizerTest extends TestCase
         $this->assertSame('bulletList', $items[0]['content'][1]['type']);
         $this->assertSame(['type' => 'paragraph'], $items[1]['content'][0]);
         $this->assertSame('lose', $items[2]['content'][0]['content'][0]['text']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function quote(string ...$paragraphs): array
+    {
+        return ['type' => 'blockquote', 'content' => array_map(RichText::paragraph(...), $paragraphs)];
+    }
+
+    public function test_strike_code_quotes_and_rules_are_kept_where_allowed(): void
+    {
+        $doc = RichText::doc(
+            RichText::paragraph([RichText::text('alt', ['strike']), RichText::text(' '), RichText::text('DE12', ['code'])]),
+            $this->quote('Zitat'),
+            ['type' => 'horizontalRule'],
+            RichText::paragraph('Ende'),
+        );
+
+        foreach ([RichTextProfile::Embedded, RichTextProfile::Document] as $field) {
+            $this->assertSame($doc, $this->sanitizer->sanitize($doc, $field));
+        }
+    }
+
+    public function test_the_new_features_are_dropped_in_other_fields(): void
+    {
+        $doc = RichText::doc(
+            RichText::paragraph([RichText::text('alt', ['strike']), RichText::text('DE12', ['code'])]),
+            $this->quote('Zitat'),
+            ['type' => 'horizontalRule'],
+            RichText::paragraph('Ende'),
+        );
+        $expected = RichText::doc(
+            RichText::paragraph('altDE12'),
+            RichText::paragraph('Zitat'),
+            RichText::paragraph('Ende'),
+        );
+
+        foreach ([RichTextProfile::Print, RichTextProfile::Page] as $field) {
+            $this->assertSame($expected, $this->sanitizer->sanitize($doc, $field));
+        }
+    }
+
+    public function test_a_nested_quote_is_flattened_and_a_rule_in_a_quote_or_list_is_dropped(): void
+    {
+        $nested = ['type' => 'blockquote', 'content' => [RichText::paragraph('a'), $this->quote('b'), ['type' => 'horizontalRule']]];
+        $list = ['type' => 'bulletList', 'content' => [['type' => 'listItem', 'content' => [RichText::paragraph('x'), ['type' => 'horizontalRule']]]]];
+
+        $this->assertSame(
+            RichText::doc($this->quote('a', 'b'), RichText::bulletList(['x'])),
+            $this->sanitizer->sanitize(RichText::doc($nested, $list), RichTextProfile::Document)
+        );
+    }
+
+    public function test_code_excludes_other_marks(): void
+    {
+        $doc = RichText::doc(RichText::paragraph([RichText::text('x', ['bold', 'code'])]));
+
+        $this->assertSame(
+            RichText::doc(RichText::paragraph([RichText::text('x', ['code'])])),
+            $this->sanitizer->sanitize($doc, RichTextProfile::Document)
+        );
+    }
+
+    public function test_a_document_of_only_rules_is_empty(): void
+    {
+        $this->assertNull($this->sanitizer->sanitize(RichText::doc(['type' => 'horizontalRule']), RichTextProfile::Document));
     }
 
     public function test_neighbouring_text_with_the_same_marks_is_merged(): void

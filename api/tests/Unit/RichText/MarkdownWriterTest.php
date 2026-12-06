@@ -55,7 +55,7 @@ class MarkdownWriterTest extends TestCase
             'ampersand without semicolon' => ['AT&T', 'AT&T'],
             'ampersand inside a word' => ['a&b', 'a&b'],
             'entity inside a sentence' => ['x &lt; y', 'x \\&lt; y'],
-            'parentheses and other punctuation' => ['(a) {b} ! # - + . | ~', '(a) {b} ! # - + . | ~'],
+            'parentheses and other punctuation' => ['(a) {b} ! # - + . | ~', '(a) {b} ! # - + . | \\~'],
             'umlauts' => ['Über uns ß', 'Über uns ß'],
             'empty text' => ['', ''],
         ];
@@ -85,7 +85,15 @@ class MarkdownWriterTest extends TestCase
 
     public function test_unknown_marks_are_ignored(): void
     {
-        $this->assertSame('text', $this->writer->text($this->node('text', ['underline', 'code'])));
+        $this->assertSame('text', $this->writer->text($this->node('text', ['underline', 'highlight'])));
+    }
+
+    public function test_strike_and_code(): void
+    {
+        $this->assertSame('~~text~~', $this->writer->text($this->node('text', ['strike'])));
+        $this->assertSame('`a*b`', $this->writer->text($this->node('a*b', ['code'])));
+        $this->assertSame('``a`b``', $this->writer->text($this->node('a`b', ['code'])));
+        $this->assertSame('x `y` ', $this->writer->text($this->node('x ', [])).$this->writer->text($this->node('y', ['code'])).' ');
     }
 
     public function test_escaping_happens_inside_the_emphasis(): void

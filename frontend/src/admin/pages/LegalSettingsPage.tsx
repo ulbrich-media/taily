@@ -128,7 +128,7 @@ function LegalDocumentCard({
                 name={`${name}.content`}
                 control={control}
                 label="Inhalt"
-                features={richTextProfiles.page}
+                features={richTextProfiles.document}
               />
             )}
           </FieldGroup>

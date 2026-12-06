@@ -97,12 +97,18 @@ describe('RichTextEditor', () => {
       screen.getByRole('button', { name: 'Nummerierte Liste' })
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
+    for (const name of ['Durchgestrichen', 'Code', 'Zitat', 'Trennlinie']) {
+      expect(screen.queryByRole('button', { name })).toBeNull()
+    }
     unmount()
 
     render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
+    for (const name of ['Durchgestrichen', 'Code', 'Zitat', 'Trennlinie']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
   })
 
   it('renders the initial document', async () => {

@@ -16,6 +16,10 @@ function renderMarks(text: string, marks: RichTextMark[] = []): ReactNode {
         return <strong key={index}>{children}</strong>
       case 'italic':
         return <em key={index}>{children}</em>
+      case 'strike':
+        return <s key={index}>{children}</s>
+      case 'code':
+        return <code key={index}>{children}</code>
       case 'link': {
         const href = safeHref(mark.attrs?.href)
         return href ? (
@@ -62,6 +66,10 @@ function renderNode(node: RichTextNode, key: number): ReactNode {
       return <ol key={key}>{renderChildren(node.content)}</ol>
     case 'listItem':
       return <li key={key}>{renderChildren(node.content)}</li>
+    case 'blockquote':
+      return <blockquote key={key}>{renderChildren(node.content)}</blockquote>
+    case 'horizontalRule':
+      return <hr key={key} />
     case 'hardBreak':
       return <br key={key} />
     default:
@@ -88,7 +96,7 @@ export function RichTextView({ value, className }: RichTextViewProps) {
     <div
       data-slot="rich-text-view"
       className={cn(
-        'space-y-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5',
+        'space-y-2 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_s]:line-through [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_blockquote]:space-y-2 [&_hr]:my-4 [&_hr]:border-border',
         className
       )}
     >

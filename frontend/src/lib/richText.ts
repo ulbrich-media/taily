@@ -9,9 +9,13 @@ import { z } from 'zod'
 export const RICH_TEXT_FEATURES = [
   'bold',
   'italic',
+  'strike',
+  'code',
   'heading',
   'list',
   'link',
+  'blockquote',
+  'horizontalRule',
 ] as const
 export type RichTextFeature = (typeof RICH_TEXT_FEATURES)[number]
 
@@ -21,7 +25,27 @@ export const RICH_TEXT_HEADING_LEVELS = [2, 3] as const
 /** Profiles describe where a text is shown; a field picks one. */
 export const richTextProfiles = {
   page: ['bold', 'italic', 'heading', 'list', 'link'],
-  embedded: ['bold', 'italic', 'list', 'link'],
+  document: [
+    'bold',
+    'italic',
+    'strike',
+    'code',
+    'heading',
+    'list',
+    'link',
+    'blockquote',
+    'horizontalRule',
+  ],
+  embedded: [
+    'bold',
+    'italic',
+    'strike',
+    'code',
+    'list',
+    'link',
+    'blockquote',
+    'horizontalRule',
+  ],
   print: ['bold', 'italic', 'heading', 'list', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 
