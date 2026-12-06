@@ -364,7 +364,7 @@ class ContractPdfServiceTest extends TestCase
             // The whole block (role label, both place/date lines and both
             // signature captions) sits on one page, never split.
             $withDate = array_filter($this->pageTexts($manual), fn (string $t) => str_contains($t, 'Ort, Datum'));
-            $this->assertCount(1, $withDate, 'The "Ort, Datum" lines are split across pages.');
+            $this->assertCount(1, $withDate, "The \"Ort, Datum\" lines are split across pages (body of $paragraphs paragraphs).");
             $blockText = reset($withDate);
             $this->assertSame(2, substr_count($blockText, 'Ort, Datum'));
             $this->assertGreaterThanOrEqual(2, substr_count($blockText, 'Unterschrift'));
@@ -404,16 +404,14 @@ class ContractPdfServiceTest extends TestCase
      */
     private function pageTexts(string $pdf): array
     {
-        $count = $this->pageCount($pdf);
-        $texts = [];
+        // generate() re-imports every page with FPDI, which writes each page
+        // as a form XObject in page order. (Importing a single page again
+        // would drag the shared resources, and so every page, along.)
+        preg_match_all('/<<(?:(?!endobj).)*?\/Subtype\s*\/Form(?:(?!endobj).)*?>>\s*stream\r?\n(.*?)\r?\nendstream/s', $pdf, $matches);
 
-        for ($page = 1; $page <= $count; $page++) {
-            $single = new Fpdi;
-            $single->setSourceFile(StreamReader::createByString($pdf));
-            $single->AddPage();
-            $single->useTemplate($single->importPage($page));
-            $texts[] = $this->extractText($single->Output('S'));
-        }
+        $texts = array_map(fn (string $stream) => $this->extractText("stream\n{$stream}\nendstream"), $matches[1]);
+
+        $this->assertCount($this->pageCount($pdf), $texts, 'Expected one form XObject per page.');
 
         return $texts;
     }
