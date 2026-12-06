@@ -296,7 +296,7 @@ describe('RichTextEditor restricted single-block mode', () => {
             name="text"
             control={form.control}
             label="Text"
-            features={richTextFeatures.letterheadColumn}
+            features={richTextProfiles.letterhead_column}
             maxLines={maxLines}
           />
           <Observer control={form.control} />

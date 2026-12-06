@@ -35,7 +35,7 @@ import { TextInput } from '@/components/field/TextInput'
 import {
   LETTERHEAD_MAX_LINES,
   isRichTextEmpty,
-  richTextFeatures,
+  richTextProfiles,
   toRichTextValue,
   zRichText,
 } from '@/lib/richText'
@@ -227,7 +227,7 @@ function FooterColumns({ control }: { control: Control<LetterheadFormData> }) {
             name={`columns.${index}.content`}
             control={control}
             label={`Spalte ${index + 1}`}
-            features={richTextFeatures.letterheadColumn}
+            features={richTextProfiles.letterhead_column}
             maxLines={LETTERHEAD_MAX_LINES}
           />
           <Button
