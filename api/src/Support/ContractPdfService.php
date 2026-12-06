@@ -54,6 +54,20 @@ class ContractPdfService
     }
 
     /**
+     * A short sample document through the real layout with the saved
+     * letterhead, for the settings page's preview button. Runs the same
+     * render, page-number stamp and assemble path as generate().
+     */
+    public function generatePreview(): string
+    {
+        $pdf = $this->render(view('taily::contracts.letterhead-preview')->render());
+        $pdf->render();
+        $this->stampPageNumbers($pdf->getDomPDF());
+
+        return $this->assemble([$pdf->output()]);
+    }
+
+    /**
      * The contract body's HTML, exactly as dompdf receives it in generate().
      *
      * Split out so it can be inspected on its own — see the
