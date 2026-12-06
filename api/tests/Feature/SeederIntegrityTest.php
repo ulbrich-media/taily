@@ -6,14 +6,19 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Support\SeedMail;
 use Database\Seeders\Support\SeedProfile;
 use Database\Seeders\Support\SeedRandom;
+use Database\Seeders\Support\SeedRichText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Taily\Models\Adoption;
 use Taily\Models\Animal;
+use Taily\Models\ContractTemplate;
+use Taily\Models\FieldDefinition;
 use Taily\Models\Organization;
 use Taily\Models\Person;
 use Taily\Models\PreInspection;
 use Taily\Models\Transport;
+use Taily\Support\LegalDocuments;
+use Taily\Support\RichText\RichText;
 use Taily\Tests\TestCase;
 use Throwable;
 
@@ -287,6 +292,34 @@ class SeederIntegrityTest extends TestCase
                 "inspection {$inspection->id}: the applicant inspected their own home"
             );
         }
+    }
+
+    public function test_both_legal_documents_are_seeded_with_content(): void
+    {
+        foreach (LegalDocuments::DOCUMENTS as $document) {
+            $stored = app(LegalDocuments::class)->get($document);
+
+            $this->assertSame(LegalDocuments::MODE_CONTENT, $stored['mode']);
+            $this->assertNotNull($stored['url']);
+            $this->assertSame(
+                RichText::encode(SeedRichText::document($document === LegalDocuments::PRIVACY ? 'Datenschutz' : 'Impressum')),
+                RichText::encode($stored['content']),
+                "$document lost something in the sanitizer"
+            );
+        }
+    }
+
+    public function test_the_contract_template_and_an_info_block_hold_rich_text(): void
+    {
+        $this->assertSame(
+            RichText::encode(SeedRichText::print()),
+            RichText::encode(ContractTemplate::firstOrFail()->body->toArray())
+        );
+
+        $this->assertSame(
+            RichText::encode(SeedRichText::embedded()),
+            RichText::encode(FieldDefinition::where('key', 'housing_info')->firstOrFail()->content->toArray())
+        );
     }
 
     public function test_an_open_inspection_can_actually_be_opened(): void

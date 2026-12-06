@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Database\Seeders\Support\SeedMail;
 use Database\Seeders\Support\SeedProfile;
+use Database\Seeders\Support\SeedRichText;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -95,6 +96,7 @@ class DatabaseSeeder extends Seeder
         $this->call(FormTemplateSeeder::class);
 
         $this->seedLetterhead();
+        $this->call(LegalDocumentSeeder::class);
     }
 
     /**
@@ -115,7 +117,7 @@ class DatabaseSeeder extends Seeder
             'subtitle' => 'Gemeinsam für Tiere in Not',
             'columns' => [
                 $column('Vereinssitz', 'Taily Tierschutz e. V.', 'Musterstraße 1', '12345 Musterstadt'),
-                $column('Kontakt', 'kontakt@taily.example', '+49 30 1234567', 'www.taily.example'),
+                SeedRichText::letterheadColumn(),
                 $column('Bankverbindung', 'Musterbank', 'IBAN DE00 0000 0000 0000 0000 00', 'BIC MUSTDE00XXX'),
             ],
         ]);
