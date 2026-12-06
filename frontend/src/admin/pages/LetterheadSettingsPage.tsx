@@ -115,17 +115,19 @@ function LetterheadSettingsForm({
             {isAdmin ? (
               <FieldGroup>
                 <LogoField form={form} storedLogoUrl={settings.logo_url} />
-                <TextInput
-                  name="name"
-                  control={form.control}
-                  label="Name der Organisation"
-                />
-                <TextInput
-                  name="subtitle"
-                  control={form.control}
-                  label="Untertitel"
-                  description="Zum Beispiel ein Slogan oder eine Gruppenangabe. Steht unter dem Namen."
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <TextInput
+                    name="name"
+                    control={form.control}
+                    label="Name der Organisation"
+                  />
+                  <TextInput
+                    name="subtitle"
+                    control={form.control}
+                    label="Untertitel"
+                    description="Zum Beispiel ein Slogan oder eine Gruppenangabe. Steht unter dem Namen."
+                  />
+                </div>
               </FieldGroup>
             ) : (
               <ReadOnlyLetterhead settings={settings} />
