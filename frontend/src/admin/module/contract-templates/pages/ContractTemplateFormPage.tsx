@@ -22,7 +22,15 @@ import { TextInput } from '@/components/field/TextInput'
 import { RichTextEditor } from '@/components/field/RichTextEditor'
 import { richTextProfiles } from '@/lib/richText'
 import { ApiValidationError } from '@/lib/api'
-import { createContractTemplate, updateContractTemplate } from '../api/requests'
+import { FileText } from 'lucide-react'
+import { Button } from '@/shadcn/components/ui/button'
+import { Spinner } from '@/shadcn/components/ui/spinner'
+import { usePdfPreview } from '@/lib/usePdfPreview'
+import {
+  createContractTemplate,
+  getContractTemplatePreview,
+  updateContractTemplate,
+} from '../api/requests'
 import {
   SECTION_DESCRIPTIONS,
   SECTION_LABELS,
@@ -62,6 +70,10 @@ export function ContractTemplateFormPage({
   const form = useForm<ContractTemplateFormData>({
     defaultValues: toFormData(animalTypeId, template),
   })
+
+  const preview = usePdfPreview(() =>
+    getContractTemplatePreview(template?.id ?? '')
+  )
 
   const mutation = useContractTemplateMutation(
     (data: ContractTemplateFormData) =>
@@ -109,7 +121,27 @@ export function ContractTemplateFormPage({
             )}
           </>
         }
-        actions={headerActions}
+        actions={
+          <>
+            {template && !readOnly && (
+              <div className="flex flex-col items-start gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={preview.isPending}
+                  onClick={preview.open}
+                >
+                  {preview.isPending ? <Spinner /> : <FileText />}
+                  Vorschau
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  Zeigt den gespeicherten Stand der Vorlage.
+                </p>
+              </div>
+            )}
+            {headerActions}
+          </>
+        }
         description="Pflichtfelder fehlen auf der Checkliste jeder Vermittlung dieser Tierart, bis sie ausgefüllt sind – vorher kann der Vertrag nicht erzeugt werden."
       />
 

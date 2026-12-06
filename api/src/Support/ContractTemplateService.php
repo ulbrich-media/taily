@@ -133,11 +133,12 @@ class ContractTemplateService
      * What the contract prints for an adoption: per section a list of
      * label/value rows, and the animal's photo when the template asks for
      * it. Fields without a value are left out — required ones can't be
-     * missing unless the mediator waived them.
+     * missing unless the mediator waived them. In preview mode they print as
+     * a `[Label]` placeholder instead, so an admin sees where they will go.
      *
      * @return array{sections: array<string, list<array{label: string, value: string}>>, photo: bool}
      */
-    public function printout(ContractTemplate $template, Adoption $adoption): array
+    public function printout(ContractTemplate $template, Adoption $adoption, bool $preview = false): array
     {
         $definitions = $this->caseFile->definitions($adoption->animal?->animal_type_id)->keyBy('key');
         $values = $this->caseFile->values($adoption);
@@ -146,19 +147,21 @@ class ContractTemplateService
         foreach (ContractTemplate::SECTIONS as $section) {
             $sections[$section] = collect($template->printedSection($section))
                 ->reject(fn (array $entry) => $entry['key'] === 'animal.photo')
-                ->map(function (array $entry) use ($adoption, $definitions, $values) {
+                ->map(function (array $entry) use ($adoption, $definitions, $values, $preview) {
                     $key = $entry['key'];
 
                     if (ContractFieldRegistry::has($key)) {
                         $value = ContractFieldRegistry::value($key, $adoption);
 
-                        return ['label' => ContractFieldRegistry::printLabel($key), 'value' => $this->format(ContractFieldRegistry::type($key), $value)];
+                        $label = ContractFieldRegistry::printLabel($key);
+
+                        return ['label' => $label, 'value' => $this->placeholder($this->format(ContractFieldRegistry::type($key), $value), $label, $preview)];
                     }
 
                     // A key the animal's catalogue doesn't (or no longer) define prints nothing.
                     $definition = $definitions->get($key);
 
-                    return $definition === null ? null : ['label' => $definition->label, 'value' => $this->format($definition->type, $values[$key] ?? null, $definition)];
+                    return $definition === null ? null : ['label' => $definition->label, 'value' => $this->placeholder($this->format($definition->type, $values[$key] ?? null, $definition), $definition->label, $preview)];
                 })
                 ->filter(fn (?array $row) => $row !== null && $row['value'] !== '')
                 ->values()
@@ -170,6 +173,11 @@ class ContractTemplateService
             // The photo is a fixed field: printed whenever the animal has one.
             'photo' => true,
         ];
+    }
+
+    private function placeholder(string $value, string $label, bool $preview): string
+    {
+        return $preview && $value === '' ? "[{$label}]" : $value;
     }
 
     /**

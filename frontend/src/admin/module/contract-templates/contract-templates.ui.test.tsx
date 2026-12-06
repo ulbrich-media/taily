@@ -9,17 +9,23 @@ import type {
 } from '@/api/types/contract-templates'
 import { ApiValidationError } from '@/lib/api'
 import { ContractTemplateFormPage } from './pages/ContractTemplateFormPage'
-import { createContractTemplate, updateContractTemplate } from './api/requests'
+import {
+  createContractTemplate,
+  getContractTemplatePreview,
+  updateContractTemplate,
+} from './api/requests'
 
 vi.mock('./api/requests', () => ({
   createContractTemplate: vi.fn(),
   updateContractTemplate: vi.fn(),
+  getContractTemplatePreview: vi.fn(),
 }))
 vi.mock('@/components/form/FormBlocker', () => ({ FormBlocker: () => null }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const createMock = vi.mocked(createContractTemplate)
 const updateMock = vi.mocked(updateContractTemplate)
+const previewMock = vi.mocked(getContractTemplatePreview)
 
 // Radix Select measures and scrolls; jsdom does neither.
 globalThis.ResizeObserver ??= class {
@@ -233,6 +239,48 @@ describe('ContractTemplateFormPage', () => {
     expect(
       screen.getByRole('button', { name: 'Zurück zu den Vorlagen' })
     ).toBeEnabled()
+  })
+
+  it('offers the preview only for a saved template an admin can edit', async () => {
+    const user = userEvent.setup()
+    previewMock.mockResolvedValue(new Blob(['pdf']))
+    URL.createObjectURL = vi.fn(() => 'blob:preview')
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(window, 'open').mockReturnValue(null)
+
+    const { unmount } = renderPage(
+      <ContractTemplateFormPage
+        template={template}
+        animalTypeId="dog"
+        options={options}
+        onDone={vi.fn()}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Vorschau' }))
+    expect(previewMock).toHaveBeenCalledWith(template.id)
+    unmount()
+
+    const readOnly = renderPage(
+      <ContractTemplateFormPage
+        template={template}
+        animalTypeId="dog"
+        options={options}
+        onDone={vi.fn()}
+        readOnly
+      />
+    )
+    expect(screen.queryByRole('button', { name: 'Vorschau' })).toBeNull()
+    readOnly.unmount()
+
+    renderPage(
+      <ContractTemplateFormPage
+        animalTypeId="dog"
+        options={options}
+        onDone={vi.fn()}
+      />
+    )
+    expect(screen.queryByRole('button', { name: 'Vorschau' })).toBeNull()
   })
 
   it('flags an adopter field the animal type lacks and shows the server error', async () => {

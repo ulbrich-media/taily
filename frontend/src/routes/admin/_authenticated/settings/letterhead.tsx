@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   useMutation,
@@ -14,6 +14,7 @@ import {
 } from '@/admin/module/letterhead-settings/api/requests'
 import { queryClient } from '@/lib/queryClient'
 import { useAuth } from '@/lib/auth.hook'
+import { usePdfPreview } from '@/lib/usePdfPreview'
 import { useBreadcrumbs } from '@/router/useBreadcrumbs'
 import { BreadcrumbNav } from '@/router/BreadcrumbNav'
 
@@ -44,45 +45,17 @@ function RouteComponent() {
     },
   })
 
-  // The tab is opened inside the click handler (see onPreview) so popup
-  // blockers allow it; the PDF is loaded into it once rendered.
-  const previewTab = useRef<Window | null>(null)
-
-  const previewMutation = useMutation({
-    mutationFn: getLetterheadPreview,
-    onSuccess: (pdf) => {
-      const url = URL.createObjectURL(pdf)
-      const tab = previewTab.current
-      previewTab.current = null
-      if (tab && !tab.closed) {
-        tab.location.href = url
-      } else if (!window.open(url, '_blank')) {
-        toast.error(
-          'Die Vorschau wurde vom Browser blockiert. Erlaube Pop-ups für diese Seite.'
-        )
-      }
-      // The new tab needs the object URL for a moment.
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-    },
-    onError: (error) => {
-      previewTab.current?.close()
-      previewTab.current = null
-      toast.error(error.message)
-    },
-  })
+  const preview = usePdfPreview(getLetterheadPreview)
 
   return (
     <LetterheadSettingsPage
       settings={data}
       isAdmin={isAdmin}
       isSaving={saveMutation.isPending}
-      isPreviewing={previewMutation.isPending}
+      isPreviewing={preview.isPending}
       formResetKey={formResetKey}
       onSave={(values) => saveMutation.mutate(values)}
-      onPreview={() => {
-        previewTab.current = window.open('', '_blank')
-        previewMutation.mutate()
-      }}
+      onPreview={preview.open}
       breadcrumb={<BreadcrumbNav items={breadcrumbs} />}
     />
   )
