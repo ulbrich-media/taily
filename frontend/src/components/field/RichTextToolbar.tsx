@@ -70,16 +70,16 @@ export function RichTextToolbar({
 
   const textStyles = [
     has('bold'),
-    has('highlight'),
     has('italic'),
+    has('highlight'),
     has('strike'),
     has('code'),
   ].some(Boolean)
 
   const marks = [
     active.bold && 'bold',
-    active.highlight && 'highlight',
     active.italic && 'italic',
+    active.highlight && 'highlight',
     active.strike && 'strike',
     active.code && 'code',
   ].filter((m): m is string => typeof m === 'string')
@@ -199,17 +199,6 @@ export function RichTextToolbar({
             <Bold />
           </ToggleGroupItem>
         )}
-        {has('highlight') && (
-          <ToggleGroupItem
-            value="highlight"
-            aria-label="Markieren"
-            title="Markieren"
-            disabled={active.heading}
-            onClick={() => editor.chain().focus().toggleHighlight().run()}
-          >
-            <Highlighter />
-          </ToggleGroupItem>
-        )}
         {has('italic') && (
           <ToggleGroupItem
             value="italic"
@@ -219,6 +208,17 @@ export function RichTextToolbar({
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
             <Italic />
+          </ToggleGroupItem>
+        )}
+        {has('highlight') && (
+          <ToggleGroupItem
+            value="highlight"
+            aria-label="Markieren"
+            title="Markieren"
+            disabled={active.heading}
+            onClick={() => editor.chain().focus().toggleHighlight().run()}
+          >
+            <Highlighter />
           </ToggleGroupItem>
         )}
         {has('strike') && (
