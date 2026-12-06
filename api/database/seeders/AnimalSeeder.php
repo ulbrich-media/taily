@@ -127,7 +127,7 @@ class AnimalSeeder extends Seeder
             'alternate_arrival_location' => $faker->boolean(10) ? $faker->randomElement(SpeciesCatalog::locations()) : '',
             'do_publish' => $faker->boolean(85),
             'publish_title' => $faker->boolean(60) ? Str::limit($faker->sentence(4), 60, '') : '',
-            'publish_description' => $faker->boolean(60) ? $this->description($faker) : '',
+            'publish_description' => $index === 1 || $faker->boolean(60) ? $this->description($faker, $index === 1) : '',
             'application_url' => $faker->boolean(50) ? $faker->url() : '',
             'is_deceased' => $isDeceased,
             'date_of_death' => $isDeceased ? $faker->dateTimeBetween($intakeDate, 'now') : null,
@@ -141,8 +141,14 @@ class AnimalSeeder extends Seeder
      *
      * @return array<string, mixed>
      */
-    private function description(Generator $faker): array
+    private function description(Generator $faker, bool $showcase = false): array
     {
+        // The first animal of each type always carries the showcase, so every
+        // seeded database shows each Page feature at least once.
+        if ($showcase) {
+            return SeedRichText::page();
+        }
+
         if ($faker->boolean(35)) {
             return SeedRichText::page(Str::limit($faker->sentence(4), 60, ''));
         }

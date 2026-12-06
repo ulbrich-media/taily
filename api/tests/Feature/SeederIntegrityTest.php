@@ -322,6 +322,17 @@ class SeederIntegrityTest extends TestCase
         );
     }
 
+    public function test_an_animal_description_carries_the_full_page_showcase(): void
+    {
+        $expected = RichText::encode(SeedRichText::page());
+
+        $showcases = Animal::all()->filter(
+            fn (Animal $animal) => RichText::encode($animal->publish_description) === $expected
+        );
+
+        $this->assertGreaterThanOrEqual(1, $showcases->count(), 'no animal description holds the Page showcase');
+    }
+
     public function test_an_open_inspection_can_actually_be_opened(): void
     {
         $open = PreInspection::whereNull('submitted_at')->get();
