@@ -49,8 +49,7 @@ interface RenderContext {
   headingLevelOffset: number
 }
 
-const HEADING_BASE =
-  'font-semibold first:mt-0 print:break-after-avoid print:text-black'
+const HEADING_BASE = 'font-semibold first:mt-0 print:break-after-avoid'
 
 const HEADING_CLASSES: Record<RichTextViewVariant, Record<2 | 3, string>> = {
   page: {
