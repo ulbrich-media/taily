@@ -9,6 +9,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Taily\Enums\UserRole;
 use Taily\Models\User;
+use Taily\Support\Letterhead;
+use Taily\Support\RichText\RichText;
 
 class DatabaseSeeder extends Seeder
 {
@@ -91,5 +93,30 @@ class DatabaseSeeder extends Seeder
         $this->call(ContractTemplateSeeder::class);
 
         $this->call(FormTemplateSeeder::class);
+
+        $this->seedLetterhead();
+    }
+
+    /**
+     * A sample letterhead so generated contracts look finished (no logo).
+     */
+    private function seedLetterhead(): void
+    {
+        $column = fn (string ...$lines) => RichText::doc(RichText::paragraph(
+            collect($lines)
+                ->flatMap(fn (string $line, int $i) => $i === 0
+                    ? [RichText::text($line, ['bold'])]
+                    : [['type' => 'hardBreak'], RichText::text($line)])
+                ->all()
+        ));
+
+        app(Letterhead::class)->save([
+            'name' => 'Taily Tierschutz e. V.',
+            'columns' => [
+                $column('Vereinssitz', 'Taily Tierschutz e. V.', 'Musterstraße 1', '12345 Musterstadt'),
+                $column('Kontakt', 'kontakt@taily.example', '+49 30 1234567', 'www.taily.example'),
+                $column('Bankverbindung', 'Musterbank', 'IBAN DE00 0000 0000 0000 0000 00', 'BIC MUSTDE00XXX'),
+            ],
+        ]);
     }
 }

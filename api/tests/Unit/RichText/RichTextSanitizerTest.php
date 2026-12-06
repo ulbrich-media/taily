@@ -220,6 +220,55 @@ class RichTextSanitizerTest extends TestCase
         $this->assertNull($this->sanitizer->sanitize(RichText::doc(['type' => 'horizontalRule']), RichTextProfile::Document));
     }
 
+    public function test_a_single_block_field_merges_paragraphs_into_one_with_hard_breaks(): void
+    {
+        $doc = RichText::doc(
+            RichText::paragraph('Vereinssitz'),
+            RichText::paragraph([['type' => 'hardBreak'], RichText::text('Musterstraße 1', ['bold']), ['type' => 'hardBreak']]),
+            RichText::heading('Ort'),
+            RichText::bulletList(['a', 'b']),
+        );
+
+        $clean = $this->sanitizer->sanitize($doc, RichTextProfile::LetterheadColumn);
+
+        $this->assertCount(1, $clean['content']);
+        $this->assertSame('paragraph', $clean['content'][0]['type']);
+        $this->assertSame(
+            ['Vereinssitz', 'hardBreak', 'Musterstraße 1', 'hardBreak', 'Ort', 'hardBreak', 'a', 'hardBreak', 'b'],
+            array_map(fn ($node) => $node['text'] ?? $node['type'], $clean['content'][0]['content'])
+        );
+        $this->assertSame(5, RichTextSanitizer::lineCount($clean));
+    }
+
+    public function test_a_single_block_field_keeps_only_bold_italic_and_link(): void
+    {
+        $doc = RichText::doc(RichText::paragraph([
+            RichText::text('a', ['bold', 'italic']),
+            ['type' => 'text', 'text' => 'b', 'marks' => [['type' => 'strike']]],
+        ]));
+
+        $clean = $this->sanitizer->sanitize($doc, RichTextProfile::LetterheadColumn);
+
+        $this->assertSame([['type' => 'bold'], ['type' => 'italic']], $clean['content'][0]['content'][0]['marks']);
+        $this->assertSame('b', $clean['content'][0]['content'][1]['text']);
+        $this->assertArrayNotHasKey('marks', $clean['content'][0]['content'][1]);
+    }
+
+    public function test_the_line_count_is_hard_breaks_plus_one(): void
+    {
+        $this->assertSame(0, RichTextSanitizer::lineCount(null));
+
+        $lines = [];
+        foreach (range(1, 7) as $i) {
+            $lines[] = RichText::paragraph("Zeile $i");
+        }
+
+        $clean = $this->sanitizer->sanitize(RichText::doc(...$lines), RichTextProfile::LetterheadColumn);
+
+        $this->assertSame(7, RichTextSanitizer::lineCount($clean));
+        $this->assertSame(RichTextProfile::LETTERHEAD_MAX_LINES, 6);
+    }
+
     public function test_neighbouring_text_with_the_same_marks_is_merged(): void
     {
         $doc = RichText::doc(RichText::paragraph([RichText::text('a'), RichText::text('b'), ['type' => 'hardBreak'], ['type' => 'hardBreak']]));

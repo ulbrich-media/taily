@@ -40,6 +40,9 @@ enum RichTextProfile: string
     /** Content rendered to PDF, such as the contract body. */
     case Print = 'print';
 
+    /** One column of the letterhead footer: a single block, at most LETTERHEAD_MAX_LINES lines. */
+    case LetterheadColumn = 'letterhead_column';
+
     public const BOLD = 'bold';
 
     public const ITALIC = 'italic';
@@ -60,6 +63,13 @@ enum RichTextProfile: string
     public const HORIZONTAL_RULE = 'horizontalRule';
 
     /**
+     * The most lines a letterhead column may have (hard breaks + 1). The
+     * frontend mirrors it as `LETTERHEAD_MAX_LINES`; RichTextFeatureParityTest
+     * guards both.
+     */
+    public const LETTERHEAD_MAX_LINES = 6;
+
+    /**
      * Headings are limited to these levels.
      */
     public const HEADING_LEVELS = [2, 3];
@@ -73,7 +83,25 @@ enum RichTextProfile: string
             self::Page, self::Print => [self::BOLD, self::ITALIC, self::HEADING, self::LIST, self::LINK],
             self::Embedded => [self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
             self::Document => [self::BOLD, self::ITALIC, self::STRIKE, self::CODE, self::HEADING, self::LIST, self::LINK, self::BLOCKQUOTE, self::HORIZONTAL_RULE],
+            self::LetterheadColumn => [self::BOLD, self::ITALIC, self::LINK],
         };
+    }
+
+    /**
+     * Whether the field is one paragraph: the sanitizer merges all blocks
+     * into one, separated by hard breaks.
+     */
+    public function singleBlock(): bool
+    {
+        return $this === self::LetterheadColumn;
+    }
+
+    /**
+     * The line limit of the field, or null when it has none.
+     */
+    public function maxLines(): ?int
+    {
+        return $this === self::LetterheadColumn ? self::LETTERHEAD_MAX_LINES : null;
     }
 
     public function allows(string $feature): bool

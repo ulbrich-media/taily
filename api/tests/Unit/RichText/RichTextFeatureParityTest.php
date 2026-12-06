@@ -54,6 +54,12 @@ class RichTextFeatureParityTest extends TestCase
         }
     }
 
+    public function test_the_frontend_line_limit_of_a_letterhead_column_matches(): void
+    {
+        $this->assertSame(1, preg_match('/LETTERHEAD_MAX_LINES\s*=\s*(\d+)/', $this->source(), $m));
+        $this->assertSame(RichTextProfile::LETTERHEAD_MAX_LINES, (int) $m[1]);
+    }
+
     public function test_the_frontend_feature_vocabulary_and_heading_levels_match(): void
     {
         $source = $this->source();

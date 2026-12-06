@@ -22,6 +22,12 @@ export type RichTextFeature = (typeof RICH_TEXT_FEATURES)[number]
 /** The heading levels the editor offers (and the backend allows). */
 export const RICH_TEXT_HEADING_LEVELS = [2, 3] as const
 
+/**
+ * The most lines a letterhead column may have (hard breaks + 1). Mirrors
+ * RichTextProfile::LETTERHEAD_MAX_LINES; guarded by RichTextFeatureParityTest.
+ */
+export const LETTERHEAD_MAX_LINES = 6
+
 /** Profiles describe where a text is shown; a field picks one. */
 export const richTextProfiles = {
   page: ['bold', 'italic', 'heading', 'list', 'link'],
@@ -47,6 +53,7 @@ export const richTextProfiles = {
     'horizontalRule',
   ],
   print: ['bold', 'italic', 'heading', 'list', 'link'],
+  letterhead_column: ['bold', 'italic', 'link'],
 } as const satisfies Record<string, readonly RichTextFeature[]>
 
 export interface RichTextMark {
