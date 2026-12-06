@@ -1,5 +1,4 @@
 import { useState, type ReactElement } from 'react'
-import { cn } from '@/shadcn/lib/utils'
 import { useEditorState, type Editor } from '@tiptap/react'
 import {
   Bold,
@@ -151,7 +150,7 @@ export function RichTextToolbar({
             size="sm"
             aria-label="Absatzformat"
             title="Absatzformat"
-            className="w-full justify-between sm:w-48"
+            className="w-40 justify-between sm:w-48"
           >
             {blockLabel}
             <ChevronDown />
@@ -360,20 +359,14 @@ export function RichTextToolbar({
     <div
       role="toolbar"
       aria-label="Textformatierung"
-      className="flex flex-wrap items-center gap-2 py-1 sticky top-[5.5rem] z-40"
+      className="flex flex-nowrap items-center gap-2 p-1 sticky top-[5.5rem] z-40 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible"
     >
       {sections.map((section) => (
         // Opaque backing in the card colour: translucent or disabled (opacity)
         // controls would otherwise show the content scrolling underneath the
         // sticky toolbar. Every section is an attached group, so the backing
         // has exactly the group's shape and never shows between controls.
-        <div
-          key={section.key}
-          className={cn(
-            'rounded-md bg-card',
-            section.key === 'block' && 'w-full sm:w-auto'
-          )}
-        >
+        <div key={section.key} className="shrink-0 rounded-md bg-card">
           {section}
         </div>
       ))}
