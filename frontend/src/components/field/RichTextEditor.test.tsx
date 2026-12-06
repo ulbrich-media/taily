@@ -118,7 +118,7 @@ describe('RichTextEditor', () => {
     })
     const { unmount } = render(
       <Harness
-        features={richTextFeatures.groupIntro}
+        features={richTextProfiles.embedded}
         initial={{
           type: 'doc',
           content: [{ type: 'blockquote', content: [para('Zitat')] }],
@@ -133,7 +133,7 @@ describe('RichTextEditor', () => {
 
     render(
       <Harness
-        features={richTextFeatures.groupIntro}
+        features={richTextProfiles.embedded}
         initial={{ type: 'doc', content: [para('Text')] }}
       />
     )
