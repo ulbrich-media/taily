@@ -433,7 +433,7 @@ class ContractPdfServiceTest extends TestCase
         // generate() re-imports every page with FPDI, which writes each page
         // as a form XObject in page order. (Importing a single page again
         // would drag the shared resources, and so every page, along.)
-        preg_match_all('/<<(?:(?!endobj).)*?\/Subtype\s*\/Form(?:(?!endobj).)*?>>\s*stream\r?\n(.*?)\r?\nendstream/s', $pdf, $matches);
+        preg_match_all('/<<(?:(?!endobj).)*?\/Subtype\s*\/Form(?:(?!endobj).)*?>>\s*stream\r?\n(.*?)\nendstream/s', $pdf, $matches);
 
         $texts = array_map(fn (string $stream) => $this->extractText("stream\n{$stream}\nendstream"), $matches[1]);
 
@@ -454,7 +454,11 @@ class ContractPdfServiceTest extends TestCase
      */
     private function significantStreams(string $pdf): array
     {
-        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $pdf, $matches);
+        // FPDI ends every stream with a bare "\nendstream". Don't accept an
+        // optional "\r" before it: compressed data that happens to end in a
+        // 0x0D byte would lose that byte, fail to inflate and leave the
+        // extracted text empty (an intermittent failure on about 1 in 100 runs).
+        preg_match_all('/stream\r?\n(.*?)\nendstream/s', $pdf, $matches);
 
         return array_values(array_filter($matches[1], fn (string $stream) => strlen($stream) > 40));
     }
