@@ -254,6 +254,30 @@ class RichTextSanitizerTest extends TestCase
         $this->assertArrayNotHasKey('marks', $clean['content'][0]['content'][1]);
     }
 
+    public function test_highlight_survives_the_round_trip_alone_and_with_bold_and_link(): void
+    {
+        $link = ['type' => 'link', 'attrs' => ['href' => 'https://example.org']];
+        $doc = RichText::doc(RichText::paragraph([
+            RichText::text('nur', ['highlight']),
+            RichText::text(' '),
+            $this->marked('fett', [['type' => 'bold'], ['type' => 'highlight']]),
+            RichText::text(' '),
+            $this->marked('link', [$link, ['type' => 'highlight']]),
+        ]));
+
+        foreach (RichTextProfile::cases() as $profile) {
+            $clean = $this->sanitizer->sanitize($doc, $profile);
+            $nodes = $clean['content'][0]['content'];
+            $types = fn (array $node) => array_column($node['marks'] ?? [], 'type');
+
+            $this->assertContains('highlight', $types($nodes[0]), $profile->name);
+            $this->assertContains('highlight', $types($nodes[2]), $profile->name);
+            $this->assertContains('bold', $types($nodes[2]), $profile->name);
+            $this->assertContains('highlight', $types($nodes[4]), $profile->name);
+            $this->assertContains('link', $types($nodes[4]), $profile->name);
+        }
+    }
+
     public function test_the_line_count_is_hard_breaks_plus_one(): void
     {
         $this->assertSame(0, RichTextSanitizer::lineCount(null));
