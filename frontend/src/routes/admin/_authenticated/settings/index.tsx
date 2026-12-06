@@ -8,6 +8,7 @@ import { Route as OrganizationsRoute } from '@/routes/admin/_authenticated/setti
 import { Route as FormTemplatesRoute } from '@/routes/admin/_authenticated/settings/form-templates/index'
 import { Route as ExportRoute } from '@/routes/admin/_authenticated/settings/export'
 import { Route as LegalRoute } from '@/routes/admin/_authenticated/settings/legal'
+import { Route as LetterheadRoute } from '@/routes/admin/_authenticated/settings/letterhead'
 import { Button } from '@/shadcn/components/ui/button'
 
 export const Route = createFileRoute('/admin/_authenticated/settings/')({
@@ -50,6 +51,13 @@ function RouteComponent() {
       exportAction={
         <Button variant="default_outline" asChild>
           <ExportRoute.Link aria-label="Export öffnen">Öffnen</ExportRoute.Link>
+        </Button>
+      }
+      letterheadAction={
+        <Button variant="default_outline" asChild>
+          <LetterheadRoute.Link aria-label="Briefkopf öffnen">
+            Öffnen
+          </LetterheadRoute.Link>
         </Button>
       }
       legalAction={

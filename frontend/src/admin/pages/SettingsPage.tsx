@@ -7,6 +7,7 @@ import {
   PawPrint,
   Scale,
   Upload,
+  FileText,
 } from 'lucide-react'
 import {
   Alert,
@@ -24,6 +25,7 @@ interface SettingsPageProps {
   formTemplatesAction: ReactNode
   exportAction: ReactNode
   legalAction: ReactNode
+  letterheadAction: ReactNode
   breadcrumb?: ReactNode
 }
 
@@ -34,6 +36,7 @@ export function SettingsPage({
   formTemplatesAction,
   exportAction,
   legalAction,
+  letterheadAction,
   breadcrumb,
 }: SettingsPageProps) {
   const { isAdmin } = useAuth()
@@ -105,6 +108,14 @@ export function SettingsPage({
             description:
               'Hinterlege Datenschutzerklärung und Impressum als Text oder als Link zu einer externen Seite.',
             actions: legalAction,
+          },
+          {
+            icon: FileText,
+            title: 'Briefkopf',
+            subtitle: 'Logo, Name & Fußzeile der Verträge',
+            description:
+              'Lege Logo, Organisationsname und Fußzeile fest, die auf allen Vertrags-PDFs erscheinen.',
+            actions: letterheadAction,
           },
         ]}
       />
