@@ -20,6 +20,7 @@ describe('adoption presets', () => {
       status: ['pending'],
       mediator_id: 'none',
       animal_type_id: undefined,
+      payment_status: [],
       contract_status: [],
     })
   })

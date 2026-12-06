@@ -73,6 +73,9 @@ The adoption process is started by an application or by a mediator. The mediator
 | `notes` | text | General mediator notes |
 | `pre_inspection_notes` | text | Mediator notes on the pre-inspection step |
 | `pre_inspection_confirmed_at`, `pre_inspection_confirmed_by` | timestamp / FK → users, nullable | The mediator's confirmation that closes the pre-inspection step |
+| `payment_received` | boolean | Whether the Schutzgebühr has been paid (optional step) |
+| `payment_amount` | decimal(10,2), nullable | Amount paid in EUR; 0 means a waived fee |
+| `payment_notes` | text | Payment reference or other notes (internal) |
 | `contract_signed` | boolean | Whether the contract has been signed by both parties |
 | `contract_signed_at` | timestamp, nullable | When the contract was signed |
 | `handed_over_at` | timestamp, nullable | When the animal was handed over |
@@ -86,6 +89,7 @@ Steps are optional and can be taken in any order. Each derives its status from i
 | Step | not_started / pending | in_progress | finished |
 |---|---|---|---|
 | Pre-inspection | `not_started`: neither confirmed nor a pre-inspection nor a field made required for this step. `pending`: a pre-inspection exists or a field was made required for this step | — | `pre_inspection_confirmed_at` is set |
+| Payment | `not_started`: flag not set, no amount, no notes, no field required for this step. `pending`: flag not set, but an amount, notes or a required field exist | — | `payment_received` is true |
 | Contract | `not_started`: no signing process, or the latest is `cancelled`/`expired`. `pending`: the latest is awaiting a signature | — | `contract_signed` is true |
 | Transport | `transport_id` is null | transport assigned, not done | transport done |
 | Handover | `handed_over_at` is null | — | `handed_over_at` is set |

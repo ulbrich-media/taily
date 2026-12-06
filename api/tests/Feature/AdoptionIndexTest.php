@@ -231,10 +231,11 @@ class AdoptionIndexTest extends TestCase
     {
         $adoptions = $this->stepStateAdoptions();
 
-        $loaded = Adoption::with(['animal', 'transport', 'preInspections', 'latestContractSigningProcess'])->get();
+        $loaded = Adoption::with(['animal', 'transport', 'preInspections', 'latestContractSigningProcess', 'requirements'])->get();
 
         $steps = [
             'pre_inspection_status' => ['not_started', 'pending', 'finished'],
+            'payment_status' => ['not_started', 'pending', 'finished'],
             'contract_status' => ['not_started', 'pending', 'finished'],
             'transport_status' => ['not_started', 'pending', 'finished'],
             'handover_status' => ['not_started', 'finished'],
@@ -342,23 +343,39 @@ class AdoptionIndexTest extends TestCase
             ->forceFill(['verdict' => 'approved', 'submitted_at' => now()])->save();
         PreInspection::create(['adoption_id' => $pending->id]);
         $this->signingProcess($pending, ContractSigningStatus::AWAITING_ADOPTER_SIGNATURE);
+        $pending->update(['payment_amount' => 100]);
         $adoptions[] = $pending;
 
         // Pre-inspection finished, contract signed, transport assigned (pending), handed over.
         $applicant = $this->person('Fiona', 'Finished');
-        $finished = $this->adoption(['contract_signed' => true, 'handed_over_at' => now(), 'pre_inspection_confirmed_at' => now()], applicant: $applicant);
+        $finished = $this->adoption(['contract_signed' => true, 'handed_over_at' => now(), 'pre_inspection_confirmed_at' => now(), 'payment_received' => true], applicant: $applicant);
         PreInspection::create(['adoption_id' => $finished->id])
             ->forceFill(['verdict' => 'approved', 'submitted_at' => now()])->save();
         $finished->update(['transport_id' => Transport::create(['name' => 'Fahrt'])->id]);
         $adoptions[] = $finished;
 
         // Contract not started again after a cancelled process; transport done.
-        $cancelled = $this->adoption();
+        $cancelled = $this->adoption(['payment_notes' => 'Bar bezahlt, Quittung folgt']);
         $this->signingProcess($cancelled, ContractSigningStatus::CANCELLED);
         $done = Transport::create(['name' => 'Erledigte Fahrt']);
         $done->forceFill(['done_at' => now()])->save();
         $cancelled->update(['transport_id' => $done->id]);
         $adoptions[] = $cancelled;
+
+        // Payment made required for a field: pending, but not once waived.
+        $group = FieldGroup::create(['animal_type_id' => $this->dogs->id, 'title' => 'Zahlung', 'position' => 1]);
+        $fee = FieldDefinition::create([
+            'animal_type_id' => $this->dogs->id,
+            'key' => 'fee_proof', 'field_group_id' => $group->id, 'position' => 0, 'type' => 'text',
+            'label' => 'Beleg', 'collect_at' => 'application',
+        ]);
+        $required = $this->adoption();
+        $required->requirements()->create(['field_definition_id' => $fee->id, 'required_for' => 'payment']);
+        $adoptions[] = $required;
+
+        $waived = $this->adoption();
+        $waived->requirements()->create(['field_definition_id' => $fee->id, 'required_for' => 'payment', 'waived' => true]);
+        $adoptions[] = $waived;
 
         return $adoptions;
     }

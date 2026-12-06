@@ -62,6 +62,10 @@ export interface UpdateAdoptionRequest {
   canceled_reason?: string
   notes?: string
   pre_inspection_notes?: string
+  payment_received?: boolean
+  // Euro; null clears it.
+  payment_amount?: number | null
+  payment_notes?: string
   transport_id?: string | null
   handed_over_at?: string | null
 }
