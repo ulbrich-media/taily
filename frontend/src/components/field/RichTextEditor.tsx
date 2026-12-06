@@ -188,15 +188,17 @@ function EditorBody({
 
   return (
     <div className="grid w-full gap-2">
-      <RichTextToolbar editor={editor} features={features} />
-      <div
-        className={cn(
-          'w-full rounded-md border border-border bg-input shadow-xs transition-[color,box-shadow] dark:bg-input/30 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
-          invalid &&
-            'border-destructive focus-within:border-destructive focus-within:ring-destructive/20 dark:focus-within:ring-destructive/40'
-        )}
-      >
-        <EditorContent editor={editor} />
+      <div className="grid gap-1">
+        <RichTextToolbar editor={editor} features={features} />
+        <div
+          className={cn(
+            'w-full rounded-md border border-border bg-input shadow-xs transition-[color,box-shadow] dark:bg-input/30 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
+            invalid &&
+              'border-destructive focus-within:border-destructive focus-within:ring-destructive/20 dark:focus-within:ring-destructive/40'
+          )}
+        >
+          <EditorContent editor={editor} />
+        </div>
       </div>
       {maxLines !== undefined && (
         <LineCounter editor={editor} maxLines={maxLines} />
