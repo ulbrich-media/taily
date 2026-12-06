@@ -34,6 +34,28 @@ class RichTextFieldsTest extends TestCase
         $this->dogs = AnimalType::create(['title' => 'Hund']);
     }
 
+    protected function tearDown(): void
+    {
+        // MySQL does not roll back schema changes: leave the schema as the
+        // other tests expect it.
+        if (Schema::hasColumn('field_groups', 'intro')) {
+            Schema::table('field_groups', fn (Blueprint $table) => $table->dropColumn('intro'));
+        }
+
+        parent::tearDown();
+    }
+
+    /**
+     * The released conversion migration reads field_groups.intro, which a
+     * later migration drops; recreate it as it was when the migration ran.
+     */
+    private function recreateDroppedIntro(): void
+    {
+        // MySQL allows no default on a text column, hence nullable.
+        Schema::table('field_groups', fn (Blueprint $table) => $table->text('intro')->nullable());
+        DB::table('field_groups')->whereNull('intro')->update(['intro' => '']);
+    }
+
     private function as(User $user): self
     {
         return $this->actingAs($user)->withHeader('referer', 'http://localhost');
@@ -174,9 +196,7 @@ class RichTextFieldsTest extends TestCase
 
     public function test_the_migration_converts_markdown_and_plain_text_and_can_run_again(): void
     {
-        // The field group intro this released migration converted has been
-        // dropped since; recreate it as it was when the migration ran.
-        Schema::table('field_groups', fn (Blueprint $table) => $table->text('intro')->default(''));
+        $this->recreateDroppedIntro();
 
         $template = ContractTemplate::create(['animal_type_id' => $this->dogs->id, 'name' => 'V', 'title' => 'V']);
         $animal = $this->animal();
@@ -220,6 +240,8 @@ class RichTextFieldsTest extends TestCase
 
     public function test_the_migrated_description_keeps_its_public_markdown(): void
     {
+        $this->recreateDroppedIntro();
+
         $animal = $this->animal();
         $markdown = "Ein **lieber** Hund mit [Webseite](https://example.org).\n\n- eins\n- zwei";
         DB::table('animals')->where('id', $animal->id)->update(['publish_description' => $markdown]);

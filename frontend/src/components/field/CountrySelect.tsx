@@ -48,7 +48,11 @@ export function CountrySelectControl({
         size="icon"
         aria-label={`${label} entfernen`}
         disabled={!value}
-        onClick={() => onChange('')}
+        onClick={() => {
+          onChange('')
+          // The button disables itself; keep keyboard focus in the field.
+          document.getElementById(id)?.focus()
+        }}
       >
         <XIcon />
       </Button>
