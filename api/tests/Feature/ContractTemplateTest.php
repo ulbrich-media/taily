@@ -3,17 +3,20 @@
 namespace Taily\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Taily\Enums\AdoptionStep;
 use Taily\Enums\UserRole;
 use Taily\Models\Adoption;
 use Taily\Models\Animal;
 use Taily\Models\AnimalType;
+use Taily\Models\ContractSigningProcess;
 use Taily\Models\ContractTemplate;
 use Taily\Models\FieldDefinition;
 use Taily\Models\FieldGroup;
 use Taily\Models\Person;
 use Taily\Models\User;
 use Taily\Support\CaseFile\CaseFileService;
+use Taily\Support\ContractPdfService;
 use Taily\Support\ContractTemplateService;
 use Taily\Support\RichText\RichText;
 use Taily\Tests\TestCase;
@@ -84,6 +87,8 @@ class ContractTemplateTest extends TestCase
         $this->adoption($this->dogs);
         $adoptions = Adoption::count();
         $animals = Animal::count();
+        $processes = ContractSigningProcess::count();
+        $media = Media::count();
 
         $response = $this->as($this->admin)->get("/internal/contract-templates/{$id}/preview")->assertOk();
 
@@ -91,6 +96,8 @@ class ContractTemplateTest extends TestCase
         $this->assertStringStartsWith('%PDF', $response->getContent());
         $this->assertSame($adoptions, Adoption::count());
         $this->assertSame($animals, Animal::count());
+        $this->assertSame($processes, ContractSigningProcess::count());
+        $this->assertSame($media, Media::count());
     }
 
     public function test_the_preview_works_without_animals_and_without_a_person(): void
@@ -100,6 +107,50 @@ class ContractTemplateTest extends TestCase
         $this->assertNull($this->admin->person);
         $this->assertSame(0, Animal::count());
         $this->as($this->admin)->get("/internal/contract-templates/{$id}/preview")->assertOk();
+    }
+
+    public function test_the_preview_follows_the_templates_catalogue_with_no_animal_or_one_of_another_type(): void
+    {
+        $template = ContractTemplate::findOrFail($this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id'));
+        $pdf = app(ContractPdfService::class);
+        $service = app(ContractTemplateService::class);
+
+        $adopterValues = function () use ($pdf, $service, $template) {
+            $printout = $service->printout($template, $pdf->previewAdoption($template, $this->admin), true);
+
+            return collect($printout['sections']['adopter'])->pluck('value', 'label');
+        };
+
+        // No animal at all.
+        $values = $adopterValues();
+        $this->assertContains('Max', $values->all());
+        $this->assertContains('Mustermann', $values->all());
+        $this->assertContains('max.mustermann@example.com', $values->all());
+        $this->assertSame('[Ausweisnummer]', $values['Ausweisnummer']);
+
+        // Only an animal of another type.
+        Animal::create(['animal_type_id' => $this->cats->id, 'name' => 'Minka', 'gender' => 'female']);
+        $values = $adopterValues();
+        $this->assertContains('Mustermann', $values->all());
+        $this->assertSame('[Ausweisnummer]', $values['Ausweisnummer']);
+        $this->assertSame($this->cats->id, Animal::firstOrFail()->animal_type_id);
+    }
+
+    public function test_the_preview_uses_the_signed_in_person_as_mediator_and_placeholders_for_gaps(): void
+    {
+        $template = ContractTemplate::findOrFail($this->as($this->admin)->postJson('/internal/contract-templates', $this->payload())->json('data.id'));
+        $pdf = app(ContractPdfService::class);
+        $service = app(ContractTemplateService::class);
+        $mediator = fn () => collect($service->printout($template, $pdf->previewAdoption($template, $this->admin->fresh()), true)['sections']['mediator'])->pluck('value', 'label');
+
+        // Without a Person everything is a placeholder.
+        $this->assertSame('[E-Mail]', $mediator()['E-Mail']);
+
+        // With a Person: its values are printed, a missing one stays a placeholder.
+        $this->admin->update(['person_id' => Person::create(['first_name' => 'Mia', 'last_name' => 'Vermittlerin'])->id]);
+        $values = $mediator();
+        $this->assertContains('Mia Vermittlerin', $values->all());
+        $this->assertSame('[E-Mail]', $values['E-Mail']);
     }
 
     public function test_only_admins_preview_a_template(): void

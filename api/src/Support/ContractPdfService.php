@@ -78,9 +78,34 @@ class ContractPdfService
      */
     public function generateTemplatePreview(ContractTemplate $template, ?User $user): string
     {
+        $adoption = $this->previewAdoption($template, $user);
+
+        $html = view('taily::contracts.configured', $this->viewData($adoption, $template, false, true))->render();
+        $pdf = $this->render($html);
+        $pdf->render();
+        $this->stampPageNumbers($pdf->getDomPDF());
+
+        return $this->assemble([$pdf->output()]);
+    }
+
+    /**
+     * The in-memory demo adoption behind generateTemplatePreview().
+     */
+    public function previewAdoption(ContractTemplate $template, ?User $user): Adoption
+    {
         $animal = Animal::where('animal_type_id', $template->animal_type_id)->orderBy('created_at')->orderBy('id')->first()
             ?? Animal::orderBy('created_at')->orderBy('id')->first();
         $animal?->load(['animalType', 'media']);
+
+        // The field catalogue follows the animal's type, so the preview animal
+        // always carries the template's: without an animal, or with one of
+        // another type, the adopter section and custom fields would vanish.
+        // In memory only, nothing is saved.
+        $animal ??= new Animal;
+        if ($animal->animal_type_id !== $template->animal_type_id) {
+            $animal->animal_type_id = $template->animal_type_id;
+            $animal->setRelation('animalType', $template->animalType);
+        }
 
         $mediator = $user?->person;
         $mediator?->load('organization');
@@ -99,12 +124,7 @@ class ContractPdfService
         $adoption->setRelation('fieldValues', new EloquentCollection);
         $adoption->setRelation('requirements', new EloquentCollection);
 
-        $html = view('taily::contracts.configured', $this->viewData($adoption, $template, false, true))->render();
-        $pdf = $this->render($html);
-        $pdf->render();
-        $this->stampPageNumbers($pdf->getDomPDF());
-
-        return $this->assemble([$pdf->output()]);
+        return $adoption;
     }
 
     /**
