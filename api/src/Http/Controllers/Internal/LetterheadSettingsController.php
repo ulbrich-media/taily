@@ -5,6 +5,8 @@ namespace Taily\Http\Controllers\Internal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Taily\Http\Controllers\Controller;
 use Taily\Support\ContractPdfService;
 use Taily\Support\Letterhead;
@@ -37,7 +39,7 @@ class LetterheadSettingsController extends Controller
     {
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:'.Letterhead::NAME_MAX_LENGTH],
-            'columns' => ['present', 'array', 'max:'.Letterhead::MAX_COLUMNS],
+            'columns' => ['nullable', 'array', 'max:'.Letterhead::MAX_COLUMNS],
             'columns.*' => ['nullable', new RichTextRule(RichTextField::LetterheadColumn)],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:'.self::LOGO_MAX_KILOBYTES],
             'remove_logo' => ['nullable', 'boolean'],
@@ -57,6 +59,25 @@ class LetterheadSettingsController extends Controller
             'message' => 'Briefkopf gespeichert.',
             ...$this->payload($letterhead),
         ]);
+    }
+
+    /**
+     * Serves the stored logo; the signature is the credential.
+     */
+    public function logo(Request $request, Letterhead $letterhead): BinaryFileResponse
+    {
+        if (! $request->hasValidSignature()) {
+            abort(403);
+        }
+
+        $path = $letterhead->get()['logo'];
+
+        // Only the currently stored logo is served, whatever the URL says.
+        if ($path === null || $request->query('file') !== $path || ! Storage::disk(Letterhead::DISK)->exists($path)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk(Letterhead::DISK)->path($path));
     }
 
     /**
@@ -81,9 +102,7 @@ class LetterheadSettingsController extends Controller
         return [
             'name' => $stored['name'],
             'columns' => $stored['columns'],
-            // A data URI: the logo is private to the instance's admin area
-            // and small (<= 2 MB), so no signed route is needed.
-            'logo_url' => $letterhead->forLayout()['logoSrc'],
+            'logo_url' => $letterhead->logoUrl(),
         ];
     }
 }

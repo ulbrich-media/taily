@@ -130,6 +130,31 @@ class LetterheadSettingsTest extends TestCase
         $this->assertNull(app(Letterhead::class)->get()['logo']);
     }
 
+    public function test_missing_columns_key_clears_the_columns(): void
+    {
+        $this->save()->assertOk();
+
+        $this->actingAs($this->user(UserRole::ADMIN))
+            ->withHeader('referer', 'http://localhost')
+            ->post(self::URL, ['name' => 'Tierschutzverein'], ['Accept' => 'application/json'])
+            ->assertOk();
+
+        $this->assertSame([], app(Letterhead::class)->get()['columns']);
+    }
+
+    public function test_logo_url_is_a_signed_url_that_serves_the_logo(): void
+    {
+        $url = $this->save(['logo' => UploadedFile::fake()->image('a.png', 40, 20)])
+            ->assertOk()
+            ->json('logo_url');
+
+        $this->assertStringStartsWith('http', $url);
+        $this->assertStringNotContainsString('data:', $url);
+
+        $this->get($url)->assertOk();
+        $this->get(preg_replace('/signature=[^&]+/', 'signature=bad', $url))->assertForbidden();
+    }
+
     public function test_preview_returns_a_pdf(): void
     {
         $this->save()->assertOk();
