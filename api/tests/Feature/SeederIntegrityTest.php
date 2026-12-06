@@ -301,9 +301,10 @@ class SeederIntegrityTest extends TestCase
 
             $this->assertSame(LegalDocuments::MODE_CONTENT, $stored['mode']);
             $this->assertNotNull($stored['url']);
-            $this->assertSame(
-                RichText::encode(SeedRichText::document($document === LegalDocuments::PRIVACY ? 'Datenschutz' : 'Impressum')),
-                RichText::encode($stored['content']),
+            // The value sits in a JSON column; MySQL reorders object keys, so compare the structure, not the string.
+            $this->assertEquals(
+                SeedRichText::document($document === LegalDocuments::PRIVACY ? 'Datenschutz' : 'Impressum'),
+                $stored['content'],
                 "$document lost something in the sanitizer"
             );
         }
