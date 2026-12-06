@@ -112,6 +112,8 @@ export function CaseFileView({
                 </CardTitle>
                 <RichTextView
                   value={group.intro}
+                  variant="card"
+                  headingLevelOffset={1}
                   className="col-start-1 text-sm text-muted-foreground"
                 />
 
