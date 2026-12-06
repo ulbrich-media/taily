@@ -1,4 +1,4 @@
-import { API_URL, apiRequest } from '@/lib/api'
+import { apiBlobRequest, apiRequest } from '@/lib/api'
 import type {
   LetterheadSettingsResponse,
   UpdateLetterheadSettingsRequest,
@@ -35,13 +35,6 @@ export function updateLetterheadSettings(
 }
 
 /** The sample PDF rendered with the saved letterhead. */
-export async function getLetterheadPreview(): Promise<Blob> {
-  const response = await fetch(`${API_URL}/settings/letterhead/preview`, {
-    credentials: 'include',
-    headers: { Accept: 'application/pdf' },
-  })
-  if (!response.ok) {
-    throw new Error('Die Vorschau konnte nicht erstellt werden.')
-  }
-  return response.blob()
+export function getLetterheadPreview(): Promise<Blob> {
+  return apiBlobRequest('settings/letterhead/preview', 'application/pdf')
 }

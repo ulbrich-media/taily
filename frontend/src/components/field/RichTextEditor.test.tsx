@@ -356,8 +356,45 @@ describe('RichTextEditor restricted single-block mode', () => {
     await user.paste('eins\n\nzwei')
 
     await waitFor(() => {
-      const doc = latest as { content?: unknown[] }
-      expect(doc.content).toHaveLength(1)
+      expect(latest).toMatchObject({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'eins' },
+              { type: 'hardBreak' },
+              { type: 'text', text: 'zwei' },
+            ],
+          },
+        ],
+      })
+    })
+  })
+
+  it('cuts a paste at the line limit', async () => {
+    const user = userEvent.setup()
+    renderRestricted(2)
+    const editable = await screen.findByRole('textbox')
+
+    await user.click(editable)
+    await user.paste('1\n\n2\n\n3\n\n4')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('line-counter')).toHaveTextContent(
+        '2 von 2 Zeilen'
+      )
+    )
+    expect(latest).toMatchObject({
+      content: [
+        {
+          content: [
+            { type: 'text', text: '1' },
+            { type: 'hardBreak' },
+            { type: 'text', text: '2' },
+          ],
+        },
+      ],
     })
   })
 })
