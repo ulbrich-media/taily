@@ -69,6 +69,10 @@ function Harness({
   )
 }
 
+// The editor may append an empty paragraph, so tests look at the first block.
+const firstBlock = () =>
+  typeof latest === 'object' ? latest.content?.[0] : undefined
+
 function Observer({ control }: { control: Control<FormData> }) {
   const value = useWatch({ control, name: 'text' })
   useEffect(() => {
@@ -97,7 +101,7 @@ describe('RichTextEditor', () => {
       screen.getByRole('button', { name: 'Nummerierte Liste' })
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
-    for (const name of ['Durchgestrichen', 'Code', 'Zitat', 'Trennlinie']) {
+    for (const name of ['Durchgestrichen', 'Code', 'Trennlinie']) {
       expect(screen.queryByRole('button', { name })).toBeNull()
     }
     unmount()
@@ -105,10 +109,14 @@ describe('RichTextEditor', () => {
     render(<Harness features={richTextProfiles.embedded} />)
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Link' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Absatzformat' })).toBeNull()
-    for (const name of ['Durchgestrichen', 'Code', 'Zitat', 'Trennlinie']) {
+    for (const name of ['Durchgestrichen', 'Code', 'Trennlinie']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
+    // Without headings the block menu only offers paragraph and quote.
+    await userEvent.click(screen.getByRole('button', { name: 'Absatzformat' }))
+    expect(screen.getByRole('menuitem', { name: 'Absatz' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Zitat' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Überschrift' })).toBeNull()
   })
 
   it('disables the rule button inside a quote or list', async () => {
@@ -139,6 +147,39 @@ describe('RichTextEditor', () => {
     )
     await screen.findByRole('toolbar')
     expect(screen.getByRole('button', { name: 'Trennlinie' })).toBeEnabled()
+  })
+
+  it('turns a paragraph into a quote and back via the block menu', async () => {
+    const user = userEvent.setup()
+    render(
+      <Harness
+        features={richTextProfiles.document}
+        initial={{
+          type: 'doc',
+          content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'Hallo' }] },
+          ],
+        }}
+      />
+    )
+    await screen.findByText('Hallo')
+    const menu = screen.getByRole('button', { name: 'Absatzformat' })
+
+    await user.click(menu)
+    await user.click(screen.getByRole('menuitem', { name: 'Zitat' }))
+    await waitFor(() => expect(menu).toHaveTextContent('Zitat'))
+    expect(firstBlock()).toMatchObject({
+      type: 'blockquote',
+      content: [{ type: 'paragraph' }],
+    })
+
+    await user.click(menu)
+    await user.click(screen.getByRole('menuitem', { name: 'Überschrift' }))
+    await waitFor(() => expect(menu).toHaveTextContent('Überschrift'))
+    expect(firstBlock()).toMatchObject({
+      type: 'heading',
+      attrs: { level: 2 },
+    })
   })
 
   it('renders the initial document', async () => {

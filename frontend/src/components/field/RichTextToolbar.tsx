@@ -10,7 +10,6 @@ import {
   List,
   ListOrdered,
   Minus,
-  Quote,
   Redo2,
   Strikethrough,
   Undo2,
@@ -85,11 +84,13 @@ export function RichTextToolbar({
     : active.orderedList
       ? 'orderedList'
       : ''
-  const blockLabel = active.h2
-    ? 'Überschrift'
-    : active.h3
-      ? 'Zwischenüberschrift'
-      : 'Absatz'
+  const blockLabel = active.blockquote
+    ? 'Zitat'
+    : active.h2
+      ? 'Überschrift'
+      : active.h3
+        ? 'Zwischenüberschrift'
+        : 'Absatz'
 
   const closeLinkPopover = () => {
     setLinkOpen(false)
@@ -130,7 +131,13 @@ export function RichTextToolbar({
     </ButtonGroup>
   )
 
-  if (has('heading')) {
+  if (has('heading') || has('blockquote')) {
+    // One choice per block: a paragraph or heading leaves a quote, and the
+    // quote wraps the current block.
+    const toTextBlock = () => {
+      const chain = editor.chain().focus()
+      return active.blockquote ? chain.lift('blockquote') : chain
+    }
     sections.push(
       <DropdownMenu key="block">
         <DropdownMenuTrigger asChild>
@@ -147,27 +154,32 @@ export function RichTextToolbar({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuItem
-            onSelect={() => editor.chain().focus().setParagraph().run()}
-          >
+          <DropdownMenuItem onSelect={() => toTextBlock().setParagraph().run()}>
             Absatz
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className="text-xl font-semibold"
-            onSelect={() =>
-              editor.chain().focus().setHeading({ level: 2 }).run()
-            }
-          >
-            Überschrift
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="text-lg font-semibold"
-            onSelect={() =>
-              editor.chain().focus().setHeading({ level: 3 }).run()
-            }
-          >
-            Zwischenüberschrift
-          </DropdownMenuItem>
+          {has('heading') && (
+            <DropdownMenuItem
+              className="text-xl font-semibold"
+              onSelect={() => toTextBlock().setHeading({ level: 2 }).run()}
+            >
+              Überschrift
+            </DropdownMenuItem>
+          )}
+          {has('heading') && (
+            <DropdownMenuItem
+              className="text-lg font-semibold"
+              onSelect={() => toTextBlock().setHeading({ level: 3 }).run()}
+            >
+              Zwischenüberschrift
+            </DropdownMenuItem>
+          )}
+          {has('blockquote') && (
+            <DropdownMenuItem
+              onSelect={() => editor.chain().focus().setBlockquote().run()}
+            >
+              Zitat
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     )
@@ -181,7 +193,6 @@ export function RichTextToolbar({
         role="group"
         variant="outline"
         size="sm"
-        spacing={1}
         value={marks}
         aria-label="Textstil"
       >
@@ -264,44 +275,6 @@ export function RichTextToolbar({
     )
   }
 
-  if (has('blockquote') || has('horizontalRule')) {
-    sections.push(
-      <ButtonGroup key="blocks" aria-label="Blöcke">
-        {has('blockquote') && (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label="Zitat"
-            title="Zitat"
-            aria-pressed={active.blockquote}
-            data-state={active.blockquote ? 'on' : 'off'}
-            className="data-[state=on]:bg-accent"
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          >
-            <Quote />
-          </Button>
-        )}
-        {has('horizontalRule') && (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label="Trennlinie"
-            title="Trennlinie"
-            // The sanitizer drops a rule nested in a quote or list item.
-            disabled={
-              active.blockquote || active.bulletList || active.orderedList
-            }
-            onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          >
-            <Minus />
-          </Button>
-        )}
-      </ButtonGroup>
-    )
-  }
-
   if (has('link')) {
     sections.push(
       <ToggleGroup
@@ -347,6 +320,27 @@ export function RichTextToolbar({
     )
   }
 
+  if (has('horizontalRule')) {
+    sections.push(
+      <ButtonGroup key="blocks" aria-label="Blöcke">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label="Trennlinie"
+          title="Trennlinie"
+          // The sanitizer drops a rule nested in a quote or list item.
+          disabled={
+            active.blockquote || active.bulletList || active.orderedList
+          }
+          onClick={() => editor.chain().focus().setHorizontalRule().run()}
+        >
+          <Minus />
+        </Button>
+      </ButtonGroup>
+    )
+  }
+
   return (
     <div
       role="toolbar"
@@ -354,12 +348,14 @@ export function RichTextToolbar({
       className="flex flex-wrap items-center gap-2 py-1 sticky top-[5.5rem] z-40"
     >
       {sections.map((section) => (
-        // Opaque backing: translucent or disabled (opacity) controls would
-        // otherwise show the content scrolling underneath the sticky toolbar.
+        // Opaque backing in the card colour: translucent or disabled (opacity)
+        // controls would otherwise show the content scrolling underneath the
+        // sticky toolbar. Every section is an attached group, so the backing
+        // has exactly the group's shape and never shows between controls.
         <div
           key={section.key}
           className={cn(
-            'rounded-md bg-background',
+            'rounded-md bg-card',
             section.key === 'block' && 'w-full sm:w-auto'
           )}
         >
