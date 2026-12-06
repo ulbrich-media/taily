@@ -83,7 +83,12 @@ class Letterhead
 
         // An empty column keeps its slot so a column stays where the admin
         // put it; trailing empty slots are dropped.
-        foreach (array_slice(array_values(is_array($input['columns'] ?? null) ? $input['columns'] : []), 0, self::MAX_COLUMNS) as $column) {
+        // The validator hands back null slots before filled ones ({0, 2, 1}),
+        // so the slots are put in key order first.
+        $submitted = is_array($input['columns'] ?? null) ? $input['columns'] : [];
+        ksort($submitted);
+
+        foreach (array_slice(array_values($submitted), 0, self::MAX_COLUMNS) as $column) {
             $columns[] = $sanitizer->sanitize($column, RichTextProfile::LetterheadColumn);
         }
 

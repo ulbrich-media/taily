@@ -86,6 +86,37 @@ class LetterheadSettingsTest extends TestCase
         $this->assertCount(1, app(Letterhead::class)->get()['columns']);
     }
 
+    public function test_subtitle_is_saved_and_returned_by_show(): void
+    {
+        $this->save(['subtitle' => 'Gemeinnütziger Verein'])
+            ->assertOk()
+            ->assertJsonPath('subtitle', 'Gemeinnütziger Verein');
+
+        $this->actingAs($this->user(UserRole::USER))
+            ->getJson(self::URL)
+            ->assertOk()
+            ->assertJsonPath('subtitle', 'Gemeinnütziger Verein');
+    }
+
+    public function test_subtitle_of_100_characters_is_accepted_and_101_rejected(): void
+    {
+        $this->save(['subtitle' => str_repeat('a', 100)])->assertOk();
+        $this->save(['subtitle' => str_repeat('a', 101)])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('subtitle');
+    }
+
+    public function test_empty_column_slots_keep_the_column_in_its_position(): void
+    {
+        $this->save(['columns' => ['', $this->column(1), '']])->assertOk();
+
+        $columns = $this->actingAs($this->user(UserRole::USER))->getJson(self::URL)->assertOk()->json('columns');
+
+        $this->assertCount(2, $columns);
+        $this->assertNull($columns[0]);
+        $this->assertNotNull($columns[1]);
+    }
+
     public function test_six_lines_are_accepted_and_seven_rejected(): void
     {
         $this->save(['columns' => [$this->column(6)]])->assertOk();

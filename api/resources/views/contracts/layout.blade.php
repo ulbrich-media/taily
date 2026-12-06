@@ -267,7 +267,9 @@
             font-size: 9px;
             line-height: 1.3;
         }
-        /* Full width, three equal slots: left, centred, right. */
+        /* Full width, three equal slots. The content of every column stays
+           left aligned; it is the column itself (a shrink-wrapped block)
+           that sits at the left, in the centre and at the right edge. */
         .page-footer table.footer-columns {
             width: 100%;
             table-layout: fixed;
@@ -277,6 +279,10 @@
             width: 33.33%;
             padding: 0;
             vertical-align: top;
+            text-align: left;
+        }
+        .page-footer div.footer-column-content {
+            display: inline-block;
             text-align: left;
         }
         .page-footer td.footer-column-2 {
@@ -323,7 +329,7 @@
             <table class="footer-columns">
                 <tr>
                     @foreach ($letterhead['columns'] as $column)
-                        <td class="footer-column footer-column-{{ $loop->iteration }}">{!! $column !!}</td>
+                        <td class="footer-column footer-column-{{ $loop->iteration }}"><div class="footer-column-content">{!! $column !!}</div></td>
                     @endforeach
                 </tr>
             </table>
